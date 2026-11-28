@@ -21,11 +21,11 @@ Out of scope: replacing working code with stdlib or library equivalents
 `image_generation/onnx/downloads.shutdown()`, so an ONNX model download still
 running at shutdown is never cancelled.
 
-- [ ] `_shutdown_image_generation` also awaits `onnx.downloads.shutdown()`, and
+- [x] `_shutdown_image_generation` also awaits `onnx.downloads.shutdown()`, and
       one download's failure doesn't stop the others from being shut down.
-- [ ] A test starts an ONNX download service, runs the shutdown and checks that
+- [x] A test starts an ONNX download service, runs the shutdown and checks that
       the download was cancelled.
-- [ ] Release note under Behavior.
+- [x] Release note under Behavior.
 
 ### US-126.2: Remove unused functions, classes and constants
 
