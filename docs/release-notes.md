@@ -44,6 +44,9 @@ Unreleased into its version and date.
 
 ### Behavior
 
+- Stopping the backend now cancels ONNX image model downloads that are still
+  running, as it already did for local image model downloads. Shutting down
+  also keeps going when one image generation step fails.
 - Chats with a Google Gemini provider no longer fail with "Unknown name "seed"":
   Gemini's OpenAI-compatible endpoint refuses the `seed` parameter, so Asterism
   no longer sends it to a provider set up as Google Gemini. A Gemini provider

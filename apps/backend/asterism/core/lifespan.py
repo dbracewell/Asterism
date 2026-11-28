@@ -28,11 +28,24 @@ logger = get_logger("ASTERISM")
 
 
 async def _shutdown_image_generation() -> None:
-    from asterism.domains.image_generation.local import downloads
-    from asterism.domains.image_generation.local.runtime import runtime
+    """Stop the local runtime and cancel local and ONNX model downloads.
 
-    await runtime.stop()
-    await downloads.shutdown()
+    Each step runs even when an earlier one fails, so a runtime that won't stop
+    doesn't leave downloads running.
+    """
+    from asterism.domains.image_generation.local import downloads as local_downloads
+    from asterism.domains.image_generation.local.runtime import runtime
+    from asterism.domains.image_generation.onnx import downloads as onnx_downloads
+
+    for name, step in (
+        ("local image runtime", runtime.stop),
+        ("local image downloads", local_downloads.shutdown),
+        ("ONNX image downloads", onnx_downloads.shutdown),
+    ):
+        try:
+            await step()
+        except Exception:
+            logger.exception("Failed to shut down %s", name)
 
 
 async def init_system() -> None:
