@@ -1,6 +1,6 @@
 # EPIC-77: Chat runtime reliability
 
-Status: complete pending confirmation (US-77.1 through US-77.5 done). Source: [codebase review](../../codebase_review.md), verified 2026-11-14 (items 1, 2, 3, 7, 8, 12).
+Status: complete pending confirmation (US-77.1 through US-77.5 done). Source: codebase review, verified 2026-11-14 (items 1, 2, 3, 7, 8, 12).
 
 ## Objective
 

@@ -1,6 +1,6 @@
 # Completed checklist — 2026-11-17
 
-Codebase review follow-ups ([codebase review](../../codebase_review.md),
+Codebase review follow-ups (codebase review,
 verified 2026-11-14). EPIC-77, EPIC-78, EPIC-79 and EPIC-80 are complete; each
 story was confirmed and merged with `--no-ff` before the next began. EPIC-80
 stories were confirmed and merged on 2026-11-17; see ADR-0065 (pinned fetch

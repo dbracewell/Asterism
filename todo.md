@@ -42,7 +42,7 @@ Source: user request (2026-11-08). Suggested order: EPIC-74 → 67 → 70 → 68
 
 ## Codebase review follow-ups (proposed 2026-11-14)
 
-Source: [codebase review](codebase_review.md), verified against the code on 2026-11-14. Suggested order: EPIC-77 → 79 → 78 → 80 → 81 → 82. Work one story at a time. EPIC-77 through EPIC-82 are complete and archived in the [2026-11-17 checklist](docs/archive/todo-completed-2026-11-17.md).
+Source: codebase review, verified against the code on 2026-11-14. Suggested order: EPIC-77 → 79 → 78 → 80 → 81 → 82. Work one story at a time. EPIC-77 through EPIC-82 are complete and archived in the [2026-11-17 checklist](docs/archive/todo-completed-2026-11-17.md).
 
 ## Feature consolidation (proposed 2026-11-17)
 
@@ -151,3 +151,24 @@ Source: Dependabot review (2026-11-28). Work one story at a time.
 Source: user request (2026-11-28). Suggested order: US-125.1 → 125.2 → 125.3. Work one story at a time.
 
 [EPIC-125](docs/epics/EPIC-125-PROVIDER-SERVICES.md) (US-125.1 through US-125.3) is complete and archived in the [2026-11-28 checklist](docs/archive/todo-completed-2026-11-28.md).
+
+## Backend cleanup (proposed 2026-11-28)
+
+Source: [backend cleanup audit](docs/reviews/2026-11-28-backend-cleanup-audit.md) (2026-11-28). Suggested order: EPIC-126 → 127 → 128. Work one story at a time.
+
+### [EPIC-126](docs/epics/EPIC-126-BACKEND-DEAD-CODE.md): Backend dead code and dependencies
+
+- [ ] US-126.1: Stop ONNX downloads on shutdown (wire `onnx.downloads.shutdown()` into lifespan, test, release note)
+- [ ] US-126.2: Remove unused functions, classes and constants (8 functions, 5 classes, 4 constants)
+- [ ] US-126.3: Decide on symbols used only by tests (`serialize_pack`, `coverage_for`, `text_content`; document `DerivedContextKey`)
+- [ ] US-126.4: Tidy direct dependencies (drop `html-to-markdown`, `num2words`, `requests`; declare `markdownify`; release note)
+
+### [EPIC-127](docs/epics/EPIC-127-STDLIB-AND-LIBRARY-REPLACEMENTS.md): Use the standard library and installed libraries
+
+- [ ] US-127.1: Caches (logger cache, `cachetools` LRU/TTL, `functools.cache`, bounded manifest cache)
+- [ ] US-127.2: Concurrency helpers (`LLMRequestLimiter`; `safe_async_call` kept unless cancellation still propagates)
+- [ ] US-127.3: I/O and small modernizations (`file_digest`, `copyfileobj`, `StrEnum`, `datetime.UTC`, `index_of`, thumbnail)
+
+### [EPIC-128](docs/epics/EPIC-128-SHARED-BACKEND-HELPERS.md): Merge duplicated backend helpers
+
+- [ ] US-128.1: One implementation per helper (enum values, directory size, JSON object extraction, file name sanitizing)

@@ -1,6 +1,6 @@
 # EPIC-78: User and knowledge job lifecycle
 
-Status: complete (2026-11-17). Source: [codebase review](../../codebase_review.md), verified 2026-11-14 (items 9, 10).
+Status: complete (2026-11-17). Source: codebase review, verified 2026-11-14 (items 9, 10).
 
 ## Objective
 

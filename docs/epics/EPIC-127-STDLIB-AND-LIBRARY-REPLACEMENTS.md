@@ -1,0 +1,60 @@
+# EPIC-127: Use the standard library and installed libraries
+
+Status: proposed (2026-11-28). Source: [backend cleanup audit](../reviews/2026-11-28-backend-cleanup-audit.md)
+(2026-11-28), section 2.
+
+## Objective
+
+Replace hand-written backend code that Python 3.13 or an already-installed
+library does for us. Behavior stays the same except where a story says
+otherwise.
+
+Depends on: EPIC-126 (US-126.2 removes `collection_utils.search` and
+`hashing.verify_file`, which this epic would otherwise touch).
+
+## Stories
+
+### US-127.1: Caches
+
+- [ ] `common/log.py`: drop the `__existing_loggers` cache and rely on
+      `logging.getLogger(name)`; handlers are still added once per logger.
+- [ ] `files/processor.py`: replace the `OrderedDict` LRU of verified files with
+      `cachetools.LRUCache(maxsize=_VERIFIED_LIMIT)`.
+- [ ] `image_generation/comfyui/provider.py`: replace `_PROBES` with a
+      `cachetools.TTLCache(ttl=PROBE_TTL_SECONDS)`. `None` (probe passed) is a
+      valid cached value, so test with `key in cache`. `clear_probes` keeps
+      working.
+- [ ] `image_generation/local/hardware.py`: replace `_CACHE`/`cached_detect`/
+      `clear_cache` with `@functools.cache` and `.cache_clear()`.
+- [ ] `knowledge/model_download.py`: bound `_manifest_cache` with
+      `cachetools.LRUCache`; verification stays outside
+      `_manifest_cache_lock`.
+- [ ] Tests cover eviction or expiry for the caches whose behavior changes.
+
+### US-127.2: Concurrency helpers
+
+- [ ] `llm/client.py`: `LLMRequestLimiter` uses `asyncio.Semaphore` with
+      `async with` directly, or is replaced by one. Update the monkeypatch in
+      `tests/test_llm_text_tool_calls.py`.
+- [ ] `common/concurrency.safe_async_call` (one caller, `web_search.py`):
+      keep it unless the replacement still lets `CancelledError` propagate.
+      `asyncio.gather(..., return_exceptions=True)` swallows cancellation, so
+      it is not a drop-in replacement. Write down the decision in the commit.
+- [ ] Tests pass, including a cancelled web search.
+
+### US-127.3: I/O and small modernizations
+
+- [ ] `common/hashing.sha256_file` uses `hashlib.file_digest`.
+- [ ] `backup/restore.py` uses `shutil.copyfileobj(reader, file, _CHUNK)`.
+- [ ] `files/models.py`: `FileKind`, `FileContentStatus` and `FileOrigin`
+      become `enum.StrEnum`. The columns store `enum_values`, so stored data
+      doesn't change; `alembic check` shows no difference, and nothing
+      depends on `str(member)` returning the qualified name.
+- [ ] `tools/builtin/date.py` uses `datetime.UTC`.
+- [ ] `common/collection_utils.index_of`: inline it at its 4 callers in
+      `domains/chat/`, or keep it if inlining hurts readability, and delete the
+      module once it's empty.
+- [ ] `common/images.py` thumbnail: switch to `Image.thumbnail` only if not
+      upscaling images under 128 px is acceptable; otherwise keep `resize` and
+      add a comment explaining why.
+- [ ] Lint, typecheck and tests pass.
