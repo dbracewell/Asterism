@@ -1,6 +1,6 @@
 # EPIC-81: Backend data layer and storage
 
-Status: complete (2026-11-17). Source: [codebase review](../../codebase_review.md), verified 2026-11-14 (items 13, 14, 15, 16, 17).
+Status: complete (2026-11-17). Source: codebase review, verified 2026-11-14 (items 13, 14, 15, 16, 17).
 
 ## Objective
 

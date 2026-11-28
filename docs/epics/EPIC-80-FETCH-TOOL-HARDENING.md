@@ -1,6 +1,6 @@
 # EPIC-80: Fetch tool hardening
 
-Status: complete (2026-11-17). Source: [codebase review](../../codebase_review.md), verified 2026-11-14 (item 11).
+Status: complete (2026-11-17). Source: codebase review, verified 2026-11-14 (item 11).
 
 ## Objective
 

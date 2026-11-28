@@ -1,6 +1,6 @@
 # EPIC-79: Frontend runtime fixes
 
-Status: complete (2026-11-17). Source: [codebase review](../../codebase_review.md), verified 2026-11-14 (items 4, 5, 6, 12, 18).
+Status: complete (2026-11-17). Source: codebase review, verified 2026-11-14 (items 4, 5, 6, 12, 18).
 
 ## Objective
 
