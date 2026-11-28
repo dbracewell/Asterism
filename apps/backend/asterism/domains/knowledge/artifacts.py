@@ -109,29 +109,6 @@ async def reported_artifacts(
     }
 
 
-async def newest_artifact(
-    *,
-    file_id: uuid.UUID,
-    session: AsyncSession,
-) -> ArtifactSummary | None:
-    """Return a file's newest artifact generation.
-
-    Args:
-        file_id: The source file.
-        session: Active async session; no commit happens here.
-
-    Returns:
-        The newest generation's summary, or ``None`` when the file has none.
-    """
-    artifact = await session.scalar(
-        select(FileKnowledgeArtifactModel)
-        .where(FileKnowledgeArtifactModel.file_id == file_id)
-        .order_by(FileKnowledgeArtifactModel.generation.desc())
-        .limit(1)
-    )
-    return _summary(artifact) if artifact is not None else None
-
-
 async def current_ready_artifact(
     *,
     file_id: uuid.UUID,

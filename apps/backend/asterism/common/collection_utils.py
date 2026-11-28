@@ -1,24 +1,5 @@
-from collections.abc import Iterator, Sequence
+from collections.abc import Sequence
 from typing import Callable
-
-
-def search[T](
-    items: Sequence[T],
-    match: Callable[[T], bool],
-    reverse: bool = False,
-) -> T | None:
-    """Search for the first item in a sequence that matches a condition.
-
-    Args:
-        items: The sequence of items to search through.
-        match: Predicate called with each item; returns True when the item matches.
-        reverse: When True, search from the end of the sequence toward the start.
-
-    Returns:
-        The first matching item, or None if no item matches.
-    """
-    seq: Sequence[T] | Iterator[T] = items if not reverse else reversed[T](items)
-    return next((item for item in seq if match(item)), None)
 
 
 def index_of[T](

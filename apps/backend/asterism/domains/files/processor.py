@@ -9,7 +9,6 @@ import asyncio
 import os
 from collections import OrderedDict
 from pathlib import Path
-from typing import Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -42,33 +41,6 @@ def _remember_verified(key: tuple[str, str], signature: tuple[int, int, int, int
 
 
 """Appended to a converted cache that was cut off at the configured limit."""
-
-
-class FileProcessor(Protocol):
-    """
-    A file processor is responsible for ensuring that a persisted user file has been processed and its content is
-    available for use. The processor may perform operations such as converting the file to a different format,
-    extracting text content, or generating previews. The processor should handle any necessary error handling and
-    update the file's content status accordingly.
-    """
-
-    async def ensure_processed(
-        self,
-        file: UserFileModel,
-        session: AsyncSession,
-    ) -> UserFileModel:
-        """Ensure the file's converted-content cache is up to date.
-
-        Args:
-            file: The file row to process. It is mutated in place.
-            session: Active async session; the implementation commits its
-                own status changes.
-
-        Returns:
-            The same file row, with ``content_status``/``content_cache``/
-            ``content_error`` updated to reflect the outcome.
-        """
-        ...
 
 
 class MarkItDownFileProcessor:

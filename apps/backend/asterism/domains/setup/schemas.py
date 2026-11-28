@@ -4,8 +4,6 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-StepId = Field(pattern=r"^[a-z][a-z0-9_-]{0,39}$")
-
 
 class SetupStepState(BaseModel):
     model_config = ConfigDict(extra="forbid")

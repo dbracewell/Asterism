@@ -62,23 +62,6 @@ def select_file_artifacts(file_ids: Sequence[uuid.UUID]) -> Select[tuple[FileKno
     )
 
 
-def select_newest_file_artifact(file_id: uuid.UUID) -> Select[tuple[FileKnowledgeArtifactModel]]:
-    """Select the newest artifact generation of one file.
-
-    Args:
-        file_id: File whose newest generation is selected.
-
-    Returns:
-        A select limited to the highest generation number of that file.
-    """
-    return (
-        select(FileKnowledgeArtifactModel)
-        .where(FileKnowledgeArtifactModel.file_id == file_id)
-        .order_by(FileKnowledgeArtifactModel.generation.desc())
-        .limit(1)
-    )
-
-
 def select_artifact_extractions(
     artifact_ids: Sequence[uuid.UUID],
 ) -> Select[tuple[FileKnowledgeExtractionModel]]:

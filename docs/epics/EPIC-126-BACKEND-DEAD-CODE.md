@@ -32,21 +32,23 @@ running at shutdown is never cancelled.
 Each symbol below has no production, test or script references. Check each
 one again with `ast-grep`/`rg` before deleting it.
 
-- [ ] Functions: `collection_utils.search`, `hashing.verify_file`,
-      `canvas/diagrams.draw_diagram`, `canvas/policy.require_owned_chat`,
+- [x] Functions: `collection_utils.search`, `hashing.verify_file`,
+      `canvas/policy.require_owned_chat`,
       `knowledge/artifacts.newest_artifact`,
       `knowledge/queries.select_newest_file_artifact`,
       `memory/proposals.proposal_events`,
-      `study/insights.scores_by_cited_file`.
-- [ ] Classes: `chat/schemas.MessageList`, `files/processor.FileProcessor`
+      `study/insights.scores_by_cited_file`. (`canvas/diagrams.draw_diagram`
+      stays: `scripts/check-image.mjs` calls it to check the image draws a
+      diagram.)
+- [x] Classes: `chat/schemas.MessageList`, `files/processor.FileProcessor`
       (Protocol), `knowledge/ingestion.KnowledgeArtifactError`,
       `llm/draft.NoModelDefinedException`, `llm/schemas.ArgDesc`.
-- [ ] Constants: `canvas/export_pdf._PDF_TEXT_WIDTH_MM`,
+- [x] Constants: `canvas/export_pdf._PDF_TEXT_WIDTH_MM`,
       `setup/schemas.StepId`, `study/models.STUDY_PROPOSAL_KINDS` and
       `STUDY_PROPOSAL_STATUSES`.
-- [ ] Remove imports the deletions leave unused; the OpenAPI schema and
+- [x] Remove imports the deletions leave unused; the OpenAPI schema and
       generated client don't change (`MessageList` isn't in a route).
-- [ ] Lint, typecheck and tests pass.
+- [x] Lint, typecheck and tests pass.
 
 ### US-126.3: Decide on symbols used only by tests or scripts
 

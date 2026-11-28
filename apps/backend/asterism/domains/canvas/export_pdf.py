@@ -27,9 +27,6 @@ from .export_markdown import (
     is_mermaid,
 )
 
-_PDF_TEXT_WIDTH_MM = 210 - 2 * 18
-
-
 _PDF_MAX_IMAGE_HEIGHT_MM = 230.0
 
 
