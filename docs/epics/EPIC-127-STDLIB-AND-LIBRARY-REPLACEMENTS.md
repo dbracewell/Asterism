@@ -1,6 +1,6 @@
 # EPIC-127: Use the standard library and installed libraries
 
-Status: proposed (2026-11-28). Source: [backend cleanup audit](../reviews/2026-11-28-backend-cleanup-audit.md)
+Status: complete pending confirmation (US-127.1 through US-127.3 done). Source: [backend cleanup audit](../reviews/2026-11-28-backend-cleanup-audit.md)
 (2026-11-28), section 2.
 
 ## Objective
@@ -47,17 +47,19 @@ Depends on: EPIC-126 (US-126.2 removes `collection_utils.search` and
 
 ### US-127.3: I/O and small modernizations
 
-- [ ] `common/hashing.sha256_file` uses `hashlib.file_digest`.
-- [ ] `backup/restore.py` uses `shutil.copyfileobj(reader, file, _CHUNK)`.
-- [ ] `files/models.py`: `FileKind`, `FileContentStatus` and `FileOrigin`
+- [x] `common/hashing.sha256_file` uses `hashlib.file_digest`.
+- [x] `backup/restore.py` uses `shutil.copyfileobj(reader, file, _CHUNK)`.
+- [x] `files/models.py`: `FileKind`, `FileContentStatus` and `FileOrigin`
       become `enum.StrEnum`. The columns store `enum_values`, so stored data
       doesn't change; `alembic check` shows no difference, and nothing
       depends on `str(member)` returning the qualified name.
-- [ ] `tools/builtin/date.py` uses `datetime.UTC`.
-- [ ] `common/collection_utils.index_of`: inline it at its 4 callers in
+- [x] `tools/builtin/date.py` uses `datetime.UTC`.
+- [x] `common/collection_utils.index_of`: inline it at its 4 callers in
       `domains/chat/`, or keep it if inlining hurts readability, and delete the
-      module once it's empty.
-- [ ] `common/images.py` thumbnail: switch to `Image.thumbnail` only if not
+      module once it's empty. (Kept: two callers search from the end, and the
+      inlined `next(...)` over a reversed range reads worse.)
+- [x] `common/images.py` thumbnail: switch to `Image.thumbnail` only if not
       upscaling images under 128 px is acceptable; otherwise keep `resize` and
-      add a comment explaining why.
-- [ ] Lint, typecheck and tests pass.
+      add a comment explaining why. (Switched: the docstring already said
+      "at most 128 px"; release note under Behavior.)
+- [x] Lint, typecheck and tests pass.

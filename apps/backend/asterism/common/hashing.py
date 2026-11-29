@@ -4,12 +4,9 @@ import asyncio
 import hashlib
 from pathlib import Path
 
-# Read files in 1 MiB chunks so large artifacts never sit fully in memory.
-SHA256_BLOCK_SIZE = 1024 * 1024
-
 
 def sha256_file(path: Path) -> str:
-    """Return a SHA-256 digest without loading the complete file into memory.
+    """Return a SHA-256 digest without loading the complete file into memory (``hashlib.file_digest`` streams it).
 
     Args:
         path: Path to an existing, readable file.
@@ -17,11 +14,8 @@ def sha256_file(path: Path) -> str:
     Returns:
         The lowercase hexadecimal SHA-256 digest of the file's contents.
     """
-    digest = hashlib.sha256()
     with path.open("rb") as source:
-        for chunk in iter(lambda: source.read(SHA256_BLOCK_SIZE), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+        return hashlib.file_digest(source, "sha256").hexdigest()
 
 
 async def sha256_bytes(content: bytes) -> str:
