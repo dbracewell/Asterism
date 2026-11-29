@@ -17,6 +17,7 @@ import {
   inviteAddressLimiter,
   inviteTokenLimiter,
 } from "./signup-limit";
+import { errorDetail } from "@/lib/utils";
 
 const TOO_MANY_SIGNUPS =
   "Too many sign-up attempts. Try again in a few minutes.";
@@ -66,9 +67,7 @@ export const installApp = async (data: InstallUserSchemaType) => {
       let detail = "Failed to provision user in backend";
       try {
         const errorBody = await result.json();
-        if (errorBody?.detail) {
-          detail = String(errorBody.detail);
-        }
+        detail = errorDetail(errorBody, detail);
       } catch {
         // Ignore JSON parse errors on non-JSON failure responses
       }

@@ -24,6 +24,11 @@ export function ProjectStudyQuizzes({ projectId }: { projectId: string }) {
     }),
     retry: false,
   });
+  // Deleting the last item on the last page leaves no pager to go back.
+  const lastPage = quizzes.data
+    ? Math.max(1, Math.ceil(quizzes.data.total / PAGE_SIZE))
+    : page;
+  if (page > lastPage) setPage(lastPage);
   const newQuiz = (
     <Button asChild variant="outline">
       <Link href={`/projects/${projectId}/study/quizzes/new`}>New quiz</Link>

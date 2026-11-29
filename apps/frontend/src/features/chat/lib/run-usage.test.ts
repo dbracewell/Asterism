@@ -160,6 +160,11 @@ describe("run usage", () => {
     expect(formatCost(0.004213)).toBe("$0.0042");
     expect(formatCost(0.5)).toBe("$0.50");
     expect(formatCost(1.2749)).toBe("$1.27");
+    expect(formatCost(12)).toBe("$12.00");
+  });
+
+  it("never shows a tiny cost in exponent form", () => {
+    expect(formatCost(0.00000042)).toBe("$0.00000042");
   });
 });
 

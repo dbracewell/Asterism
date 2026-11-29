@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/input-group";
 import { client } from "@/lib/api";
 import { fileDeleteManyMutation } from "@/lib/client/@tanstack/react-query.gen";
-import { isErrorDetail } from "@/lib/utils";
+import { errorDetail } from "@/lib/utils";
 import { useMutation } from "@tanstack/react-query";
 import {
   FileUpIcon,
@@ -248,11 +248,12 @@ export const DeleteSelectedFilesSection = () => {
       setIsMutating(false);
     },
     onError: (error) => {
-      if (isErrorDetail(error)) {
-        toast.error(`Unable to delete files. ${error.detail}`);
-      } else {
-        toast.error("Unable to delete files");
-      }
+      const detail = errorDetail(error, "");
+      toast.error(
+        detail
+          ? `Unable to delete files. ${detail}`
+          : "Unable to delete files.",
+      );
     },
     onSuccess: (data) => {
       setSelectedFiles([]);

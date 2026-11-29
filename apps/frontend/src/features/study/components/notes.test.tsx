@@ -72,9 +72,9 @@ vi.mock("@/lib/client/@tanstack/react-query.gen", () => ({
     queryKey: ["note"],
     queryFn: () => mocks.note(),
   }),
-  studyNoteGetManyOptions: () => ({
-    queryKey: ["notes"],
-    queryFn: () => mocks.notes(),
+  studyNoteGetManyOptions: (options?: { query?: { page?: number } }) => ({
+    queryKey: ["notes", options?.query?.page],
+    queryFn: () => mocks.notes(options?.query?.page),
   }),
   studySummaryGenerateMutation: () => ({ mutationFn: mocks.summarize }),
   studyGuideGenerateMutation: () => ({ mutationFn: mocks.plan }),
@@ -425,4 +425,21 @@ it("lists notes and offers both generators", async () => {
   expect(
     screen.getByRole("link", { name: "Plan for an exam" }),
   ).toHaveAttribute("href", "/projects/p/study/guides/new");
+});
+
+it("moves back a page when the last page empties", async () => {
+  mocks.notes.mockImplementation(async (page: number) =>
+    page === 1
+      ? { items: [note], total: 21, page: 1, page_size: 20 }
+      : { items: [], total: 20, page: 2, page_size: 20 },
+  );
+  renderWithClient(<ProjectStudyNotes projectId="p" />);
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Next notes" }),
+  );
+  expect(
+    await screen.findByRole("link", { name: note.title }),
+  ).toBeInTheDocument();
+  expect(mocks.notes).toHaveBeenCalledWith(2);
+  expect(screen.getByText("Page 1")).toBeInTheDocument();
 });

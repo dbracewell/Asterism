@@ -35,6 +35,7 @@ import { ProjectStudyQuizzes } from "@/features/study/components/project-study-q
 import { ProjectStudyNotes } from "@/features/study/components/project-study-notes";
 import { ProjectProgress } from "@/features/study/components/project-progress";
 import { ProjectMemorySection } from "@/features/memory/components/memory-sections";
+import { errorDetail } from "@/lib/utils";
 
 // `area` names the feature area that can hide a tab (US-65.2); others always show.
 export const PROJECT_TABS = [
@@ -400,7 +401,7 @@ function ProjectSettings({
         />
         {update.error && (
           <p role="alert">
-            {update.error.detail ?? "Could not save project."} Review the
+            {errorDetail(update.error, "Could not save project.")} Review the
             current project before retrying.
           </p>
         )}
@@ -445,8 +446,10 @@ function ProjectSettings({
         </p>
         {remove.error && (
           <p role="alert">
-            {remove.error.detail ??
-              "Could not delete project. Reload and retry."}
+            {errorDetail(
+              remove.error,
+              "Could not delete project. Reload and retry.",
+            )}
           </p>
         )}
         <Button

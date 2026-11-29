@@ -1,7 +1,7 @@
 import { useFileManager } from "@/components/file-manager/context";
 import { client } from "@/lib/api";
 import { fileUploadMutation } from "@/lib/client/@tanstack/react-query.gen";
-import { isErrorDetail } from "@/lib/utils";
+import { errorDetail } from "@/lib/utils";
 import { useMutation } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { toast } from "sonner";
@@ -26,11 +26,12 @@ export const useUploadFiles = () => {
       });
     },
     onError: (error) => {
-      if (isErrorDetail(error)) {
-        toast.error(`Unable to upload files. ${error.detail}`);
-      } else {
-        toast.error("Unable to upload files");
-      }
+      const detail = errorDetail(error, "");
+      toast.error(
+        detail
+          ? `Unable to upload files. ${detail}`
+          : "Unable to upload files.",
+      );
     },
   });
 

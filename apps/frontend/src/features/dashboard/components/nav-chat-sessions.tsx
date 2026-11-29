@@ -27,7 +27,7 @@ import {
   chatSessionGetManyQueryKey,
   projectGetOneOptions,
 } from "@/lib/client/@tanstack/react-query.gen";
-import { cn } from "@/lib/utils";
+import { cn, errorDetail } from "@/lib/utils";
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -144,7 +144,7 @@ function ScopedNavChatSessions({
     },
     onError: (mutationError) =>
       toast.error(
-        mutationError.detail ?? "Unable to delete the selected chats.",
+        errorDetail(mutationError, "Unable to delete the selected chats."),
       ),
   });
   const toggleSelection = (chatId: string, checked: boolean) => {

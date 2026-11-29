@@ -4,10 +4,15 @@ import { Badge } from "@/components/ui/badge";
 import { MessageFileReference } from "@/lib/client";
 import { FileWarningIcon, PaperclipIcon } from "lucide-react";
 
+const KIB = 1024;
+const MIB = KIB * 1024;
+
 const formatSize = (size: number) =>
-  size < 1024
+  size < KIB
     ? `${size} B`
-    : `${(size / 1024).toFixed(size < 1024 * 1024 ? 1 : 0)} ${size < 1024 * 1024 ? "KB" : "MB"}`;
+    : size < MIB
+      ? `${(size / KIB).toFixed(1)} KB`
+      : `${(size / MIB).toFixed(1)} MB`;
 
 export function MessageAttachments({
   files,

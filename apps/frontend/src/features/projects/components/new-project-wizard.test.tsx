@@ -227,6 +227,24 @@ it("reports a failed create and keeps the entries", async () => {
   expect(mocks.push).not.toHaveBeenCalled();
 });
 
+it("shows a validation error's first message instead of the raw list", async () => {
+  mocks.create.mockRejectedValue({
+    detail: [{ loc: ["body", "name"], msg: "Name is too long", type: "x" }],
+  });
+  setup();
+  await userEvent.click(screen.getByRole("button", { name: "New project" }));
+  await userEvent.click(screen.getByRole("radio", { name: "Blank" }));
+  await next();
+  await userEvent.type(screen.getByLabelText("Name"), "Long");
+  await next();
+  await next();
+  await next();
+  await userEvent.click(screen.getByRole("button", { name: "Create project" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Name is too long Nothing was created.",
+  );
+});
+
 it("offers no agent workspace while the admin has sub-agents off (EPIC-97)", async () => {
   turnOff("delegation");
   setup();

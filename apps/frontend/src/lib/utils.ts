@@ -1,4 +1,4 @@
-import { ErrorDetail } from "@/lib/client";
+import type { ErrorDetail } from "@/lib/client";
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 

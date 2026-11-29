@@ -28,6 +28,7 @@ import {
 } from "@/lib/client/@tanstack/react-query.gen";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { errorDetail } from "@/lib/utils";
 
 /** Moves a chat between General and projects, transferring its history. */
 export function MoveChatDialog({
@@ -191,8 +192,10 @@ function MoveChatForm({
       </div>
       {move.error && (
         <p role="alert">
-          {move.error.detail ??
-            "Could not move chat. Stop any active run and retry."}
+          {errorDetail(
+            move.error,
+            "Could not move chat. Stop any active run and retry.",
+          )}
         </p>
       )}
       <Button

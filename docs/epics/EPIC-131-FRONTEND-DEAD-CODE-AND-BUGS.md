@@ -1,6 +1,6 @@
 # EPIC-131: Frontend dead code and bugs
 
-Status: in progress (US-131.1 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+Status: in progress (US-131.1 and US-131.2 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
 (2026-11-29), sections 1 and 2, and the raw `error.detail` reads in section 3.
 
 ## Objective
@@ -34,18 +34,32 @@ repository applies the same id check, so the traversal tests still cover it.
 
 ### US-131.2: Fix the display bugs
 
-- [ ] `formatCost` (`run-usage.ts`) never shows exponent form; a test covers
-      $0.0000042, $0.0042, $0.50 and $12.
-- [ ] Attachment sizes of 1 MiB and more show in MB correctly (test 5 MiB).
-- [ ] The ten sites that read `error.detail` directly use `errorDetail()`, and
+- [x] `formatCost` (`run-usage.ts`) never shows exponent form; a test covers
+      $0.00000042, $0.0042, $0.50 and $12.
+- [x] Attachment sizes of 1 MiB and more show in MB correctly (test 5 MiB).
+- [x] The ten sites that read `error.detail` directly use `errorDetail()`, and
       the five hand-written copies use `errorMessage()`; a test shows a 422
       list detail in one of them without throwing.
-- [ ] Study notes, quizzes and decks lists, and the deck and quiz pages, move
+- [x] Study notes, quizzes and decks lists, and the deck and quiz pages, move
       back a page when their last page empties.
-- [ ] Previews in `memory-list.tsx` and `study-deck-page.tsx` stay within their
-      limit including the ellipsis.
-- [ ] `groups-settings.tsx` stops building singulars with `slice(0, -1)`.
-- [ ] Release note under Behavior for the visible fixes.
+- [x] ~~Previews in `memory-list.tsx` and `study-deck-page.tsx` stay within their
+      limit including the ellipsis.~~ Moved to US-132.1's shared `truncate`.
+- [x] `groups-settings.tsx` stops building singulars with `slice(0, -1)`.
+- [x] Release note under Behavior for the visible fixes.
+
+Outcome (2026-11-29): the exponent form starts below a millionth of a dollar,
+not a ten-thousandth as the audit first said (corrected there). Besides the ten
+listed sites, `general-sub-agents.tsx` read `.detail` raw too, and
+`auth/server/actions.ts` and `account-lifecycle.ts` now use `errorDetail`.
+`auth-form.tsx` and `actions.ts:140` keep their own checks: they treat an
+empty error message as missing, which `errorMessage` doesn't. The study
+pagers were worse than the audit said: they hide when one page is left, so the
+empty page had no way back. The two previews are aria-labels and move to
+US-132.1's shared `truncate` rather than being edited twice.
+`lib/utils.ts` now imports `ErrorDetail` as a type: the value import pulled the
+generated client into the auth server actions once they used `errorDetail`,
+which broke sign-in, sign-up and account resets in the E2E suite (React error
+441).
 
 ### US-131.3: Fix the connection and URL bugs
 

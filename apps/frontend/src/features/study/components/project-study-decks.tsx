@@ -38,6 +38,11 @@ export function ProjectStudyDecks({ projectId }: { projectId: string }) {
     }),
     retry: false,
   });
+  // Deleting the last item on the last page leaves no pager to go back.
+  const lastPage = decks.data
+    ? Math.max(1, Math.ceil(decks.data.total / PAGE_SIZE))
+    : page;
+  if (page > lastPage) setPage(lastPage);
   const summary = useQuery({
     ...studyProjectSummaryGetOptions({
       client,

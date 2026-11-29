@@ -154,6 +154,11 @@ function DeckCards({
     }),
     retry: false,
   });
+  // Deleting the last item on the last page leaves no pager to go back.
+  const lastPage = cards.data
+    ? Math.max(1, Math.ceil(cards.data.total / PAGE_SIZE))
+    : page;
+  if (page > lastPage) setPage(lastPage);
   const addCard = (
     <Button variant="outline" onClick={() => setEditor({ type: "new" })}>
       Add card

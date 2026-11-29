@@ -29,6 +29,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useFeature } from "@/features/availability/queries";
+import { errorDetail } from "@/lib/utils";
 
 const PAGE_SIZE = 10;
 
@@ -315,7 +316,10 @@ function PickerDialog({ close }: { close: () => void }) {
       )}
       {mutation.error && (
         <p role="alert">
-          {mutation.error.detail ?? "Could not save General chat sub-agents."}{" "}
+          {errorDetail(
+            mutation.error,
+            "Could not save General chat sub-agents.",
+          )}{" "}
           Nothing was changed. Reload current choices before retrying.
         </p>
       )}

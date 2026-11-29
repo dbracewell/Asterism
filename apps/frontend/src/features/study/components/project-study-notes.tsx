@@ -24,6 +24,11 @@ export function ProjectStudyNotes({ projectId }: { projectId: string }) {
     }),
     retry: false,
   });
+  // Deleting the last item on the last page leaves no pager to go back.
+  const lastPage = notes.data
+    ? Math.max(1, Math.ceil(notes.data.total / PAGE_SIZE))
+    : page;
+  if (page > lastPage) setPage(lastPage);
   const actions = (
     <div className="flex flex-wrap gap-2">
       <Button asChild variant="outline">

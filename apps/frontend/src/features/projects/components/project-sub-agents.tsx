@@ -19,6 +19,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { CourseManagedBadge, CourseManagedNote } from "./course-managed";
+import { errorDetail } from "@/lib/utils";
 
 export function ProjectSubAgents({
   projectId,
@@ -120,7 +121,7 @@ export function ProjectSubAgents({
       {mutationError && (
         <div role="alert" className="flex flex-col items-start gap-2">
           <p>
-            {mutationError.detail ?? "Could not change project sub-agents."}{" "}
+            {errorDetail(mutationError, "Could not change project sub-agents.")}{" "}
             Reload selections before retrying. No partial selection changes were
             saved.
           </p>

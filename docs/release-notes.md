@@ -57,6 +57,15 @@ Unreleased into its version and date.
   key (set it to `null` instead), a draft's model, the older provider model
   discovery, sub-agent traces by message, and replacing the knowledge
   processing profile. Scripts that called them need the routes the app uses.
+- Run costs below a millionth of a dollar show as a decimal ("$0.00000042")
+  instead of "$4.2e-7", and attachments of 1 MiB or more show their size in MB
+  ("5.0 MB") instead of a thousand-times-too-large figure.
+- A rejected form in chats, projects, sub-agent settings and the file manager
+  shows the backend's message instead of crashing the screen or showing
+  "[object Object]".
+- The study notes, quizzes and decks lists, and the deck and quiz pages, go
+  back a page when deleting leaves the last page empty, instead of showing an
+  empty page with no way back.
 - Thumbnails of uploaded and generated images no longer enlarge an image that
   is already smaller than 128 px; it keeps its own size. Existing thumbnails
   don't change.
