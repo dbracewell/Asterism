@@ -71,6 +71,7 @@ const card = {
   deck_id: "d",
   front: "What is **ATP**?",
   back: "Energy currency",
+  due_at: 0,
   citations: [
     {
       file_id: "f1",

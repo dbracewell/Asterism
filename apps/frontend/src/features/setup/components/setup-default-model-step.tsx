@@ -19,6 +19,7 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { actionClassName } from "./provider-setup-shared";
+import { modelProviderLabel } from "@/components/settings/model-identity";
 
 /**
  * The default model is a per-user setting, so a settings file cannot carry it,
@@ -78,7 +79,7 @@ export function DefaultModelStep({
           <SelectGroup>
             {available.map((model) => (
               <SelectItem key={model.id} value={model.id}>
-                {model.display_name ?? model.name} ({model.provider_name})
+                {modelProviderLabel(model)}
               </SelectItem>
             ))}
           </SelectGroup>

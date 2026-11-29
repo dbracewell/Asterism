@@ -128,7 +128,7 @@ it("shows the branded wordmark and the first-run steps without adding tab stops"
     "Review the remaining settings (optional)",
   );
   expect(steps[2]).toHaveTextContent(
-    "Groups and budgets, Tools and search, Image captioning and 8 more.",
+    "Groups and budgets, Tools and search, Image captioning, and 8 more.",
   );
   expect(steps[3]).toHaveTextContent("Start your first chat");
   await userEvent.tab();

@@ -3,7 +3,7 @@
 import { useConfirmationDialog } from "@/components/confirmation-dialog";
 import { ListSkeleton } from "@/components/loading-skeletons";
 import { QueryError } from "@/components/query-error";
-import { modelLabel } from "@/components/settings/model-identity";
+import { modelProviderLabel } from "@/components/settings/model-identity";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -38,9 +38,7 @@ const fixedModelLabel = (
   models?: ChatModelChoice[],
 ) => {
   const model = models?.find((model) => model.id === agent.model_id);
-  return model
-    ? `${modelLabel(model)} (${model.provider_name})`
-    : agent.model_id;
+  return model ? modelProviderLabel(model) : agent.model_id;
 };
 
 /** The General chat set (ADR-0059): which sub-agents the main agent may use outside projects. */

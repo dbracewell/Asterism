@@ -1,24 +1,14 @@
 import { TargetIcon } from "lucide-react";
-
-const DAY = 24 * 60 * 60 * 1000;
+import {
+  daysBetween,
+  formatCalendarDate,
+  formatRelativeDays,
+} from "@/lib/relative-time";
+import { isoDate } from "@/features/study/lib/dates";
 
 /** Whole days from `today` to an ISO date (negative when it has passed). */
 export function daysUntil(date: string, today: Date = new Date()) {
-  const [year, month, day] = date.split("-").map(Number);
-  const target = Date.UTC(year, month - 1, day);
-  const start = Date.UTC(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-  );
-  return Math.round((target - start) / DAY);
-}
-
-function relative(days: number) {
-  if (days === 0) return "today";
-  if (days === 1) return "tomorrow";
-  if (days === -1) return "yesterday";
-  return days > 0 ? `in ${days} days` : `${-days} days ago`;
+  return daysBetween(isoDate(today), date);
 }
 
 /** The project's learning goal on its overview (US-58.1). */
@@ -47,15 +37,8 @@ export function ProjectGoal({
         {targetDate && (
           <p className="text-muted-foreground text-sm">
             Target{" "}
-            <time dateTime={targetDate}>
-              {new Date(`${targetDate}T00:00:00`).toLocaleDateString(
-                undefined,
-                {
-                  dateStyle: "medium",
-                },
-              )}
-            </time>{" "}
-            ({relative(daysUntil(targetDate, today))})
+            <time dateTime={targetDate}>{formatCalendarDate(targetDate)}</time>{" "}
+            ({formatRelativeDays(daysUntil(targetDate, today))})
           </p>
         )}
       </div>

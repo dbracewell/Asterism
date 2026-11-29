@@ -86,3 +86,11 @@ export function formatPercent(ratio: number): string {
 export function truncate(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 }
+
+/** "A, B, and C" or, as a disjunction, "A, B, or C". */
+export function formatList(
+  items: string[],
+  type: Intl.ListFormatType = "conjunction",
+): string {
+  return new Intl.ListFormat(APP_LOCALE, { type }).format(items);
+}

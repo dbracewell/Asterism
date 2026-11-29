@@ -7,7 +7,7 @@ import { QueryError } from "@/components/query-error";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
-import { useUser } from "@/features/auth/components/user-context";
+import { useTimeZone, useUser } from "@/features/auth/components/user-context";
 import { client } from "@/lib/api";
 import type { Reflection } from "@/lib/client";
 import {
@@ -29,6 +29,7 @@ import {
   UNCLEAR_PROMPT,
 } from "./reflect-dialog";
 import { HelpHeading } from "@/features/help/components/help-heading";
+import { formatDate, fromSeconds } from "@/lib/relative-time";
 
 /** A project's (or General's) reflections (US-58.2). */
 export function ReflectionList({ projectId }: { projectId: string | null }) {
@@ -113,6 +114,7 @@ function OwnedReflectionList({
 }
 
 function ReflectionItem({ reflection }: { reflection: Reflection }) {
+  const timeZone = useTimeZone();
   const id = useId();
   const [editing, setEditing] = useState(false);
   const [learned, setLearned] = useState(reflection.learned);
@@ -133,10 +135,7 @@ function ReflectionItem({ reflection }: { reflection: Reflection }) {
     confirmVariant: "destructive",
   });
   const pending = update.isPending || remove.isPending;
-  const when = new Date(reflection.created_at * 1000).toLocaleDateString(
-    undefined,
-    { dateStyle: "medium" },
-  );
+  const when = formatDate(fromSeconds(reflection.created_at), timeZone);
   return (
     <li
       aria-label={`Reflection from ${when}`}

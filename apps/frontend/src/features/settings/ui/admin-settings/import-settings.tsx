@@ -13,20 +13,18 @@ import { useMutation } from "@tanstack/react-query";
 import { type ChangeEvent, type FormEvent, useId, useState } from "react";
 import { errorDetail } from "@/lib/utils";
 import { formatPlural } from "@/lib/formatters";
+import { useTimeZone } from "@/features/auth/components/user-context";
+import { formatDateTime, fromSeconds } from "@/lib/relative-time";
 
 // Mirrors the server's file limit (ADR-0052).
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 
 function Preview({ summary }: { summary: SettingsImportSummary }) {
+  const timeZone = useTimeZone();
   return (
     <section aria-label="Changes" className="grid gap-3 text-sm">
       <p>
-        Exported{" "}
-        {new Date(summary.exported_at * 1000).toLocaleString(undefined, {
-          dateStyle: "medium",
-          timeStyle: "short",
-        })}
-        .
+        Exported {formatDateTime(fromSeconds(summary.exported_at), timeZone)}.
       </p>
       {summary.providers.length > 0 && (
         <div className="grid gap-1">

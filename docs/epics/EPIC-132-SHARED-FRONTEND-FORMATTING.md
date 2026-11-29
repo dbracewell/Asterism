@@ -1,6 +1,6 @@
 # EPIC-132: Shared frontend formatting and limits
 
-Status: in progress (US-132.1 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+Status: in progress (US-132.1 and US-132.2 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
 (2026-11-29), section 3 items 4 to 7 and section 4 item 1.
 
 ## Objective
@@ -51,17 +51,30 @@ too. The database opens with SQLite defaults (no WAL, a 5 s busy timeout).
 
 ### US-132.2: Dates and labels
 
-- [ ] `formatDate(seconds, timeZone)` (and a date-and-time variant) in
+- [x] `formatDate(seconds, timeZone)` (and a date-and-time variant) in
       `lib/relative-time.ts`, using `APP_LOCALE` and the person's saved time zone; the
       `formatDate`/`day`/`firstSeen` copies and bare `toLocaleString` calls use
       them. Millisecond timestamps (verification, disagreements) are converted
       at the call.
-- [ ] One exported calendar-day difference; `daysUntil` and `daySpan` use it.
-- [ ] Future relative days ("tomorrow", "in 3 days") and study intervals use
+- [x] One exported calendar-day difference; `daysUntil` and `daySpan` use it.
+- [x] Future relative days ("tomorrow", "in 3 days") and study intervals use
       `Intl.RelativeTimeFormat`.
-- [ ] `orList` and the setup step list use `Intl.ListFormat`.
-- [ ] One `modelProviderLabel(model)` used by every "model (provider)" label,
+- [x] `orList` and the setup step list use `Intl.ListFormat`.
+- [x] One `modelProviderLabel(model)` used by every "model (provider)" label,
       so the chat picker, project sub-agents and settings agree.
+
+Outcome (2026-11-29): `lib/relative-time.ts` owns `formatDate`,
+`formatDateTime`, `formatTime`, `formatCalendarDate` (a `YYYY-MM-DD` date),
+`fromSeconds`, `dayInZone` (moved from `usage/format.ts`), `daysBetween`,
+`calendarDayDiff`, `formatRelativeDays` and `formatWait`, all with
+`APP_LOCALE`; `formatList` joined `lib/formatters.ts`. Components read the
+zone with `useTimeZone()` (`user-context.tsx`), which is undefined outside a
+`UserProvider`, where dates use the browser's zone as before. Invalid dates
+read "unknown date" instead of throwing, since `Intl` throws where
+`toLocaleString` returned "Invalid Date". `modelProviderLabel` in
+`model-identity.tsx` replaces seven "name (provider)" builders; the chat
+picker, project sub-agents and pack import used the raw name. The model
+selector's own option layout keeps its styled parts.
 
 ### US-132.3: Validation limits from the generated schemas
 

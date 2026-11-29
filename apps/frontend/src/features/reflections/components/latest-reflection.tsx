@@ -1,11 +1,12 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { useUser } from "@/features/auth/components/user-context";
+import { useTimeZone, useUser } from "@/features/auth/components/user-context";
 import { useQuery } from "@tanstack/react-query";
 import { NotebookPenIcon } from "lucide-react";
 import { reflectionHowTo, reflectionListOptions } from "../queries";
 import { LEARNED_PROMPT, UNCLEAR_PROMPT } from "./reflect-dialog";
+import { formatDate, fromSeconds } from "@/lib/relative-time";
 
 /**
  * The newest reflection on a project's Overview, or how to write one
@@ -18,6 +19,7 @@ export function LatestReflection({
   projectId: string;
   showAll: () => void;
 }) {
+  const timeZone = useTimeZone();
   const user = useUser();
   const reflections = useQuery(
     reflectionListOptions(user.id, { projectId, page: 1 }),
@@ -25,11 +27,7 @@ export function LatestReflection({
   // Loading and errors stay quiet here; the Reflections tab reports them.
   if (!reflections.data) return null;
   const latest = reflections.data.items[0];
-  const when =
-    latest &&
-    new Date(latest.created_at * 1000).toLocaleDateString(undefined, {
-      dateStyle: "medium",
-    });
+  const when = latest && formatDate(fromSeconds(latest.created_at), timeZone);
   return (
     <section
       aria-label="Latest reflection"

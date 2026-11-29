@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/card";
 import { Hint } from "@/components/ui/hint";
 import { client } from "@/lib/api";
-import { modelLabel } from "@/components/settings/model-identity";
+import { modelProviderLabel } from "@/components/settings/model-identity";
 import { SubAgentDefinition } from "@/lib/client";
 import { CourseManagedBadge } from "@/components/course-managed-badge";
 import {
@@ -155,9 +155,7 @@ export const AgentsSettings = () => {
                     key={agent.id}
                     agent={agent}
                     modelLabel={
-                      model
-                        ? `${modelLabel(model)} (${model.provider_name})`
-                        : agent.model_id
+                      model ? modelProviderLabel(model) : agent.model_id
                     }
                     edit={() => setEditingAgent(agent)}
                   />

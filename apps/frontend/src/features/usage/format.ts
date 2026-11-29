@@ -1,8 +1,9 @@
+import { APP_LOCALE } from "@/lib/formatters";
 /** Display helpers for usage and budgets (US-86.3). */
 
 /** A reset moment (Unix seconds) in the instance usage timezone, named. */
 export function formatResetTime(seconds: number, timeZone: string): string {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(APP_LOCALE, {
     timeZone,
     weekday: "short",
     month: "short",
@@ -11,16 +12,6 @@ export function formatResetTime(seconds: number, timeZone: string): string {
     minute: "2-digit",
     timeZoneName: "short",
   }).format(new Date(seconds * 1000));
-}
-
-/** A day in the usage timezone as `YYYY-MM-DD`, for date inputs and report periods. */
-export function dayInZone(date: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(date);
 }
 
 /** Percent of a budget used, 0–100; null when there is no budget. */

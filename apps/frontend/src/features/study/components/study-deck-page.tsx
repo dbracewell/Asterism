@@ -30,6 +30,8 @@ import { DeckFormDialog } from "./deck-form-dialog";
 import { cardCountLabel } from "./project-study-decks";
 import { errorDetail } from "@/lib/utils";
 import { truncate } from "@/lib/formatters";
+import { formatDate, fromSeconds } from "@/lib/relative-time";
+import { useTimeZone } from "@/features/auth/components/user-context";
 
 const PAGE_SIZE = 25;
 
@@ -259,6 +261,7 @@ function CardItem({
   fetchedAt: number;
   onEdit: () => void;
 }) {
+  const timeZone = useTimeZone();
   const remove = useMutation({
     ...studyCardDeleteMutation({ client }),
     onError: (error) =>
@@ -294,7 +297,7 @@ function CardItem({
       <p className="text-muted-foreground text-xs">
         {card.due_at <= fetchedAt
           ? "Due now"
-          : `Next review ${new Date(card.due_at * 1000).toLocaleDateString()}`}
+          : `Next review ${formatDate(fromSeconds(card.due_at), timeZone)}`}
       </p>
       <div className="flex justify-end gap-2">
         <Button

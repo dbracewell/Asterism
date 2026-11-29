@@ -82,6 +82,13 @@ Unreleased into its version and date.
   download progress in captioning settings shows sizes instead of raw byte
   counts. Token use reads "1,200 in · 80 out" in verification, disagreements
   and comparisons, as it does under each reply.
+- Dates and times show in the time zone saved in your settings, as chat
+  message times already did, instead of the browser's, and in one format
+  ("Nov 29, 2026", "Nov 29, 2026, 4:05 PM") whatever the browser's language.
+  This covers study, reflections, classes and invites, account and data
+  export dates, and admin users, imports and reset links. Lists use a serial
+  comma ("Tutor, Explain-back, or Draft feedback"), and a model reads
+  "Display name (Provider)" the same way in chats, projects and settings.
 - Thumbnails of uploaded and generated images no longer enlarge an image that
   is already smaller than 128 px; it keeps its own size. Existing thumbnails
   don't change.

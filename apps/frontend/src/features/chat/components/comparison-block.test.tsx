@@ -17,6 +17,7 @@ vi.mock("@/components/markdown-viewer", () => ({
 }));
 vi.mock("@/features/auth/components/user-context", () => ({
   useUser: () => ({ timezone: "UTC", settings: { show_thinking: false } }),
+  useTimeZone: () => undefined,
 }));
 vi.mock("@/lib/client/@tanstack/react-query.gen", () => ({
   chatComparisonGetOneOptions: () => ({

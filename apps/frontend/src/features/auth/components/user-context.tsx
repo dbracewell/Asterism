@@ -16,6 +16,13 @@ export const useUser = (): User => {
   return user.user;
 };
 
+/**
+ * The signed-in person's saved time zone, for dates. Undefined outside a
+ * UserProvider (some tests and harnesses), where dates use the browser's.
+ */
+export const useTimeZone = (): string | undefined =>
+  React.useContext(UserContext).user?.timezone ?? undefined;
+
 export const UserProvider = ({
   user,
   children,

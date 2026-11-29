@@ -19,6 +19,8 @@ import {
   pointsLabel,
 } from "../lib/quiz";
 import { CardCitations } from "./card-citations";
+import { formatDateTime, fromSeconds } from "@/lib/relative-time";
+import { useTimeZone } from "@/features/auth/components/user-context";
 
 export function QuizResults({
   projectId,
@@ -29,6 +31,7 @@ export function QuizResults({
   quizId: string;
   attemptId: string;
 }) {
+  const timeZone = useTimeZone();
   const attempt = useQuery({
     ...studyQuizAttemptGetOneOptions({
       client,
@@ -58,7 +61,7 @@ export function QuizResults({
         <>
           <PageHeader
             title={`Results: ${attempt.data.quiz_title}`}
-            description={`Submitted ${new Date(attempt.data.submitted_at * 1000).toLocaleString()}`}
+            description={`Submitted ${formatDateTime(fromSeconds(attempt.data.submitted_at), timeZone)}`}
             actions={
               <Button asChild>
                 <Link href={`${quizHref}/take`}>Retake quiz</Link>

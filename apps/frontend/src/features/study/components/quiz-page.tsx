@@ -40,6 +40,8 @@ import {
   questionCountLabel,
 } from "../lib/quiz";
 import { errorDetail } from "@/lib/utils";
+import { formatDateTime, fromSeconds } from "@/lib/relative-time";
+import { useTimeZone } from "@/features/auth/components/user-context";
 
 const PAGE_SIZE = 20;
 
@@ -163,6 +165,7 @@ function AttemptHistory({
   projectId: string;
   quizId: string;
 }) {
+  const timeZone = useTimeZone();
   const [page, setPage] = useState(1);
   const attempts = useQuery({
     ...studyQuizAttemptGetManyOptions({
@@ -199,9 +202,10 @@ function AttemptHistory({
           <>
             <ul className="divide-y">
               {attempts.data.items.map((attempt) => {
-                const when = new Date(
-                  attempt.submitted_at * 1000,
-                ).toLocaleString();
+                const when = formatDateTime(
+                  fromSeconds(attempt.submitted_at),
+                  timeZone,
+                );
                 return (
                   <li
                     key={attempt.id}

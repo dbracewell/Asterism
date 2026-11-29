@@ -65,7 +65,7 @@ test("a class policy narrows learning modes in the course project", async ({
     await picker.click();
     await expect(student.getByLabel("Course policy")).toHaveText(
       new RegExp(
-        `Chemistry: Tutor, Explain-back, Draft feedback or Research assistant modes only, answers can't be revealed\\. Set by ${educatorName}\\.`,
+        `Chemistry: Tutor, Explain-back, Draft feedback, or Research assistant modes only, answers can't be revealed\\. Set by ${educatorName}\\.`,
       ),
     );
     await expect(

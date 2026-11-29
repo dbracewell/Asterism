@@ -20,6 +20,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { CourseManagedBadge, CourseManagedNote } from "./course-managed";
 import { errorDetail } from "@/lib/utils";
+import { modelProviderLabel } from "@/components/settings/model-identity";
 
 export function ProjectSubAgents({
   projectId,
@@ -93,7 +94,7 @@ export function ProjectSubAgents({
   }
   function label(agent: SubAgentDefinition) {
     const model = models.data?.find((model) => model.id === agent.model_id);
-    return model ? `${model.name} (${model.provider_name})` : agent.model_id;
+    return model ? modelProviderLabel(model) : agent.model_id;
   }
   return (
     <section aria-label="Project sub-agents" className="flex flex-col gap-5">

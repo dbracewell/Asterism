@@ -6,6 +6,7 @@ Code: [`apps/frontend/src/features/classes/`](../../../../apps/frontend/src/feat
 
 **Depends on:**
 
+- [auth](auth.md)
 - [availability](availability.md)
 - [chat](chat.md)
 - [help](help.md)

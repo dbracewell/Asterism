@@ -22,6 +22,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { HelpHeading } from "@/features/help/components/help-heading";
 import { errorDetail } from "@/lib/utils";
+import { useTimeZone } from "@/features/auth/components/user-context";
+import { formatDate, fromSeconds } from "@/lib/relative-time";
 
 export const MAX_INVITES = 50;
 export const MAX_LABEL_LENGTH = 80;
@@ -35,12 +37,6 @@ const STATUS_LABEL: Record<ClassInvite["status"], string> = {
 
 function inviteLink(token: string) {
   return `${window.location.origin}/invite/${token}`;
-}
-
-function formatDate(seconds: number) {
-  return new Date(seconds * 1000).toLocaleDateString(undefined, {
-    dateStyle: "medium",
-  });
 }
 
 /** One label per non-blank line; null with a reason when it can't be sent. */
@@ -138,6 +134,7 @@ function InviteRow({
   classId: string;
   invite: ClassInvite;
 }) {
+  const timeZone = useTimeZone();
   const revoke = useMutation(classInviteRevokeMutation({ client }));
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 border-b py-2 text-sm">
@@ -150,10 +147,10 @@ function InviteRow({
         </span>
         <span className="text-muted-foreground wrap-anywhere">
           {invite.status === "used" && invite.redeemed_at != null
-            ? `${invite.redeemed_name} joined on ${formatDate(invite.redeemed_at)}`
+            ? `${invite.redeemed_name} joined on ${formatDate(fromSeconds(invite.redeemed_at), timeZone)}`
             : invite.status === "unused"
-              ? `Expires ${formatDate(invite.expires_at)}`
-              : `Created ${formatDate(invite.created_at)}`}
+              ? `Expires ${formatDate(fromSeconds(invite.expires_at), timeZone)}`
+              : `Created ${formatDate(fromSeconds(invite.created_at), timeZone)}`}
         </span>
       </span>
       {invite.status === "unused" && (

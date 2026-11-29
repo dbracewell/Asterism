@@ -1,3 +1,4 @@
+import { formatList } from "@/lib/formatters";
 /**
  * The guided setup's steps (EPIC-101): the Admin Settings sections in the order
  * a new installation needs them, each with what it does, its default and what
@@ -131,6 +132,6 @@ export function remainingStepsSummary() {
   );
   return {
     count: remaining.length,
-    text: `${named.join(", ")} and ${remaining.length - named.length} more.`,
+    text: `${formatList([...named, `${remaining.length - named.length} more`])}.`,
   };
 }
