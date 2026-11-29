@@ -1,0 +1,54 @@
+# EPIC-133: Shared frontend components and hooks
+
+Status: proposed (2026-11-29). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+(2026-11-29), section 3 items 1 to 3 and 8.
+
+## Objective
+
+Replace repeated UI with shared components and hooks, and merge the
+near-clone screens, without changing what people see except where the copies
+disagreed.
+
+## Stories
+
+### US-133.1: One pager
+
+- [ ] `components/pager.tsx` (Previous, "Page N of M", Next, in a labelled
+      `nav`) and a `useClampedPage(total, pageSize)` hook that moves back when
+      the last page empties.
+- [ ] The about 25 hand-written pagers use them; project sub-agents stops
+      hard-coding its page size.
+- [ ] E2E specs that find pager buttons by name still pass.
+
+### US-133.2: Errors and loading states
+
+- [ ] An `InlineError` component for the `role="alert"` error paragraph, used
+      by the about 90 copies.
+- [ ] `QueryError` takes the query (`query={q}`) so callers stop passing
+      error, refetch and fetching state; the three pickers that build their own
+      query error use it.
+- [ ] The bare skeletons in the audit use `LoadingState`, so screen readers
+      announce them.
+
+### US-133.3: Small shared pieces
+
+- [ ] One `useObjectUrl(data, mime)` hook for the two image hooks and the
+      download blob conversion.
+- [ ] A `useCopyToClipboard()` hook from `CopyButton`, used by the class and
+      invite copy buttons (resetting "Copied", handling a refused clipboard).
+- [ ] `ConfirmationDialog` in the class delete, canvas discard and skill
+      composer (replacing `window.confirm`).
+- [ ] Study and project route helpers (`projectHref`, deck/quiz links) used by
+      the hand-built routes; one `fileHref`; one citation preview and tooltip;
+      one Set toggle in `lib/arrays.ts`; one UTF-8 byte counter; shared memory
+      fields; one password hint.
+
+### US-133.4: Merge the near-clone screens
+
+- [ ] Templates and rubrics settings share one catalog-and-library section and
+      one editor loading/saving hook; the form bodies stay separate.
+- [ ] ONNX and local image models share one catalog component with a slot for
+      the device picker and licence text.
+- [ ] The three study generate pages share one page shell.
+- [ ] Lint, typecheck, unit tests and the full isolated E2E suite pass;
+      `pnpm docs:generate` for moved modules.

@@ -1,0 +1,54 @@
+# EPIC-131: Frontend dead code and bugs
+
+Status: proposed (2026-11-29). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+(2026-11-29), sections 1 and 2, and the raw `error.detail` reads in section 3.
+
+## Objective
+
+Remove frontend code and dependencies that nothing uses, and fix the small
+display and connection bugs the audit found.
+
+Out of scope: merging duplicated helpers (EPIC-132 and EPIC-133) and React
+pattern changes (EPIC-134). Where a bug lives in a helper EPIC-132 will merge,
+fix it here in place, with a test, so the fix doesn't wait for the merge.
+
+## Stories
+
+### US-131.1: Remove unused code
+
+- [ ] Remove `nav-profile-selector.tsx` and the commented-out use in
+      `app-sidebar.tsx`.
+- [ ] Remove the `zustand` dependency and update the lockfile.
+- [ ] Remove the `loadTheme` server action; move its security tests to the
+      catalog read they exercise, or drop the ones only the action needed.
+- [ ] Remove the unused exports in audit section 1 (`UserAccountSchemaType`,
+      `CANVAS_READ`, `ToolResultSchema`, `ScrollState`, `StepState`,
+      `MAX_DRAFT_FILES`, the default export of `FileManagerProvider`).
+      `projectHref` stays for EPIC-133.
+- [ ] Re-run the import-graph check; lint, typecheck and tests pass;
+      `pnpm docs:generate` if modules moved.
+
+### US-131.2: Fix the display bugs
+
+- [ ] `formatCost` (`run-usage.ts`) never shows exponent form; a test covers
+      $0.0000042, $0.0042, $0.50 and $12.
+- [ ] Attachment sizes of 1 MiB and more show in MB correctly (test 5 MiB).
+- [ ] The ten sites that read `error.detail` directly use `errorDetail()`, and
+      the five hand-written copies use `errorMessage()`; a test shows a 422
+      list detail in one of them without throwing.
+- [ ] Study notes, quizzes and decks lists, and the deck and quiz pages, move
+      back a page when their last page empties.
+- [ ] Previews in `memory-list.tsx` and `study-deck-page.tsx` stay within their
+      limit including the ellipsis.
+- [ ] `groups-settings.tsx` stops building singulars with `slice(0, -1)`.
+- [ ] Release note under Behavior for the visible fixes.
+
+### US-131.3: Fix the connection and URL bugs
+
+- [ ] The chat WebSocket heartbeat: either make `returnMessage` match the
+      server's pong or drop the option and keep the explicit pong handling,
+      with the heartbeat timeout still reset by any message (test both).
+- [ ] The diagram render timeout clears its timer once the race settles.
+- [ ] `use-read-write-search-params` writes the bare path when no parameters
+      remain.
+- [ ] Lint, typecheck, unit tests and the full isolated E2E suite pass.

@@ -163,3 +163,31 @@ Source: user request (2026-11-28). [EPIC-129](docs/epics/EPIC-129-DEVELOPER-DOCS
 ## Unused API endpoints (proposed 2026-11-28)
 
 Source: the generated [API map](docs/developer/generated/api.md). [EPIC-130](docs/epics/EPIC-130-UNUSED-API-ENDPOINTS.md) (US-130.1 and US-130.2) is complete and archived in the [2026-11-28 checklist](docs/archive/todo-completed-2026-11-28.md).
+
+## Frontend cleanup (proposed 2026-11-29)
+
+Source: [frontend cleanup audit](docs/reviews/2026-11-29-frontend-cleanup-audit.md) (2026-11-29). Suggested order: EPIC-131 → 132 → 133 → 134. Work one story at a time.
+
+### [EPIC-131](docs/epics/EPIC-131-FRONTEND-DEAD-CODE-AND-BUGS.md): Frontend dead code and bugs
+
+- [ ] US-131.1: Remove unused code (`nav-profile-selector`, `zustand`, `loadTheme`, unused exports)
+- [ ] US-131.2: Fix the display bugs (cost exponent, attachment MB, raw `error.detail`, study pager clamp, previews, plurals)
+- [ ] US-131.3: Fix the connection and URL bugs (heartbeat pong, diagram timer, trailing `?`)
+
+### [EPIC-132](docs/epics/EPIC-132-SHARED-FRONTEND-FORMATTING.md): Shared frontend formatting and limits
+
+- [ ] US-132.1: Numbers, costs, sizes and plurals
+- [ ] US-132.2: Dates and labels
+- [ ] US-132.3: Validation limits from the generated schemas
+
+### [EPIC-133](docs/epics/EPIC-133-SHARED-FRONTEND-COMPONENTS.md): Shared frontend components and hooks
+
+- [ ] US-133.1: One pager
+- [ ] US-133.2: Errors and loading states
+- [ ] US-133.3: Small shared pieces
+- [ ] US-133.4: Merge the near-clone screens
+
+### [EPIC-134](docs/epics/EPIC-134-FRONTEND-REACT-PATTERNS.md): Frontend React patterns
+
+- [ ] US-134.1: Derived state instead of syncing effects
+- [ ] US-134.2: Forms, caches and small swaps
