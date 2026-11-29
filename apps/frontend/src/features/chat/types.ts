@@ -20,11 +20,6 @@ export const connectionStatusMap = {
   [ReadyState.UNINSTANTIATED]: "Uninstantiated",
 } as Record<number, ConnectionStatus>;
 
-export type ScrollState = {
-  userInitiatedScroll: boolean;
-  preventAutoScroll: boolean;
-};
-
 export type PermissionRequest = {
   id: string;
   name: string;

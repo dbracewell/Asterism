@@ -294,5 +294,3 @@ export const FileManagerProvider = ({
     </>
   );
 };
-
-export default FileManagerProvider;

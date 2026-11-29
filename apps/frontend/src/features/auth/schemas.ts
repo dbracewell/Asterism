@@ -29,12 +29,6 @@ export const InstallUserSchema = BaseUserSchema.extend({
 
 export type InstallUserSchemaType = z.infer<typeof InstallUserSchema>;
 
-export const UserAccountSchema = BaseUserSchema.extend({
-  role: z.enum(["user", "admin"]),
-});
-
-export type UserAccountSchemaType = z.infer<typeof UserAccountSchema>;
-
 export const InviteSignupSchema = BaseUserSchema.extend({
   token: z.string().trim().min(1).max(128),
 });
