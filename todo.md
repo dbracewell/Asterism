@@ -199,3 +199,4 @@ Source: full isolated E2E runs (2026-11-29). Work one story at a time.
 ### [EPIC-135](docs/epics/EPIC-135-AUTH-DATABASE-LOCKING.md): Auth database locking
 
 - [x] US-135.1: Open the auth database in WAL mode
+- [x] US-135.2: One Better Auth per process (fixes a US-135.1 regression)

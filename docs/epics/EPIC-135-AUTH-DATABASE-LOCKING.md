@@ -1,6 +1,6 @@
 # EPIC-135: Auth database locking
 
-Status: complete pending confirmation (2026-11-29). Source: the full isolated E2E runs during
+Status: complete pending confirmation (US-135.1 done 2026-11-29; US-135.2 added after a regression). Source: the full isolated E2E runs during
 EPIC-131 and EPIC-132, which fail at random with
 `SqliteError: database is locked` (`SQLITE_BUSY`) from Better Auth's database
 under nine parallel workers, on `main` as well.
@@ -43,3 +43,19 @@ keeps one connection per path on `globalThis`, as the theme repository shares
 its write queue, so Kysely queues every auth query in the process. Two full
 runs after that logged no locks (365 passed; one run had an unrelated
 `study-quizzes` keyboard flake, also seen before this story).
+
+### US-135.2: One Better Auth per process
+
+US-135.1 shared the connection, but each server bundle still built its own
+Better Auth, and each one's Kysely queue orders only its own queries. Two
+bundles could then start transactions on the shared connection at once:
+"cannot start a transaction within a transaction", which failed a sign-up in
+four of eight full E2E runs after US-135.1.
+
+- [x] `getAuth` keeps one Better Auth per database path on `globalThis`, so
+      every bundle shares one instance and one queue.
+- [x] A test loads `auth-core` as two module copies and signs up twelve people
+      through both at once; it reproduces the error on the US-135.1 code (3 of
+      3 runs) and passes with the fix.
+- [x] Release note under Data amended.
+- [x] Two full isolated E2E runs: no nested-transaction or lock errors.
