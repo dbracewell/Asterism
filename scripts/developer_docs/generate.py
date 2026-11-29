@@ -516,6 +516,7 @@ class Route:
     domain: str
     module: str
     callers: set[str] = field(default_factory=set)
+    other: str | None = None  # how it's reached without the generated client
 
 
 def client_name(operation_id: str) -> str:
@@ -598,14 +599,53 @@ def route_rows(routes: list[Route], link_caller, link_domain=None) -> str:
     rows = []
     for r in routes:
         operation = f"`{r.operation}`" if r.operation else "—"
-        last = link_domain(r.domain) if link_domain else (", ".join(link_caller(c) for c in sorted(r.callers)) or "—")
+        if link_domain:
+            last = link_domain(r.domain)
+        else:
+            last = ", ".join(link_caller(c) for c in sorted(r.callers)) or (f"*{r.other}*" if r.other else "—")
         rows.append(f"| {r.method} | `{r.path}` | {operation} | {r.access} | {last} |")
     return "\n".join([header, rule, *rows])
+
+
+API_CALLERS_FILE = REPO / "docs" / "developer" / "api-callers.yml"
+
+
+def load_other_callers(routes: list[Route]) -> dict[str, dict]:
+    """The operations reached without the generated client, checked against the routes; exits on any problem."""
+    import yaml
+
+    recorded = yaml.safe_load(API_CALLERS_FILE.read_text(encoding="utf-8"))["operations"] or {}
+    by_operation = {r.operation: r for r in routes if r.operation}
+    problems = []
+    for operation, entry in sorted(recorded.items()):
+        route = by_operation.get(operation)
+        if route is None:
+            problems.append(f"{operation}: no such operation; remove its entry")
+        elif route.callers:
+            problems.append(
+                f"{operation}: the generated client calls it now ({', '.join(sorted(route.callers))}); remove its entry"
+            )
+        if not entry.get("how") or not entry.get("reason"):
+            problems.append(f"{operation}: give both `how` and `reason`")
+        if entry.get("file") and not (REPO / entry["file"]).is_file():
+            problems.append(f"{operation}: no file {entry['file']}")
+    for r in routes:
+        if r.operation and r.method != "WS" and not r.callers and r.operation not in recorded:
+            problems.append(
+                f"{r.operation} ({r.method} {r.path}): nothing calls it through the generated client. "
+                "Remove the route, or record how it's reached"
+            )
+    if problems:
+        raise SystemExit("docs/developer/api-callers.yml doesn't match the API:\n  - " + "\n  - ".join(problems))
+    for operation, entry in recorded.items():
+        by_operation[operation].other = entry["how"]
+    return recorded
 
 
 def api_map(pages: dict[str, str]) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
     routes = scan_routes()
     scan_callers(routes)
+    other_callers = load_other_callers(routes)
     domains = {p.name for p in (PACKAGE / "domains").iterdir() if (p / "__init__.py").exists()}
     features = {p.name for p in (FRONTEND_SRC / "features").iterdir() if p.is_dir()}
 
@@ -640,7 +680,14 @@ def api_map(pages: dict[str, str]) -> tuple[dict[str, list[str]], dict[str, list
             route_rows(called, None, domain_link("../backend/")) if called else "",
         ]
 
-    unused = [r for r in routes if r.operation and not r.callers and r.method != "WS"]
+    def other_row(r: Route) -> str:
+        entry = other_callers[r.operation]
+        reason = " ".join(entry["reason"].split())
+        if entry.get("file"):
+            reason += f" ([`{Path(entry['file']).name}`]({rel(REPO / entry['file'], OUT)}))"
+        return f"| {r.method} | `{r.path}` | `{r.operation}` | {entry['how']} | {reason} |"
+
+    other_rows = "\n".join(other_row(r) for r in routes if r.operation in other_callers)
     counts = defaultdict(lambda: defaultdict(int))
     for r in routes:
         counts[r.domain][r.access] += 1
@@ -664,11 +711,12 @@ def api_map(pages: dict[str, str]) -> tuple[dict[str, list[str]], dict[str, list
         "operation's client function or query helper.",
         "## Routes by domain",
         "| Domain | Routes | Signed in | Admin | Own check |\n| --- | --- | --- | --- | --- |\n" + count_rows,
-        "## Operations with no generated-client caller",
-        f"{len(unused)} operations are not named anywhere in the frontend outside the generated client. Some "
-        "are reached another way (a plain URL for a download or an image, a WebSocket, or a server-side "
-        "fetch), and some exist for scripts or other clients.",
-        route_rows(unused, None, domain_link("backend/")),
+        "## Reached another way",
+        "These operations are not called through the generated client, so no frontend code names them. How "
+        f"each is reached is recorded in [`api-callers.yml`]({rel(API_CALLERS_FILE, OUT)}). Every other "
+        "operation has a generated-client caller: `pnpm docs:check` fails on one that has neither, so a "
+        "route nothing calls is removed rather than left behind.",
+        "| Method | Path | Operation | How | Reason |\n| --- | --- | --- | --- | --- |\n" + other_rows,
     )
     return backend, frontend
 

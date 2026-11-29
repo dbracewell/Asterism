@@ -118,8 +118,8 @@ The 24 routes this domain's routers serve, with the frontend code that calls eac
 
 | Method | Path | Operation | Access | Frontend callers |
 | --- | --- | --- | --- | --- |
-| POST | `/class-invites/check` | `classInviteCheck` | own check | — |
-| POST | `/class-invites/redeem` | `classInviteRedeem` | own check | — |
+| POST | `/class-invites/check` | `classInviteCheck` | own check | *server fetch* |
+| POST | `/class-invites/redeem` | `classInviteRedeem` | own check | *server fetch* |
 | GET | `/classes` | `classGetMany` | signed in | [classes](../frontend/classes.md) |
 | POST | `/classes` | `classCreate` | signed in | [classes](../frontend/classes.md) |
 | POST | `/classes/join` | `classJoin` | signed in | [classes](../frontend/classes.md) |

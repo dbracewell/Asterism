@@ -147,7 +147,7 @@ The 11 routes this domain's routers serve, with the frontend code that calls eac
 | Method | Path | Operation | Access | Frontend callers |
 | --- | --- | --- | --- | --- |
 | GET | `/users/` | `userGetMany` | admin | [settings](../frontend/settings.md) |
-| POST | `/users/` | `userCreateUser` | own check | — |
+| POST | `/users/` | `userCreateUser` | own check | *server fetch* |
 | GET | `/users/me/about` | `userAboutGet` | signed in | [settings](../frontend/settings.md) |
 | PUT | `/users/me/about` | `userAboutUpdate` | signed in | [settings](../frontend/settings.md) |
 | DELETE | `/users/me/deletion-request` | `userDeletionRequestWithdraw` | signed in | [settings](../frontend/settings.md) |

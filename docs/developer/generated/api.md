@@ -39,14 +39,14 @@ The backend serves 285 routes. Each domain page lists its own, with the frontend
 | [usage](backend/usage.md) | 4 | 1 | 3 | 0 |
 | [user](backend/user.md) | 11 | 5 | 5 | 1 |
 
-## Operations with no generated-client caller
+## Reached another way
 
-5 operations are not named anywhere in the frontend outside the generated client. Some are reached another way (a plain URL for a download or an image, a WebSocket, or a server-side fetch), and some exist for scripts or other clients.
+These operations are not called through the generated client, so no frontend code names them. How each is reached is recorded in [`api-callers.yml`](../api-callers.yml). Every other operation has a generated-client caller: `pnpm docs:check` fails on one that has neither, so a route nothing calls is removed rather than left behind.
 
-| Method | Path | Operation | Access | Domain |
+| Method | Path | Operation | How | Reason |
 | --- | --- | --- | --- | --- |
-| GET | `/chatgpt/callback` | `callback_chatgpt_callback_get` | own check | [chatgpt](backend/chatgpt.md) |
-| POST | `/class-invites/check` | `classInviteCheck` | own check | [classes](backend/classes.md) |
-| POST | `/class-invites/redeem` | `classInviteRedeem` | own check | [classes](backend/classes.md) |
-| GET | `/data-export/{export_id}/archive` | `dataExportDownload` | own check | [data_export](backend/data_export.md) |
-| POST | `/users/` | `userCreateUser` | own check | [user](backend/user.md) |
+| GET | `/chatgpt/callback` | `callback_chatgpt_callback_get` | OAuth redirect | The ChatGPT sign-in sends the browser back to this URL after the person approves the connection. |
+| POST | `/class-invites/check` | `classInviteCheck` | server fetch | The invite page checks a class invite on the frontend server, with the system key, before anyone is signed in. ([`invites.ts`](../../../apps/frontend/src/features/auth/server/invites.ts)) |
+| POST | `/class-invites/redeem` | `classInviteRedeem` | server fetch | Signing up with a class invite redeems it on the frontend server, with the system key. ([`invites.ts`](../../../apps/frontend/src/features/auth/server/invites.ts)) |
+| GET | `/data-export/{export_id}/archive` | `dataExportDownload` | download link | The app asks for a short-lived ticketed link to the archive and sends the browser to it, so the download streams straight to disk. |
+| POST | `/users/` | `userCreateUser` | server fetch | First-run install and sign-up create the backend user on the frontend server, with the new user's token and the system key. ([`actions.ts`](../../../apps/frontend/src/features/auth/server/actions.ts)) |

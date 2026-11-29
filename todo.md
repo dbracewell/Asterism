@@ -167,4 +167,4 @@ Source: the generated [API map](docs/developer/generated/api.md). Suggested orde
 ### [EPIC-130](docs/epics/EPIC-130-UNUSED-API-ENDPOINTS.md): Unused API endpoints
 
 - [x] US-130.1: Remove the dead routes (12 candidates, each re-checked; update guides, client and developer docs)
-- [ ] US-130.2: Record the other callers (`api-callers.yml`) and make `docs:check` fail on an unexplained unused operation
+- [x] US-130.2: Record the other callers (`api-callers.yml`) and make `docs:check` fail on an unexplained unused operation

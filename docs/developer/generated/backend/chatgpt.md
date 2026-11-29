@@ -113,7 +113,7 @@ The 9 routes this domain's routers serve, with the frontend code that calls each
 
 | Method | Path | Operation | Access | Frontend callers |
 | --- | --- | --- | --- | --- |
-| GET | `/chatgpt/callback` | `callback_chatgpt_callback_get` | own check | — |
+| GET | `/chatgpt/callback` | `callback_chatgpt_callback_get` | own check | *OAuth redirect* |
 | GET | `/chatgpt/connection` | `chatgptConnectionGet` | signed in | [chatgpt](../frontend/chatgpt.md) |
 | POST | `/chatgpt/connection/authorize` | `chatgptConnectionAuthorize` | signed in | [chatgpt](../frontend/chatgpt.md) |
 | POST | `/chatgpt/connection/disconnect` | `chatgptConnectionDisconnect` | signed in | [chatgpt](../frontend/chatgpt.md) |
