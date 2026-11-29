@@ -27,8 +27,9 @@ from asterism.domains.files.service import (
 from asterism.domains.files.store import get_file_store
 from asterism.domains.knowledge.models import FileKnowledgeArtifactModel, KnowledgeExtractionStatus
 from asterism.domains.knowledge.vector_store import LanceDbVectorStore, VectorChunk
-from asterism.domains.llm.schemas import ImageUrlContentPart, text_content
+from asterism.domains.llm.schemas import ImageUrlContentPart
 from asterism.domains.user.models import UserModel
+from llm_text import text_content
 from openpyxl import Workbook
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine

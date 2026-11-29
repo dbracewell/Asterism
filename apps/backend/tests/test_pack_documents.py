@@ -14,7 +14,6 @@ from asterism.domains.packs.documents import (
     PackManifest,
     pack_json_schema,
     parse_pack,
-    serialize_pack,
 )
 
 SCHEMA_PATH = Path(__file__).resolve().parents[3] / "docs" / "schemas" / "team-pack-v1.schema.json"
@@ -77,7 +76,8 @@ def test_valid_pack_parses_and_round_trips():
     assert parsed.pack.id == "research-team"
     assert parsed.sub_agents[0].model_requirements.min_context_window == 32000
     assert parsed.sub_agents[0].generation.max_tokens == 2000
-    assert parse_pack(serialize_pack(parsed)) == parsed
+    # The export endpoint sends the manifest as JSON; importing it gives it back.
+    assert parse_pack(parsed.model_dump_json().encode("utf-8")) == parsed
 
 
 def test_pack_with_only_a_template_is_valid():
@@ -276,13 +276,14 @@ def test_project_selections_must_reference_pack_sub_agents():
     )
 
 
-def test_serialize_refuses_oversized_packs():
+def test_an_oversized_export_is_refused():
     agents = tuple(
         {"key": f"agent-{i}", "name": f"Agent {i}", "instructions": "x" * 100_000} for i in range(MAX_SUB_AGENTS)
     )
     data = {"format": PACK_FORMAT, "format_version": 1, "pack": manifest()["pack"], "sub_agents": agents}
-    with pytest.raises(BadDataException):
-        serialize_pack(PackManifest.model_validate(data))
+    # export_pack builds its manifest through parse_pack, which refuses the size.
+    with pytest.raises(BadDataException, match="exceeds"):
+        parse_pack(PackManifest.model_validate(data).model_dump_json().encode("utf-8"))
 
 
 def test_published_schema_matches_the_models():

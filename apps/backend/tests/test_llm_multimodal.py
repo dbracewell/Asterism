@@ -4,8 +4,8 @@ from asterism.domains.llm.schemas import (
     ImageUrlContentPart,
     LLMMessage,
     TextContentPart,
-    text_content,
 )
+from llm_text import text_content
 
 
 def test_text_only_api_message_is_unchanged():

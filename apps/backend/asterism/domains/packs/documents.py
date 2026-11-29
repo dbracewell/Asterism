@@ -334,14 +334,6 @@ def parse_pack(source: bytes) -> PackManifest:
     return manifest
 
 
-def serialize_pack(manifest: PackManifest) -> bytes:
-    """The canonical pack file; refuses output that could not be parsed back."""
-    source = manifest.model_dump_json().encode("utf-8")
-    if len(source) > MAX_PACK_BYTES:
-        raise BadDataException(f"Pack exceeds {MAX_PACK_BYTES} bytes")
-    return source
-
-
 def pack_json_schema() -> dict:
     """The published JSON Schema. Semantic rules are enforced only by parse_pack."""
     return {

@@ -12,7 +12,7 @@ from asterism.domains.chat.orchestrator import ChatOrchestrator
 from asterism.domains.chat.service import get_one
 from asterism.domains.learning import catalog
 from asterism.domains.learning.evaluation import load_suites, score
-from asterism.domains.llm.schemas import text_content
+from llm_text import text_content
 from test_chat_file_scope import seed_agent
 from test_chat_models import new_chat
 from test_learning_modes import pending_prompt, select_mode

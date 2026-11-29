@@ -231,17 +231,6 @@ ContentPart = Annotated[
 ]
 
 
-def text_content(message: "LLMMessage") -> str:
-    """Return only textual content for non-multimodal consumers.
-
-    Plain-string messages are returned as-is; multimodal messages yield their
-    text parts joined by newlines (image parts are ignored).
-    """
-    if isinstance(message.content, str):
-        return message.content
-    return "\n".join(part.text for part in message.content if isinstance(part, TextContentPart))
-
-
 class LLMMessage(BaseModel):
     """Normalized chat message used across the agent loop and provider calls.
 

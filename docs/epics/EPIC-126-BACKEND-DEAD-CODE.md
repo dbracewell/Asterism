@@ -57,12 +57,14 @@ The intentional test and script helpers (`clear_*` caches, `message_queue_count`
 `DatabaseSessionManager.is_initialized`, `initialize_search_index`,
 `pack_json_schema`) stay.
 
-- [ ] `serialize_pack`, `coverage_for` and `llm/schemas.text_content`: remove
+- [x] `serialize_pack`, `coverage_for` and `llm/schemas.text_content`: remove
       each one, or move its test onto the production path that replaced it.
-- [ ] `DerivedContextKey` and `MemoryNamespace.for_user`
+      (`serialize_pack`'s tests now check the export path through
+      `parse_pack`; `text_content` moves to `tests/llm_text.py`.)
+- [x] `DerivedContextKey` and `MemoryNamespace.for_user`
       (`agent/context_provenance.py`) are kept for future derived-memory caches
       (CLAUDE.md §3.3); say so in their docstrings.
-- [ ] Tests pass.
+- [x] Tests pass.
 
 ### US-126.4: Tidy direct dependencies
 

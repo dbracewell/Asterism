@@ -64,7 +64,11 @@ class MemoryNamespace(BaseModel):
 
     @classmethod
     def for_user(cls, user_id: str) -> "MemoryNamespace":
-        """The namespace of a person's user memory."""
+        """The namespace of a person's user memory.
+
+        Not called in production yet: user memory reads filter by owner directly.
+        Kept, with its tests, for the derived-memory caches CLAUDE.md §3.3 plans.
+        """
         return cls(user_id=user_id, kind="user")
 
     @classmethod
@@ -82,6 +86,9 @@ class DerivedContextKey(BaseModel):
 
     A matching key is necessary, but live authorization and source-generation
     checks are still required at every release. It is not an access token.
+
+    Not used in production yet; kept, with its tests, for the derived-memory
+    caches CLAUDE.md §3.3 plans.
     """
 
     model_config = ConfigDict(frozen=True)
