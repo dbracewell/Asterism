@@ -171,4 +171,4 @@ Source: [backend cleanup audit](docs/reviews/2026-11-28-backend-cleanup-audit.md
 
 ### [EPIC-128](docs/epics/EPIC-128-SHARED-BACKEND-HELPERS.md): Merge duplicated backend helpers
 
-- [ ] US-128.1: One implementation per helper (enum values, directory size, JSON object extraction, file name sanitizing)
+- [x] US-128.1: One implementation per helper (enum values, directory size, JSON object extraction, file name sanitizing)

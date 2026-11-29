@@ -7,12 +7,12 @@ edits before saving. Nothing is stored and the chat text is never logged.
 Spot-the-error answers are left out, because they contain a deliberate error.
 """
 
-import json
 import uuid
 from collections.abc import Sequence
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from asterism.common.json_text import outermost_json_object
 from asterism.common.log import get_logger
 from asterism.core.exceptions import CodedException
 from asterism.domains.chat.schemas import Message
@@ -70,11 +70,7 @@ def transcript(messages: Sequence[Message]) -> str:
 
 
 def parse_draft(raw: str) -> ReflectionDraft:
-    start, end = raw.find("{"), raw.rfind("}")
-    try:
-        data = json.loads(raw[start : end + 1]) if 0 <= start < end else None
-    except json.JSONDecodeError:
-        data = None
+    data = outermost_json_object(raw)
     if not isinstance(data, dict):
         raise DraftFailed()
     parts = []
