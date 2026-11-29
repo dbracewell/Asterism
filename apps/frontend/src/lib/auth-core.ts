@@ -109,10 +109,14 @@ export function openAuthDatabase(path: string): Database.Database {
 }
 
 // Next loads this module once per server bundle (route handlers, and pages
-// with their server actions), so each would open its own connection. Two
-// connections in one process can conflict: a transaction that reads and then
+// with their server actions). Each copy would open its own connection, and two
+// connections in one process conflict: a transaction that reads and then
 // writes fails at once with "database is locked" if the other committed in
-// between. Share one connection per path; Kysely queues its queries.
+// between. Each copy would also build its own Better Auth, whose Kysely queue
+// orders only its own queries, so two copies sharing one connection can start
+// overlapping transactions ("cannot start a transaction within a
+// transaction"). So the process shares one connection and one Better Auth per
+// database path (`getAuth`), and Kysely queues every auth query.
 const sharedDatabases = globalThis as typeof globalThis & {
   asterismAuthDatabases?: Map<string, Database.Database>;
 };
@@ -212,9 +216,18 @@ function createAuth() {
 
 export type Auth = ReturnType<typeof createAuth>;
 
-let auth: Auth | undefined;
+const sharedAuth = globalThis as typeof globalThis & {
+  asterismAuth?: Map<string, Auth>;
+};
 
+/** The process's one Better Auth for the configured database (see above). */
 export function getAuth(): Auth {
-  auth ??= createAuth();
+  const path = getFrontendServerConfig().authDbPath;
+  const instances = (sharedAuth.asterismAuth ??= new Map());
+  let auth = instances.get(path);
+  if (!auth) {
+    auth = createAuth();
+    instances.set(path, auth);
+  }
   return auth;
 }

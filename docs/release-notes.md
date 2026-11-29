@@ -29,7 +29,8 @@ Unreleased into its version and date.
   no longer fail with "database is locked" when several happen at once. The
   first start after upgrading switches the file over; it keeps `users.db-wal`
   and `users.db-shm` next to it from then on. The frontend also keeps one
-  connection to it instead of one per server bundle. Back up with the backup command,
+  connection and one sign-in service for it, instead of one per server bundle,
+  so concurrent sign-ups can't collide. Back up with the backup command,
   not by copying `users.db` alone.
 - A migration adds `providers.service`, the OpenAI-compatible service a provider
   was set up from ([ADR-0086](adr/0086-provider-services.md)). Existing providers
