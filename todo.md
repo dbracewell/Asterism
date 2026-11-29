@@ -155,3 +155,16 @@ Source: user request (2026-11-28). Suggested order: US-125.1 → 125.2 → 125.3
 ## Backend cleanup (proposed 2026-11-28)
 
 Source: [backend cleanup audit](docs/reviews/2026-11-28-backend-cleanup-audit.md) (2026-11-28). [EPIC-126](docs/epics/EPIC-126-BACKEND-DEAD-CODE.md) (US-126.1 through US-126.4), [EPIC-127](docs/epics/EPIC-127-STDLIB-AND-LIBRARY-REPLACEMENTS.md) (US-127.1 through US-127.3) and [EPIC-128](docs/epics/EPIC-128-SHARED-BACKEND-HELPERS.md) (US-128.1) are complete and archived in the [2026-11-28 checklist](docs/archive/todo-completed-2026-11-28.md).
+
+## Developer docs (proposed 2026-11-28)
+
+Source: user request (2026-11-28). Suggested order: US-129.1 → 129.2 → 129.3 → 129.4 → 129.5 → 129.6. Work one story at a time.
+
+### [EPIC-129](docs/epics/EPIC-129-DEVELOPER-DOCS.md): Developer docs
+
+- [x] US-129.1: Generator, check and the module map (`pnpm docs:generate`, stale check in `docs:check`, backend and frontend module maps, README)
+- [ ] US-129.2: Data model (generated ER diagrams per domain, table ownership)
+- [ ] US-129.3: API map (routes per domain; frontend feature → API operations)
+- [ ] US-129.4: Feature map (`features.yml` → feature index; unmapped domains or folders fail the check)
+- [ ] US-129.5: Backend code walkthroughs (domain layout, class and sequence diagrams, lifespan)
+- [ ] US-129.6: Frontend code walkthroughs and cross-links (server state flow, chat sequence, guide links, CLAUDE.md pointer)
