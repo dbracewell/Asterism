@@ -30,7 +30,7 @@ import {
 } from "@/lib/client/@tanstack/react-query.gen";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { TriangleAlertIcon } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { errorMessage } from "@/lib/utils";
 import { formatBytes } from "@/lib/formatters";
 import { InlineError } from "@/components/inline-error";
@@ -89,10 +89,9 @@ function CaptioningSettingsPane() {
   const visionModels = visionModelsQuery.data ?? [];
   const current = configuration.data;
 
-  const [draftMode, setDraftMode] = useState<string>("disabled");
-  useEffect(() => {
-    if (current) setDraftMode(current.mode);
-  }, [current]);
+  // The mode picked here, until it matches what is saved; else the saved one.
+  const [chosenMode, setChosenMode] = useState<string | null>(null);
+  const draftMode = chosenMode ?? current?.mode ?? "disabled";
 
   const localStatus = modelStatus.data;
   const updateError = update.error;
@@ -174,7 +173,7 @@ function CaptioningSettingsPane() {
             value={draftMode}
             disabled={update.isPending}
             onValueChange={(mode) => {
-              setDraftMode(mode);
+              setChosenMode(mode);
               if (mode !== "provider") {
                 update.mutate({
                   body: {

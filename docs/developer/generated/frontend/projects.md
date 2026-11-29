@@ -2,7 +2,7 @@
 
 # Frontend feature: projects
 
-Code: [`apps/frontend/src/features/projects/`](../../../../apps/frontend/src/features/projects). Shared folders it imports: `components`, `lib`. Part of: [Projects](../features.md#projects). Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/projects/`](../../../../apps/frontend/src/features/projects). Shared folders it imports: `components`, `lib`, `hooks`. Part of: [Projects](../features.md#projects). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

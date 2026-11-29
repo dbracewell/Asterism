@@ -9,7 +9,7 @@ import { chatSearchOptions } from "@/lib/client/@tanstack/react-query.gen";
 import { useQuery } from "@tanstack/react-query";
 import { LayersIcon, MessageSquareIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
-import { useDeferredValue, useEffect, useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { Pager } from "@/components/pager";
 import { formatPlural } from "@/lib/formatters";
 import { projectHref } from "@/features/projects/routes";
@@ -29,8 +29,6 @@ export const ChatSearch = () => {
     enabled,
   });
 
-  useEffect(() => setPage(1), [deferredQuery]);
-
   return (
     <PageLayout>
       <PageHeader
@@ -43,7 +41,10 @@ export const ChatSearch = () => {
           aria-label="Search chats and projects"
           autoFocus
           className="h-10 pl-8 text-sm"
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setPage(1);
+          }}
           placeholder="Search chats and projects"
           value={query}
         />

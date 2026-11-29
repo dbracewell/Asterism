@@ -2,7 +2,7 @@
 
 # Frontend feature: help
 
-Code: [`apps/frontend/src/features/help/`](../../../../apps/frontend/src/features/help). Shared folders it imports: `components`, `lib`. Part of: [Help and the user guide](../features.md#help-and-the-user-guide). Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/help/`](../../../../apps/frontend/src/features/help). Shared folders it imports: `components`, `lib`, `hooks`. Part of: [Help and the user guide](../features.md#help-and-the-user-guide). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
