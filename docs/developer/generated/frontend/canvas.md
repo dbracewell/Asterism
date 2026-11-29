@@ -35,3 +35,19 @@ Tests are left out.
 ### `lib/`
 
 - [`lib/canvas.ts`](../../../../apps/frontend/src/features/canvas/lib/canvas.ts)
+
+## API calls
+
+The 9 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/chat/{chat_id}/canvas` | `canvasItemGetMany` | signed in | [canvas](../backend/canvas.md) |
+| POST | `/chat/{chat_id}/canvas` | `canvasItemCreate` | signed in | [canvas](../backend/canvas.md) |
+| GET | `/chat/{chat_id}/canvas/export` | `canvasExportZip` | signed in | [canvas](../backend/canvas.md) |
+| GET | `/chat/{chat_id}/canvas/{item_id}` | `canvasItemGetOne` | signed in | [canvas](../backend/canvas.md) |
+| POST | `/chat/{chat_id}/canvas/{item_id}/versions` | `canvasVersionCreate` | signed in | [canvas](../backend/canvas.md) |
+| GET | `/chat/{chat_id}/canvas/{item_id}/versions/{number}` | `canvasVersionGetOne` | signed in | [canvas](../backend/canvas.md) |
+| GET | `/chat/{chat_id}/canvas/{item_id}/versions/{number}/export` | `canvasVersionExport` | signed in | [canvas](../backend/canvas.md) |
+| POST | `/chat/{chat_id}/canvas/{item_id}/versions/{number}/library` | `canvasVersionSaveToLibrary` | signed in | [canvas](../backend/canvas.md) |
+| POST | `/chat/{chat_id}/canvas/{item_id}/versions/{number}/restore` | `canvasVersionRestore` | signed in | [canvas](../backend/canvas.md) |

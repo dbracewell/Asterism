@@ -83,3 +83,18 @@ erDiagram
 | Table | Model |
 | --- | --- |
 | `groups` | [`GroupModel`](../../../../apps/backend/asterism/domains/groups/models.py) |
+
+## API
+
+The 8 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/groups` | `groupGetMany` | admin | [settings](../frontend/settings.md) |
+| POST | `/groups` | `groupCreate` | admin | [settings](../frontend/settings.md) |
+| GET | `/groups/access-options` | `groupAccessOptions` | admin | [settings](../frontend/settings.md) |
+| PUT | `/groups/members/{user_id}` | `groupMemberMove` | admin | [settings](../frontend/settings.md) |
+| DELETE | `/groups/{group_id}` | `groupDelete` | admin | [settings](../frontend/settings.md) |
+| PATCH | `/groups/{group_id}` | `groupRename` | admin | [settings](../frontend/settings.md) |
+| PUT | `/groups/{group_id}/access` | `groupAccessUpdate` | admin | [settings](../frontend/settings.md) |
+| PUT | `/groups/{group_id}/budget` | `groupBudgetUpdate` | admin | [settings](../frontend/settings.md) |

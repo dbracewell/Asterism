@@ -65,3 +65,46 @@ Tests are left out.
 - [`lib/mastery.ts`](../../../../apps/frontend/src/features/study/lib/mastery.ts)
 - [`lib/quiz.ts`](../../../../apps/frontend/src/features/study/lib/quiz.ts)
 - [`lib/tags.ts`](../../../../apps/frontend/src/features/study/lib/tags.ts)
+
+## API calls
+
+The 36 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/chat/models` | `chatModelsList` | signed in | [chat](../backend/chat.md) |
+| GET | `/projects/{project_id}/files` | `projectFileGetMany` | signed in | [projects](../backend/projects.md) |
+| GET | `/projects/{project_id}/study/decks` | `studyDeckGetMany` | signed in | [study](../backend/study.md) |
+| POST | `/projects/{project_id}/study/decks` | `studyDeckCreate` | signed in | [study](../backend/study.md) |
+| DELETE | `/projects/{project_id}/study/decks/{deck_id}` | `studyDeckDelete` | signed in | [study](../backend/study.md) |
+| GET | `/projects/{project_id}/study/decks/{deck_id}` | `studyDeckGetOne` | signed in | [study](../backend/study.md) |
+| PATCH | `/projects/{project_id}/study/decks/{deck_id}` | `studyDeckUpdate` | signed in | [study](../backend/study.md) |
+| POST | `/projects/{project_id}/study/decks/{deck_id}/card-drafts` | `studyCardDraftGenerate` | signed in | [study](../backend/study.md) |
+| GET | `/projects/{project_id}/study/decks/{deck_id}/cards` | `studyCardGetMany` | signed in | [study](../backend/study.md) |
+| POST | `/projects/{project_id}/study/decks/{deck_id}/cards` | `studyCardCreate` | signed in | [study](../backend/study.md) |
+| DELETE | `/projects/{project_id}/study/decks/{deck_id}/cards/{card_id}` | `studyCardDelete` | signed in | [study](../backend/study.md) |
+| PATCH | `/projects/{project_id}/study/decks/{deck_id}/cards/{card_id}` | `studyCardUpdate` | signed in | [study](../backend/study.md) |
+| POST | `/projects/{project_id}/study/decks/{deck_id}/cards/{card_id}/reviews` | `studyCardReview` | signed in | [study](../backend/study.md) |
+| GET | `/projects/{project_id}/study/decks/{deck_id}/review` | `studyReviewQueueGet` | signed in | [study](../backend/study.md) |
+| GET | `/projects/{project_id}/study/notes` | `studyNoteGetMany` | signed in | [study](../backend/study.md) |
+| POST | `/projects/{project_id}/study/notes` | `studyNoteCreate` | signed in | [study](../backend/study.md) |
+| DELETE | `/projects/{project_id}/study/notes/{note_id}` | `studyNoteDelete` | signed in | [study](../backend/study.md) |
+| GET | `/projects/{project_id}/study/notes/{note_id}` | `studyNoteGetOne` | signed in | [study](../backend/study.md) |
+| PATCH | `/projects/{project_id}/study/notes/{note_id}` | `studyNoteUpdate` | signed in | [study](../backend/study.md) |
+| POST | `/projects/{project_id}/study/practice` | `studyPracticeCreate` | signed in | [study](../backend/study.md) |
+| GET | `/projects/{project_id}/study/progress` | `studyProgressGet` | signed in | [study](../backend/study.md) |
+| GET | `/projects/{project_id}/study/quizzes` | `studyQuizGetMany` | signed in | [study](../backend/study.md) |
+| POST | `/projects/{project_id}/study/quizzes` | `studyQuizGenerate` | signed in | [study](../backend/study.md) |
+| DELETE | `/projects/{project_id}/study/quizzes/{quiz_id}` | `studyQuizDelete` | signed in | [study](../backend/study.md) |
+| GET | `/projects/{project_id}/study/quizzes/{quiz_id}` | `studyQuizGetOne` | signed in | [study](../backend/study.md) |
+| PATCH | `/projects/{project_id}/study/quizzes/{quiz_id}` | `studyQuizUpdate` | signed in | [study](../backend/study.md) |
+| GET | `/projects/{project_id}/study/quizzes/{quiz_id}/attempts` | `studyQuizAttemptGetMany` | signed in | [study](../backend/study.md) |
+| POST | `/projects/{project_id}/study/quizzes/{quiz_id}/attempts` | `studyQuizAttemptSubmit` | signed in | [study](../backend/study.md) |
+| GET | `/projects/{project_id}/study/quizzes/{quiz_id}/attempts/{attempt_id}` | `studyQuizAttemptGetOne` | signed in | [study](../backend/study.md) |
+| POST | `/projects/{project_id}/study/study-guides` | `studyGuideGenerate` | signed in | [study](../backend/study.md) |
+| POST | `/projects/{project_id}/study/summaries` | `studySummaryGenerate` | signed in | [study](../backend/study.md) |
+| GET | `/projects/{project_id}/study/summary` | `studyProjectSummaryGet` | signed in | [study](../backend/study.md) |
+| POST | `/projects/{project_id}/study/unclear-cards` | `studyUnclearCardCreate` | signed in | [study](../backend/study.md) |
+| GET | `/study/proposals/{proposal_id}` | `studyProposalGetOne` | signed in | [study](../backend/study.md) |
+| POST | `/study/proposals/{proposal_id}/dismiss` | `studyProposalDismiss` | signed in | [study](../backend/study.md) |
+| POST | `/study/proposals/{proposal_id}/save` | `studyProposalSave` | signed in | [study](../backend/study.md) |

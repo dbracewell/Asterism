@@ -29,3 +29,11 @@ Tests are left out.
 ### Top level
 
 - [`queries.ts`](../../../../apps/frontend/src/features/availability/queries.ts)
+
+## API calls
+
+The 1 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/availability` | `availabilityGet` | signed in | [availability](../backend/availability.md) |

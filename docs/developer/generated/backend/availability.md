@@ -50,3 +50,11 @@ None.
 ## Data model
 
 This domain owns no tables.
+
+## API
+
+The 1 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/availability` | `availabilityGet` | signed in | [availability](../frontend/availability.md), `test/` |

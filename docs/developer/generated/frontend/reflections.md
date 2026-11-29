@@ -32,3 +32,16 @@ Tests are left out.
 - [`components/reflect-button.tsx`](../../../../apps/frontend/src/features/reflections/components/reflect-button.tsx)
 - [`components/reflect-dialog.tsx`](../../../../apps/frontend/src/features/reflections/components/reflect-dialog.tsx)
 - [`components/reflection-list.tsx`](../../../../apps/frontend/src/features/reflections/components/reflection-list.tsx)
+
+## API calls
+
+The 6 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/projects/{project_id}` | `projectGetOne` | signed in | [projects](../backend/projects.md) |
+| GET | `/reflections/` | `reflectionGetMany` | signed in | [reflections](../backend/reflections.md) |
+| POST | `/reflections/` | `reflectionCreate` | signed in | [reflections](../backend/reflections.md) |
+| POST | `/reflections/draft` | `reflectionDraftCreate` | signed in | [reflections](../backend/reflections.md) |
+| DELETE | `/reflections/{reflection_id}` | `reflectionDelete` | signed in | [reflections](../backend/reflections.md) |
+| PUT | `/reflections/{reflection_id}` | `reflectionUpdate` | signed in | [reflections](../backend/reflections.md) |

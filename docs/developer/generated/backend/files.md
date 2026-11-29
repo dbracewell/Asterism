@@ -104,3 +104,20 @@ erDiagram
 | Table | Model |
 | --- | --- |
 | `user_files` | [`UserFileModel`](../../../../apps/backend/asterism/domains/files/models.py) |
+
+## API
+
+The 10 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| DELETE | `/files/` | `fileDeleteMany` | signed in | `components/` |
+| GET | `/files/` | `fileGetMany` | signed in | `components/`, [settings](../frontend/settings.md) |
+| POST | `/files/` | `fileUpload` | signed in | `components/` |
+| GET | `/files/info/{filename}` | `fileGetFileInfo` | signed in | `components/`, [files](../frontend/files.md) |
+| DELETE | `/files/{filename}` | `fileDelete` | signed in | — |
+| GET | `/files/{filename}` | `fileGetOne` | signed in | `components/` |
+| GET | `/files/{filename}/knowledge` | `fileKnowledgeGetStatus` | signed in | `components/`, [files](../frontend/files.md) |
+| POST | `/files/{filename}/knowledge/cancel` | `fileKnowledgeCancel` | signed in | — |
+| POST | `/files/{filename}/knowledge/regenerate` | `fileKnowledgeRegenerate` | signed in | `components/` |
+| GET | `/files/{filename}/similar` | `fileSimilarGetMany` | signed in | [files](../frontend/files.md) |

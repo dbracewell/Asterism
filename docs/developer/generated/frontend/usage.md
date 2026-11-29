@@ -23,3 +23,7 @@ Tests are left out.
 ### Top level
 
 - [`format.ts`](../../../../apps/frontend/src/features/usage/format.ts)
+
+## API calls
+
+This feature calls no backend operation through the generated client.

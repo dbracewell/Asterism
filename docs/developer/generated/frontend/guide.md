@@ -32,3 +32,7 @@ Tests are left out.
 ### `server/`
 
 - [`server/guide-files.ts`](../../../../apps/frontend/src/features/guide/server/guide-files.ts)
+
+## API calls
+
+This feature calls no backend operation through the generated client.

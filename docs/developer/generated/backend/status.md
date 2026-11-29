@@ -40,3 +40,12 @@ None.
 ## Data model
 
 This domain owns no tables.
+
+## API
+
+The 2 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/health/ready` | `healthReady` | own check | [settings](../frontend/settings.md) |
+| GET | `/status` | `statusGet` | admin | [settings](../frontend/settings.md) |

@@ -118,3 +118,22 @@ erDiagram
 | `project_files` | [`ProjectFileModel`](../../../../apps/backend/asterism/domains/projects/models.py) |
 | `project_sub_agents` | [`ProjectSubAgentModel`](../../../../apps/backend/asterism/domains/projects/models.py) |
 | `projects` | [`ProjectModel`](../../../../apps/backend/asterism/domains/projects/models.py) |
+
+## API
+
+The 12 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/projects/` | `projectGetMany` | signed in | [classes](../frontend/classes.md), [projects](../frontend/projects.md) |
+| POST | `/projects/` | `projectCreate` | signed in | [projects](../frontend/projects.md) |
+| DELETE | `/projects/{project_id}` | `projectDelete` | signed in | [projects](../frontend/projects.md) |
+| GET | `/projects/{project_id}` | `projectGetOne` | signed in | `app/`, [chat](../frontend/chat.md), [dashboard](../frontend/dashboard.md), [projects](../frontend/projects.md), [reflections](../frontend/reflections.md) |
+| PATCH | `/projects/{project_id}` | `projectUpdate` | signed in | [projects](../frontend/projects.md) |
+| DELETE | `/projects/{project_id}/files` | `projectFileRemoveMany` | signed in | [projects](../frontend/projects.md) |
+| GET | `/projects/{project_id}/files` | `projectFileGetMany` | signed in | [chat](../frontend/chat.md), `components/`, [study](../frontend/study.md) |
+| POST | `/projects/{project_id}/files` | `projectFileAddMany` | signed in | [chat](../frontend/chat.md), [projects](../frontend/projects.md) |
+| GET | `/projects/{project_id}/sub-agent-candidates` | `projectSubAgentCandidates` | signed in | [projects](../frontend/projects.md) |
+| DELETE | `/projects/{project_id}/sub-agents` | `projectSubAgentDeselectMany` | signed in | [projects](../frontend/projects.md) |
+| GET | `/projects/{project_id}/sub-agents` | `projectSubAgentGetMany` | signed in | [projects](../frontend/projects.md) |
+| POST | `/projects/{project_id}/sub-agents` | `projectSubAgentSelectMany` | signed in | [projects](../frontend/projects.md) |

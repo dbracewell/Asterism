@@ -53,3 +53,12 @@ flowchart LR
 ## Data model
 
 This domain owns no tables.
+
+## API
+
+The 2 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/components/by_type/{component_type}` | `componentsByType` | signed in | [settings](../frontend/settings.md) |
+| POST | `/components/{component_type}/{name}/test` | `componentsTest` | admin | [settings](../frontend/settings.md) |

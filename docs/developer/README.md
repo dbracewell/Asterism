@@ -20,10 +20,14 @@ code changes. Don't edit anything under `generated/` by hand.
    depend on each other.
 3. [Data model](generated/data-model.md): which domain owns each of the
    backend's tables, and the foreign keys between domains.
-4. One page per [backend domain](generated/backend.md#domains) or
+4. [API map](generated/api.md): the backend's routes by domain and access
+   level, and the operations no frontend code calls through the generated
+   client.
+5. One page per [backend domain](generated/backend.md#domains) or
    [frontend feature](generated/frontend.md#features): its dependency graph,
-   its modules or files with a one-line summary of each, and for a backend
-   domain an ER diagram of its tables.
+   its modules or files with a one-line summary of each, and the API routes it
+   serves or calls (with their callers or owning domain). A backend domain page
+   also has an ER diagram of its tables.
 
 Then read the architecture guide for the part you're changing.
 
@@ -60,10 +64,10 @@ pnpm docs:generate
 
 and commit the result. A page goes stale only when the structure changes:
 a module is added, moved or removed, a docstring's first paragraph changes, or
-a new import crosses between domains or features, or the database schema
-changes. Ordinary edits inside a module don't affect it.
+a new import crosses between domains or features, the database schema
+changes, or a route or a frontend call to one is added or removed. Ordinary edits inside a module don't affect it.
 
 The generator is [`scripts/developer_docs/generate.py`](../../scripts/developer_docs/generate.py).
-It reads modules and imports with `ast`, and the database schema from
-SQLAlchemy's metadata, so it runs in the backend environment with the test
+It reads modules and imports with `ast`, the database schema from
+SQLAlchemy's metadata and the routes from the FastAPI app, so it runs in the backend environment with the test
 configuration profile; the pnpm scripts set that up.

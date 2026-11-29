@@ -49,3 +49,7 @@ Tests are left out.
 - [`server/catalog.ts`](../../../../apps/frontend/src/features/theme/server/catalog.ts)
 - [`server/repository.ts`](../../../../apps/frontend/src/features/theme/server/repository.ts)
 - [`server/theme-loader.ts`](../../../../apps/frontend/src/features/theme/server/theme-loader.ts)
+
+## API calls
+
+This feature calls no backend operation through the generated client.

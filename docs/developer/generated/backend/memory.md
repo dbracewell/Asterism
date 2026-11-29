@@ -156,3 +156,22 @@ erDiagram
 | `memory_proposal_events` | [`MemoryProposalEventModel`](../../../../apps/backend/asterism/domains/memory/models.py) |
 | `memory_proposals` | [`MemoryProposalModel`](../../../../apps/backend/asterism/domains/memory/models.py) |
 | `message_memories` | [`MessageMemoryModel`](../../../../apps/backend/asterism/domains/memory/models.py) |
+
+## API
+
+The 12 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/settings/app/memory` | `memoryPolicyGet` | admin | [settings](../frontend/settings.md) |
+| PUT | `/settings/app/memory` | `memoryPolicyUpdate` | admin | [settings](../frontend/settings.md) |
+| DELETE | `/users/me/memories/` | `memoryDeleteAll` | signed in | [memory](../frontend/memory.md) |
+| GET | `/users/me/memories/` | `memoryGetMany` | signed in | [memory](../frontend/memory.md) |
+| POST | `/users/me/memories/` | `memoryCreate` | signed in | [memory](../frontend/memory.md) |
+| GET | `/users/me/memories/availability` | `memoryAvailability` | signed in | [memory](../frontend/memory.md), [settings](../frontend/settings.md) |
+| DELETE | `/users/me/memories/{memory_id}` | `memoryDelete` | signed in | [memory](../frontend/memory.md) |
+| GET | `/users/me/memories/{memory_id}` | `memoryGetOne` | signed in | [memory](../frontend/memory.md) |
+| PUT | `/users/me/memories/{memory_id}` | `memoryUpdate` | signed in | [memory](../frontend/memory.md) |
+| GET | `/users/me/memory-proposals/{proposal_id}` | `memoryProposalGetOne` | signed in | [memory](../frontend/memory.md) |
+| POST | `/users/me/memory-proposals/{proposal_id}/dismiss` | `memoryProposalDismiss` | signed in | [memory](../frontend/memory.md) |
+| POST | `/users/me/memory-proposals/{proposal_id}/save` | `memoryProposalSave` | signed in | [memory](../frontend/memory.md) |
