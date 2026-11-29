@@ -18,6 +18,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ComposerNotice } from "./composer-notice";
 import { aboutLabel, aboutRevision } from "../lib/about-you";
+import { errorDetail } from "@/lib/utils";
 
 /**
  * The composer's model chip. Capabilities show in the list; status notices
@@ -163,8 +164,8 @@ export function ExistingChatModelPicker({
           className="text-destructive flex items-center"
         >
           <p>
-            {mutation.error.detail ?? "Could not change model."} Reload the chat
-            model before trying again.
+            {errorDetail(mutation.error, "Could not change model.")} Reload the
+            chat model before trying again.
           </p>
           <Button
             size="sm"

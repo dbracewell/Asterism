@@ -28,6 +28,17 @@ it("links the immutable source ID within the chat scope", () => {
   );
 });
 
+it.each([
+  [3, "3 B"],
+  [2048, "2.0 KB"],
+  [5 * 1024 * 1024, "5.0 MB"],
+])("shows a %i-byte attachment as %s", (size, label) => {
+  render(
+    <MessageAttachments chatId="chat-1" files={[{ ...reference, size }]} />,
+  );
+  expect(screen.getByText(label)).toBeInTheDocument();
+});
+
 it("shows unavailable history without linking a replacement filename", () => {
   render(
     <MessageAttachments

@@ -29,7 +29,7 @@ import { MoveChatDialog } from "@/features/projects/components/move-chat-dialog"
 import { client } from "@/lib/api";
 import type { ChatInfo } from "@/lib/client";
 import { chatSessionUpdateMutation } from "@/lib/client/@tanstack/react-query.gen";
-import { cn } from "@/lib/utils";
+import { cn, errorDetail } from "@/lib/utils";
 import { useMutation } from "@tanstack/react-query";
 import {
   EllipsisIcon,
@@ -212,7 +212,9 @@ function RenameChatForm({
         />
       </Field>
       {rename.error && (
-        <p role="alert">{rename.error.detail ?? "Could not rename chat."}</p>
+        <p role="alert">
+          {errorDetail(rename.error, "Could not rename chat.")}
+        </p>
       )}
       <DialogFooter>
         <Button

@@ -8,6 +8,7 @@ import { getApiClient } from "@/lib/api-server";
 import { getAuth } from "@/lib/auth";
 import { RESET_LINK_TTL_SECONDS } from "@/lib/auth-core";
 import { getFrontendServerConfig } from "@/lib/server-config";
+import { errorDetail } from "@/lib/utils";
 
 /**
  * Admin account lifecycle (US-86.2). Each action changes both stores in an
@@ -73,11 +74,6 @@ function authMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
-function backendMessage(error: unknown, fallback: string): string {
-  const detail = (error as { detail?: unknown } | undefined)?.detail;
-  return typeof detail === "string" ? detail : fallback;
-}
-
 export async function suspendAccount(userId: string): Promise<LifecycleResult> {
   const admin = await adminSession();
   if ("error" in admin) return { ok: false, error: admin.error };
@@ -89,7 +85,7 @@ export async function suspendAccount(userId: string): Promise<LifecycleResult> {
   if (backend.error) {
     return {
       ok: false,
-      error: backendMessage(backend.error, "Couldn't suspend this account."),
+      error: errorDetail(backend.error, "Couldn't suspend this account."),
     };
   }
   try {
@@ -127,7 +123,7 @@ export async function reactivateAccount(
   if (backend.error) {
     return {
       ok: false,
-      error: `Sign-in works again, but Asterism still refuses this account: ${backendMessage(backend.error, UNREACHABLE)} Try again.`,
+      error: `Sign-in works again, but Asterism still refuses this account: ${errorDetail(backend.error, UNREACHABLE)} Try again.`,
     };
   }
   return { ok: true };
@@ -158,7 +154,7 @@ export async function deleteAccount(userId: string): Promise<LifecycleResult> {
   if (backend.error && backend.response?.status !== 404) {
     return {
       ok: false,
-      error: `The sign-in account is deleted, but their Asterism data isn't yet: ${backendMessage(backend.error, UNREACHABLE)} Try again.`,
+      error: `The sign-in account is deleted, but their Asterism data isn't yet: ${errorDetail(backend.error, UNREACHABLE)} Try again.`,
     };
   }
   return { ok: true };

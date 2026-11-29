@@ -39,7 +39,7 @@ import {
   SlashIcon,
   XIcon,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, errorMessage } from "@/lib/utils";
 import {
   useEffect,
   useId,
@@ -262,10 +262,10 @@ export function SkillComposer({
         throw new Error(`/${name} is unknown or unavailable.`);
       return item;
     } catch (failure) {
-      const message =
-        failure instanceof Error
-          ? failure.message
-          : `Could not resolve /${name}. Retry or send literally.`;
+      const message = errorMessage(
+        failure,
+        `Could not resolve /${name}. Retry or send literally.`,
+      );
       setError(message);
       throw new Error(message);
     }
@@ -317,9 +317,10 @@ export function SkillComposer({
       setIndex(0);
     } catch (failure) {
       setError(
-        failure instanceof Error
-          ? failure.message
-          : "Could not resolve skills. Retry or send literally.",
+        errorMessage(
+          failure,
+          "Could not resolve skills. Retry or send literally.",
+        ),
       );
     } finally {
       setResolving(false);

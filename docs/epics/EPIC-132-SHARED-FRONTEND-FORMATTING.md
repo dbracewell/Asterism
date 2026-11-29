@@ -25,7 +25,9 @@ Dates use the person's saved time zone.
 - [ ] One byte-size formatter with the short labels the screens use; the
       attachment, inline-file, captioning and image-model (`gb`) copies use it.
       Tests that assert size strings are updated on purpose.
-- [ ] One `percent` helper; one `truncate(text, max)`.
+- [ ] One `percent` helper; one `truncate(text, max)` that stays within `max`
+      including the ellipsis, used by the memory and card previews (from
+      US-131.2).
 - [ ] Local plural helpers and ternaries use `formatPlural` (or a variant that
       formats the number), except where the wording differs (verb agreement).
 - [ ] An `APP_LOCALE = "en-US"` constant; token and number formatting uses it

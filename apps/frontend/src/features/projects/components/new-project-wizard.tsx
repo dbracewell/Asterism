@@ -30,6 +30,7 @@ import {
   ProjectInstructionsField,
   ProjectNameField,
 } from "./project-fields";
+import { errorDetail } from "@/lib/utils";
 
 type StartingPointId = "study" | "documents" | "agents" | "blank";
 
@@ -337,7 +338,7 @@ function Wizard({
       )}
       {create.error && (
         <p role="alert">
-          {create.error.detail ?? "Could not create project."} Nothing was
+          {errorDetail(create.error, "Could not create project.")} Nothing was
           created.
         </p>
       )}

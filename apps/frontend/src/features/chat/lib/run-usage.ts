@@ -150,9 +150,20 @@ export const formatTokens = (count: number) => tokenCount.format(count);
 /** Two significant digits under a dollar ("$0.0042", "$0.50"), cents above. */
 export function formatCost(usd: number): string {
   if (usd === 0) return "$0.00";
-  if (usd < 1) return `$${usd.toPrecision(2)}`;
-  return usd.toLocaleString("en-US", { style: "currency", currency: "USD" });
+  return (usd < 1 ? smallCost : cost).format(usd);
 }
+
+const cost = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+// Significant digits never switch to exponent form, as toPrecision does.
+const smallCost = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumSignificantDigits: 2,
+  maximumSignificantDigits: 2,
+});
 
 /** The cost part of a summary line, or null when only tokens can be shown. */
 export function costLabel(usage: {

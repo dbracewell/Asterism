@@ -30,6 +30,7 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { errorDetail } from "@/lib/utils";
+import { formatPlural } from "@/lib/formatters";
 
 const MAX_NAME = 80;
 
@@ -280,9 +281,7 @@ function GroupRow({
     confirmVariant: "destructive",
   });
   const summary = (list: unknown[] | null | undefined, noun: string) =>
-    list == null
-      ? `all ${noun}`
-      : `${list.length} ${list.length === 1 ? noun.slice(0, -1) : noun}`;
+    list == null ? `all ${noun}s` : formatPlural(list.length, noun);
   return (
     <li
       aria-label={group.name}
@@ -296,7 +295,7 @@ function GroupRow({
           <span className="text-muted-foreground">
             {group.member_count}{" "}
             {group.member_count === 1 ? "member" : "members"} ·{" "}
-            {summary(group.models, "models")} · {summary(group.tools, "tools")}
+            {summary(group.models, "model")} · {summary(group.tools, "tool")}
             {group.id !== "admin" && ` · ${budgetSummary(group)}`}
           </span>
         </span>

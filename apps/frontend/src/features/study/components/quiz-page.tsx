@@ -172,6 +172,11 @@ function AttemptHistory({
     }),
     retry: false,
   });
+  // Deleting the last item on the last page leaves no pager to go back.
+  const lastPage = attempts.data
+    ? Math.max(1, Math.ceil(attempts.data.total / PAGE_SIZE))
+    : page;
+  if (page > lastPage) setPage(lastPage);
   return (
     <section aria-label="Attempts" className="flex flex-col gap-3">
       <h2 className="text-heading">Attempts</h2>
