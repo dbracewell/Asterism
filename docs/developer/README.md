@@ -38,6 +38,21 @@ frontend feature out.
 
 Then read the architecture guide for the part you're changing.
 
+### How the backend works
+
+These pages are written by hand, with diagrams of the main classes and call
+paths:
+
+- [How a backend domain is built](backend-domains.md): the layers inside a
+  domain, the shared building blocks, and the import rules between domains.
+- [Backend abstractions](backend-abstractions.md): class diagrams of the
+  storage interfaces, components, the LLM client, tools, events and jobs.
+- [Backend flows](backend-flows.md): function-level sequence diagrams of a
+  chat turn, a file upload through to search, and a sub-agent call.
+- [Backend lifecycle and background work](backend-lifecycle.md): startup,
+  every background job and its limits, shutdown, and the per-request
+  dependencies.
+
 ## How to read these pages
 
 - **Arrows point from importer to imported.** `chat --> llm` means code in the
@@ -63,7 +78,11 @@ to the file.
 
 `pnpm docs:check`, which CI runs, checks every link in `docs/`, parses every
 Mermaid diagram with the same `mermaid` version the app uses, and fails when a
-generated page is out of date, naming the stale pages. To fix a stale page, run:
+generated page is out of date, naming the stale pages. It also checks the
+hand-written pages: a link whose text names code, like
+``[`Agent.run`](../../apps/backend/asterism/domains/agent/agent.py)``, must
+point to a file that still defines that name, so a rename can't leave a page
+pointing at nothing. To fix a stale page, run:
 
 ```sh
 pnpm docs:generate

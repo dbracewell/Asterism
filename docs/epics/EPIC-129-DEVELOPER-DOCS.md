@@ -80,16 +80,18 @@ other.
 
 ### US-129.5: Backend code walkthroughs
 
-- [ ] How a backend domain is laid out (router → service → queries → models,
+- [x] How a backend domain is laid out (router → service → queries → models,
       schemas, policy) and the dependency rules `test_architecture_boundaries`
       enforces, with a Mermaid class diagram of one typical domain.
-- [ ] Class diagrams of the main abstractions: the storage interfaces (file
+- [x] Class diagrams of the main abstractions: the storage interfaces (file
       store, vector store, database session), the component registry and
       providers, the LLM client and the tool registry.
-- [ ] Sequence diagrams at function level: a chat turn from the WebSocket
+- [x] Sequence diagrams at function level: a chat turn from the WebSocket
       handler through the orchestrator, agent loop, tools and streaming back;
       file upload through conversion and ingestion; a sub-agent delegation.
-- [ ] Startup and shutdown (`core/lifespan`) and background jobs.
+- [x] Startup and shutdown (`core/lifespan`) and background jobs.
+- [x] `pnpm docs:check` verifies that every code name linked from a hand-written
+      developer page is still defined in the file it links to.
 
 ### US-129.6: Frontend code walkthroughs and cross-links
 

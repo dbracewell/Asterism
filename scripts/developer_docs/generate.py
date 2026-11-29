@@ -791,6 +791,73 @@ def feature_map(pages: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
     )
 
 
+# --- code references in hand-written pages -----------------------------------
+
+DEVELOPER = REPO / "docs" / "developer"
+CODE_LINK = re.compile(r"\[`([A-Za-z_][\w.]*)(?:\(\))?`\]\(([^)#\s]+\.(?:py|tsx?))(?:#[^)]*)?\)")
+
+
+def python_names(path: Path) -> tuple[set[str], dict[str, set[str]]]:
+    """Every name defined anywhere in a module, and the members of each class."""
+    names: set[str] = set()
+    members: dict[str, set[str]] = {}
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            names.update(t.id for t in targets if isinstance(t, ast.Name))
+        elif isinstance(node, ast.TypeAlias):
+            names.add(node.name.id)
+        if isinstance(node, ast.ClassDef):
+            members[node.name] = {
+                child.name
+                for child in node.body
+                if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            } | {
+                t.id
+                for child in node.body
+                if isinstance(child, (ast.Assign, ast.AnnAssign))
+                for t in (child.targets if isinstance(child, ast.Assign) else [child.target])
+                if isinstance(t, ast.Name)
+            }
+    return names, members
+
+
+def defined_in(reference: str, path: Path) -> bool:
+    parts = reference.split(".")
+    if path.suffix == ".py":
+        names, members = python_names(path)
+        if len(parts) >= 2 and parts[-2] in members:
+            return parts[-1] in members[parts[-2]]
+        return parts[-1] in names
+    text = path.read_text(encoding="utf-8")
+    name = re.escape(parts[-1])
+    declaration = rf"\b(?:function|class|const|let|var|type|interface|enum)\s+{name}\b|^\s*(?:async\s+)?{name}\s*\("
+    return re.search(declaration, text, re.M) is not None
+
+
+def reference_problems() -> list[str]:
+    """Links like [`Class.method`](path.py) in hand-written pages whose name the file no longer defines."""
+    problems = []
+    for doc in sorted(DEVELOPER.rglob("*.md")):
+        if OUT in doc.parents:
+            continue
+        text = doc.read_text(encoding="utf-8")
+        for match in CODE_LINK.finditer(text):
+            reference, target = match.groups()
+            if re.search(r"\.(?:py|tsx?|mjs|md)$", reference):
+                continue  # the link text is a file name, not a code name
+            path = (doc.parent / target).resolve()
+            line = text.count("\n", 0, match.start()) + 1
+            where = f"{doc.relative_to(REPO).as_posix()}:{line}"
+            if not path.is_file():
+                problems.append(f"{where}: {target} doesn't exist")
+            elif not defined_in(reference, path):
+                problems.append(f"{where}: `{reference}` is not defined in {path.relative_to(REPO).as_posix()}")
+    return problems
+
+
 # --- main --------------------------------------------------------------------
 
 
@@ -807,6 +874,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
     parser.add_argument("--check", action="store_true", help="fail if the generated pages are stale")
     args = parser.parse_args()
+    problems = reference_problems()
+    if problems:
+        print("Hand-written developer pages name code that doesn't exist:")
+        print("\n".join(f"  {problem}" for problem in problems))
+        return 1
     pages = generate()
     existing = {p.relative_to(OUT).as_posix() for p in OUT.rglob("*.md")} if OUT.exists() else set()
     stale = sorted(
