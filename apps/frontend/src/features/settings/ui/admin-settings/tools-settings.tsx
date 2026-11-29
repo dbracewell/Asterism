@@ -29,13 +29,14 @@ import {
 } from "@/lib/client/@tanstack/react-query.gen";
 import { useSetupDraft } from "@/features/setup/setup-draft";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 const ToolsSettingsForm = ({ appSettings }: { appSettings: ToolSettings }) => {
   const [filter, setFilter] = useState("");
   const [filterActive, setFilterActive] = useState(false);
-  const [isDirty, setIsDirty] = useState(false);
+  // Provider settings have no saved copy to compare with, so editing one counts.
+  const [componentsChanged, setComponentsChanged] = useState(false);
   const { data } = useQuery({
     ...toolsGetAllOptions({
       client,
@@ -68,16 +69,9 @@ const ToolsSettingsForm = ({ appSettings }: { appSettings: ToolSettings }) => {
     } as Record<ComponentType, ComponentProviderParameters>,
   }));
 
-  useEffect(() => {
-    setIsDirty(false);
-    setToolSettings({
-      activeTools: appSettings.active_tools ?? [],
-      components: {
-        WebSearch: appSettings.web_search_provider ?? undefined,
-        ImageSearch: appSettings.image_search_provider ?? undefined,
-      } as Record<ComponentType, ComponentProviderParameters>,
-    });
-  }, [appSettings]);
+  const isDirty =
+    componentsChanged ||
+    !arraysEqual(appSettings.active_tools ?? [], toolSettings.activeTools);
 
   const body = () => ({
     body: {
@@ -164,12 +158,6 @@ const ToolsSettingsForm = ({ appSettings }: { appSettings: ToolSettings }) => {
                   checked={toolSettings.activeTools.includes(tool.name)}
                   onCheckedChange={(e) => {
                     if (!!e) {
-                      setIsDirty(
-                        !arraysEqual(appSettings.active_tools ?? [], [
-                          ...toolSettings.activeTools,
-                          tool.name,
-                        ]),
-                      );
                       setToolSettings((prev) => ({
                         ...prev,
                         activeTools: [
@@ -178,14 +166,6 @@ const ToolsSettingsForm = ({ appSettings }: { appSettings: ToolSettings }) => {
                         ],
                       }));
                     } else {
-                      setIsDirty(
-                        !arraysEqual(
-                          appSettings.active_tools ?? [],
-                          toolSettings.activeTools.filter(
-                            (t) => t !== tool.name,
-                          ),
-                        ),
-                      );
                       setToolSettings((prev) => ({
                         ...prev,
                         activeTools: prev.activeTools.filter(
@@ -211,7 +191,7 @@ const ToolsSettingsForm = ({ appSettings }: { appSettings: ToolSettings }) => {
                   component_type={tool.component_type}
                   settings_key={cmp.settings_key}
                   onUpdate={({ name, parameters }) => {
-                    setIsDirty(true);
+                    setComponentsChanged(true);
                     setToolSettings((prev) => ({
                       ...prev,
                       components: {
@@ -267,5 +247,9 @@ export const ToolsSettings = ({
     );
   }
 
-  return <ToolsSettingsForm appSettings={settings} />;
+  // A new saved copy (after Save, or changed elsewhere) starts a fresh form;
+  // a refetch that returns the same settings keeps unsaved edits.
+  return (
+    <ToolsSettingsForm key={JSON.stringify(settings)} appSettings={settings} />
+  );
 };

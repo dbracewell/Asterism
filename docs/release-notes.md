@@ -105,6 +105,11 @@ Unreleased into its version and date.
   button. Copying a class join link or invite links says "Couldn't copy" when
   the browser refuses, and "Copied" clears after a moment. Saving a memory
   the agent proposed explains what Sensitive means, as the memory editor does.
+- Switching a settings tab, opening a provider from a link and ending the
+  first-chat tour update the address bar without asking the server to render
+  the page again. Changing the chat search query no longer first asks for the
+  old page of the new results. Tool settings keep unsaved edits when the
+  saved settings are fetched again unchanged.
 - Thumbnails of uploaded and generated images no longer enlarge an image that
   is already smaller than 128 px; it keeps its own size. Existing thumbnails
   don't change.

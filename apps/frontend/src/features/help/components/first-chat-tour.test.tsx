@@ -5,6 +5,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FirstChatTour } from "./first-chat-tour";
 
+const replaceState = vi.spyOn(window.history, "replaceState");
+
 const state = vi.hoisted(() => ({
   search: "",
   recorded: null as UserSettings["first_chat_tour"],
@@ -24,6 +26,7 @@ vi.mock("@/features/settings/hooks/use-update-user-settings", () => ({
 }));
 
 beforeEach(() => {
+  replaceState.mockClear();
   state.search = "";
   state.recorded = null;
   state.updateSetting.mockReset();
@@ -257,9 +260,7 @@ describe("FirstChatTour", () => {
     );
     // Skipping a replay doesn't overwrite the earlier completion.
     expect(state.updateSetting).not.toHaveBeenCalled();
-    expect(state.replace).toHaveBeenCalledWith("/?project_id=p1", {
-      scroll: false,
-    });
+    expect(replaceState).toHaveBeenCalledWith(null, "", "/?project_id=p1");
   });
 });
 

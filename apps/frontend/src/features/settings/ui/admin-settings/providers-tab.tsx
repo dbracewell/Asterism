@@ -453,26 +453,20 @@ function ModelCatalog({
   onChange: (draft: ModelDraft) => void;
 }) {
   const { getSearchParam, setSearchParams } = useReadWriteSearchParams();
-  const searchProviderId = getSearchParam("provider");
-  const [expanded, setExpanded] = useState(
-    provider.id === searchProviderId ||
-      getSearchParam("provider") === provider.id,
-  );
+  // A link that names this provider (`?provider=`) opens it.
+  const named = getSearchParam("provider") === provider.id;
+  const [expanded, setExpanded] = useState(named);
+  const [wasNamed, setWasNamed] = useState(named);
+  if (named !== wasNamed) {
+    setWasNamed(named);
+    if (named) setExpanded(true);
+  }
   const [searchInput, setSearchInput] = useState("");
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState<string | null>(getSearchParam("cursor"));
   const [previousCursors, setPreviousCursors] = useState<Array<string | null>>(
     [],
   );
-
-  useEffect(() => {
-    if (provider.id === searchProviderId) {
-      setExpanded(true);
-    }
-    if (getSearchParam("provider") === provider.id) {
-      setExpanded(true);
-    }
-  }, [provider.id, searchProviderId, getSearchParam]);
 
   const catalog = useQuery({
     ...appProviderModelsListOptions({

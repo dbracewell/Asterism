@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Types } from "@/features/settings/types";
 import { SettingsCard } from "./settings-card";
 
+const replaceState = vi.spyOn(window.history, "replaceState");
+
 const mocks = vi.hoisted(() => ({
   paneRendered: vi.fn(),
   replace: vi.fn(),
@@ -46,6 +48,7 @@ function Pane({ name }: { name: string }): ReactNode {
 
 describe("SettingsCard", () => {
   beforeEach(() => {
+    replaceState.mockClear();
     vi.clearAllMocks();
   });
 
@@ -68,7 +71,9 @@ describe("SettingsCard", () => {
     expect(screen.getByTestId("second-pane")).toBeInTheDocument();
     expect(mocks.paneRendered).toHaveBeenCalledTimes(2);
     expect(mocks.paneRendered).toHaveBeenLastCalledWith("second");
-    expect(mocks.replace).toHaveBeenCalledWith(
+    expect(replaceState).toHaveBeenCalledWith(
+      null,
+      "",
       "/settings?keep=one&keep=two&t=admin&setting=second",
     );
   });

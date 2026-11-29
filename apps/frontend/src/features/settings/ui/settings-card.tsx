@@ -35,11 +35,13 @@ export const SettingsCard = ({
   )
     ? defaultTab
     : defaultSection;
+  // The tab switches at once; a new section in the URL (a link) takes over.
   const [activeSection, setActiveSection] = useState(requestedSection);
-
-  useEffect(() => {
+  const [shownRequest, setShownRequest] = useState(requestedSection);
+  if (requestedSection !== shownRequest) {
+    setShownRequest(requestedSection);
     setActiveSection(requestedSection);
-  }, [requestedSection]);
+  }
 
   const selectedSetting = settings.find(
     (setting) => setting.type === "section" && setting.value === activeSection,

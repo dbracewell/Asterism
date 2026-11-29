@@ -189,7 +189,7 @@ Source: [frontend cleanup audit](docs/reviews/2026-11-29-frontend-cleanup-audit.
 
 ### [EPIC-134](docs/epics/EPIC-134-FRONTEND-REACT-PATTERNS.md): Frontend React patterns
 
-- [ ] US-134.1: Derived state instead of syncing effects
+- [x] US-134.1: Derived state instead of syncing effects
 - [ ] US-134.2: Forms, caches and small swaps
 
 ## Auth database locking (proposed 2026-11-29)

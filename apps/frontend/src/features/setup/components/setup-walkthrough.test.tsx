@@ -13,6 +13,8 @@ import { SetupWalkthrough } from "./setup-walkthrough";
 import { useSetupDraft } from "../setup-draft";
 import { useState, type ReactNode } from "react";
 
+const replaceState = vi.spyOn(window.history, "replaceState");
+
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   record: vi.fn(),
@@ -66,6 +68,7 @@ const stepped = (...ids: string[]) => ({
 });
 
 beforeEach(() => {
+  replaceState.mockClear();
   mocks.role = "admin";
   mocks.search = "t=admin&setting=setup";
   mocks.replace.mockReset();
@@ -124,7 +127,9 @@ it("records Skip and Next and moves on to the next step not reviewed", async () 
   );
   // Usage was reviewed meanwhile, so Tools is next.
   await waitFor(() =>
-    expect(mocks.replace).toHaveBeenCalledWith(
+    expect(replaceState).toHaveBeenCalledWith(
+      null,
+      "",
       "/settings?t=admin&setting=setup&step=tools",
     ),
   );
@@ -186,7 +191,9 @@ it("the summary sorts steps by state and opens one", async () => {
   await userEvent
     .setup()
     .click(within(skipped).getByRole("button", { name: "Usage time zone" }));
-  expect(mocks.replace).toHaveBeenCalledWith(
+  expect(replaceState).toHaveBeenCalledWith(
+    null,
+    "",
     "/settings?t=admin&setting=setup&step=usage",
   );
 });
@@ -332,6 +339,6 @@ describe("unsaved edits (US-102.3)", () => {
         name: "Discard unsaved changes?",
       }),
     ).toBeVisible();
-    expect(mocks.replace).not.toHaveBeenCalled();
+    expect(replaceState).not.toHaveBeenCalled();
   });
 });

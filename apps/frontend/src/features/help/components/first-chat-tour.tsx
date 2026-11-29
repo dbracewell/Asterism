@@ -27,8 +27,8 @@ import {
 } from "@/features/help/tour";
 import { useUpdateUserSettings } from "@/features/settings/hooks/use-update-user-settings";
 import { XIcon } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React from "react";
+import { useReadWriteSearchParams } from "@/hooks/use-read-write-search-params";
 
 const SETTING = "first_chat_tour";
 
@@ -48,12 +48,11 @@ export function FirstChatTour({
 }) {
   const user = useUser();
   const viewer = useHelpAudience();
-  const router = useRouter();
-  const pathname = usePathname();
-  const search = useSearchParams();
+  const { getSearchParam, setSearchParams } = useReadWriteSearchParams();
   const { updateSetting } = useUpdateUserSettings();
   const recorded = user.settings.first_chat_tour ?? null;
-  const requested = search.get(FIRST_CHAT_TOUR_PARAM) === FIRST_CHAT_TOUR_VALUE;
+  const requested =
+    getSearchParam(FIRST_CHAT_TOUR_PARAM) === FIRST_CHAT_TOUR_VALUE;
   const [tour, setTour] = React.useState<Tour | null>(null);
   const [offerClosed, setOfferClosed] = React.useState(false);
 
@@ -87,12 +86,7 @@ export function FirstChatTour({
     if (outcome === "completed" || recorded !== "completed")
       updateSetting(SETTING, outcome, false);
     if (requested) {
-      const params = new URLSearchParams(search.toString());
-      params.delete(FIRST_CHAT_TOUR_PARAM);
-      const query = params.toString();
-      router.replace(query ? `${pathname}?${query}` : pathname, {
-        scroll: false,
-      });
+      setSearchParams({ [FIRST_CHAT_TOUR_PARAM]: undefined });
     }
   };
 

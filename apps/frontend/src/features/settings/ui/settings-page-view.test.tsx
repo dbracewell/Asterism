@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SettingsPageView } from "./settings-page-view";
 
+const replaceState = vi.spyOn(window.history, "replaceState");
+
 const mocks = vi.hoisted(() => ({
   adminSettingsGet: vi.fn(),
   replace: vi.fn(),
@@ -48,6 +50,7 @@ function renderPage() {
 
 describe("SettingsPageView", () => {
   beforeEach(() => {
+    replaceState.mockClear();
     vi.clearAllMocks();
     mocks.adminSettingsGet.mockReturnValue({
       queryKey: ["appProviderSettingsGet"],
@@ -79,7 +82,7 @@ describe("SettingsPageView", () => {
       .setup()
       .click(screen.getByRole("tab", { name: "Admin Settings" }));
 
-    expect(mocks.replace).toHaveBeenCalledWith("/settings?t=admin");
+    expect(replaceState).toHaveBeenCalledWith(null, "", "/settings?t=admin");
   });
 
   it("prefetches admin settings when its trigger receives focus", () => {

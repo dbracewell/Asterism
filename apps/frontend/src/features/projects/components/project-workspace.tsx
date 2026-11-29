@@ -17,7 +17,7 @@ import {
 import { useFeature } from "@/features/availability/queries";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { ProjectSubAgents } from "./project-sub-agents";
 import { ProjectFiles } from "./project-files";
@@ -36,6 +36,7 @@ import { ProjectStudyNotes } from "@/features/study/components/project-study-not
 import { ProjectProgress } from "@/features/study/components/project-progress";
 import { ProjectMemorySection } from "@/features/memory/components/memory-sections";
 import { errorDetail } from "@/lib/utils";
+import { useReadWriteSearchParams } from "@/hooks/use-read-write-search-params";
 
 // `area` names the feature area that can hide a tab (US-65.2); others always show.
 export const PROJECT_TABS = [
@@ -65,24 +66,17 @@ export function projectTab(value: string | null): ProjectTab {
 
 /**
  * The active tab lives in the URL, so links and the Back button work (US-65.1).
- * Native pushState updates the URL and useSearchParams without a server
- * round trip, so switching tabs never remounts the page or loses focus.
+ * Each tab is a history entry; switching never remounts the page or loses
+ * focus.
  */
 function useProjectTab() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const tab = projectTab(searchParams.get("tab"));
-  const select = (next: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (next === "overview") params.delete("tab");
-    else params.set("tab", next);
-    const search = params.toString();
-    window.history.pushState(
-      null,
-      "",
-      search ? `${pathname}?${search}` : pathname,
+  const { getSearchParam, setSearchParams } = useReadWriteSearchParams();
+  const tab = projectTab(getSearchParam("tab"));
+  const select = (next: string) =>
+    setSearchParams(
+      { tab: next === "overview" ? undefined : next },
+      { history: "push" },
     );
-  };
   return [tab, select] as const;
 }
 
