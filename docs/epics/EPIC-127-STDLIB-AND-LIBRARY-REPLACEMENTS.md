@@ -1,6 +1,6 @@
 # EPIC-127: Use the standard library and installed libraries
 
-Status: complete pending confirmation (US-127.1 through US-127.3 done). Source: [backend cleanup audit](../reviews/2026-11-28-backend-cleanup-audit.md)
+Status: complete (2026-11-28). Source: [backend cleanup audit](../reviews/2026-11-28-backend-cleanup-audit.md)
 (2026-11-28), section 2.
 
 ## Objective

@@ -1,6 +1,6 @@
 # EPIC-126: Backend dead code and dependencies
 
-Status: complete pending confirmation (US-126.1 through US-126.4 done). Source: [backend cleanup audit](../reviews/2026-11-28-backend-cleanup-audit.md)
+Status: complete (2026-11-28). Source: [backend cleanup audit](../reviews/2026-11-28-backend-cleanup-audit.md)
 (2026-11-28), section 1.
 
 ## Objective
