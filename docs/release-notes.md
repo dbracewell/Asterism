@@ -38,6 +38,10 @@ Unreleased into its version and date.
 
 ### Image
 
+- The backend no longer installs `html-to-markdown` or `num2words`, which
+  nothing used, and no longer depends on `requests` directly (it may still
+  arrive through another package). `markdownify`, which the fetch tool uses, is
+  now a declared dependency instead of arriving only through `markitdown`.
 - The image's Node.js moves to 22.23.5, a security release, and CI and
   development use it too (`.node-version`). Local development needs Node 22.23
   or later.

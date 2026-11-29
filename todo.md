@@ -161,7 +161,7 @@ Source: [backend cleanup audit](docs/reviews/2026-11-28-backend-cleanup-audit.md
 - [x] US-126.1: Stop ONNX downloads on shutdown (wire `onnx.downloads.shutdown()` into lifespan, test, release note)
 - [x] US-126.2: Remove unused functions, classes and constants (7 functions, 5 classes, 4 constants)
 - [x] US-126.3: Decide on symbols used only by tests (`serialize_pack`, `coverage_for`, `text_content`; document `DerivedContextKey`)
-- [ ] US-126.4: Tidy direct dependencies (drop `html-to-markdown`, `num2words`, `requests`; declare `markdownify`; release note)
+- [x] US-126.4: Tidy direct dependencies (drop `html-to-markdown`, `num2words`, `requests`; declare `markdownify`; release note)
 
 ### [EPIC-127](docs/epics/EPIC-127-STDLIB-AND-LIBRARY-REPLACEMENTS.md): Use the standard library and installed libraries
 

@@ -1,6 +1,6 @@
 # EPIC-126: Backend dead code and dependencies
 
-Status: proposed (2026-11-28). Source: [backend cleanup audit](../reviews/2026-11-28-backend-cleanup-audit.md)
+Status: complete pending confirmation (US-126.1 through US-126.4 done). Source: [backend cleanup audit](../reviews/2026-11-28-backend-cleanup-audit.md)
 (2026-11-28), section 1.
 
 ## Objective
@@ -68,12 +68,12 @@ The intentional test and script helpers (`clear_*` caches, `message_queue_count`
 
 ### US-126.4: Tidy direct dependencies
 
-- [ ] Remove `html-to-markdown` (never imported).
-- [ ] Remove `num2words` (SmolVLM captioning no longer loads
+- [x] Remove `html-to-markdown` (never imported).
+- [x] Remove `num2words` (SmolVLM captioning no longer loads
       `SmolVLMProcessor`); check that captioning still runs in its test and in
       `pnpm check:image`.
-- [ ] Declare `markdownify`, which `tools/builtin/fetch.py` imports but which
+- [x] Declare `markdownify`, which `tools/builtin/fetch.py` imports but which
       is only installed through `markitdown`.
-- [ ] `core/events.post_webhook` uses `httpx` instead of `requests`, and
+- [x] `core/events.post_webhook` uses `httpx` instead of `requests`, and
       `requests` is removed as a direct dependency (it may stay transitively).
-- [ ] `uv.lock` is updated; the image builds; release note under Image.
+- [x] `uv.lock` is updated; the image builds; release note under Image.

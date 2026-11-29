@@ -94,14 +94,13 @@ dependencies = [
     { name = "fastapi" },
     { name = "filetype" },
     { name = "fpdf2" },
-    { name = "html-to-markdown" },
     { name = "httpx" },
     { name = "httpx2" },
     { name = "huggingface-hub" },
     { name = "lancedb" },
     { name = "markdown-it-py" },
+    { name = "markdownify" },
     { name = "markitdown", extra = ["docx", "pdf", "pptx", "xls", "xlsx"] },
-    { name = "num2words" },
     { name = "onnxruntime" },
     { name = "openai" },
     { name = "pillow" },
@@ -113,7 +112,6 @@ dependencies = [
     { name = "python-docx" },
     { name = "python-multipart" },
     { name = "pyyaml" },
-    { name = "requests" },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "tiktoken" },
     { name = "tokenizers" },
@@ -152,14 +150,13 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.136.3" },
     { name = "filetype", specifier = ">=1.2.0" },
     { name = "fpdf2", specifier = ">=2.9.0" },
-    { name = "html-to-markdown", specifier = ">=3.10.2" },
     { name = "httpx", specifier = ">=0.28.0" },
     { name = "httpx2", specifier = ">=2.12.0,<3" },
     { name = "huggingface-hub", specifier = ">=1.25" },
     { name = "lancedb", specifier = ">=0.29.2,<0.30" },
     { name = "markdown-it-py", specifier = ">=4.2.0" },
+    { name = "markdownify", specifier = ">=1.2.3" },
     { name = "markitdown", extras = ["docx", "pdf", "pptx", "xls", "xlsx"], specifier = ">=0.1.7,<0.2" },
-    { name = "num2words", specifier = ">=0.5.14" },
     { name = "onnxruntime", specifier = ">=1.32,<2" },
     { name = "openai", specifier = ">=3.0.0" },
     { name = "pillow", specifier = ">=13,<14" },
@@ -171,7 +168,6 @@ requires-dist = [
     { name = "python-docx", specifier = ">=1.2.0" },
     { name = "python-multipart", specifier = ">=0.0.20" },
     { name = "pyyaml", specifier = ">=6.0.3" },
-    { name = "requests", specifier = ">=2.34.2" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.50" },
     { name = "tiktoken", specifier = ">=0.14.0" },
     { name = "tokenizers", specifier = ">=0.23.3,<1" },
@@ -492,12 +488,6 @@ wheels = [
 ]
 
 [[package]]
-name = "docopt"
-version = "0.6.2"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a2/55/8f8cab2afd404cf578136ef2cc5dfb50baa1761b68c9da1fb1e4eed343c9/docopt-0.6.2.tar.gz", hash = "sha256:49b3a825280bd66b3aa83585ef59c4a8c82f2c8a522dbe754a8bc8d08c85c491", size = 25901, upload-time = "2014-06-16T11:18:57.406Z" }
-
-[[package]]
 name = "et-xmlfile"
 version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -714,19 +704,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/48/77/886f09e91a5eadb054ce03b8855323cd2a72f20db76ab4119e0ecda65eef/hf_xet-1.8.0-cp38-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:1ebaf248c9bef8bb0c9d1d8d71db1fdf0cac14f922cc7a936a81adbf12eb5f01", size = 4500689, upload-time = "2026-10-30T10:04:28.394Z" },
     { url = "https://files.pythonhosted.org/packages/97/4d/2c76a992b370ff77d0b5219275779f8c9a7dabb8ee649deb265dfed84d0f/hf_xet-1.8.0-cp38-abi3-win_amd64.whl", hash = "sha256:92188598dedc1e1f5609bd718d4db8687a6c89915553912571e2f587892eecec", size = 3911559, upload-time = "2026-10-30T10:04:30.165Z" },
     { url = "https://files.pythonhosted.org/packages/87/91/fdb1454a43eff8011047d176ada2f0fb4926cf3d74b87357ff35793f6d98/hf_xet-1.8.0-cp38-abi3-win_arm64.whl", hash = "sha256:42b66fdc688eaa4ff3eb77dc9275e5a0f1258ecc9fdd083ddaf43bb49bec925b", size = 3738458, upload-time = "2026-10-30T10:04:31.882Z" },
-]
-
-[[package]]
-name = "html-to-markdown"
-version = "3.22.2"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/99/2e/4b76006303a78d361606e24a2f19cc8972150e89bc6f46fdfca870fbddee/html_to_markdown-3.22.2.tar.gz", hash = "sha256:2459baaf14eba143efb0583b4d52ed26601c0a92f95e9e53ab67c806aeebef90", size = 6136651, upload-time = "2026-11-15T08:31:19.653Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/52/73/65d14c99fbb97a15bcf5d417b64560d0a9c73a2d59f1ea7a1071f778cd9b/html_to_markdown-3.22.2-cp311-abi3-macosx_15_0_arm64.whl", hash = "sha256:18a888f47f4b8c58edab05ebc961fc979e8cd48517fbdce8a10755e4317d562e", size = 8051414, upload-time = "2026-11-15T08:31:07.489Z" },
-    { url = "https://files.pythonhosted.org/packages/25/ee/445f55f8e5fa657856b0f242c8982dece4f9d962e91539b30e74ff02adef/html_to_markdown-3.22.2-cp311-abi3-macosx_15_0_x86_64.whl", hash = "sha256:0325adcfb8a5add93298b9c82ef40213249f28abeebea1a344a3d63738b98bec", size = 8533743, upload-time = "2026-11-15T08:31:09.733Z" },
-    { url = "https://files.pythonhosted.org/packages/46/e1/679788ca675ffa092045595009c909f567d03d739e7fabe36fcfb3a19dfe/html_to_markdown-3.22.2-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:1b75477229ab8e18f2a395d62fdb06c275cd2a9a0cddbc8a5c384c8b15cc17fc", size = 8305209, upload-time = "2026-11-15T08:31:12.171Z" },
-    { url = "https://files.pythonhosted.org/packages/ec/05/5c42f7363393269c432fde05f353c8a18b791008d3210c00a72e8f67c35f/html_to_markdown-3.22.2-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:a5c89a1bcd1c8460c7a17b4e50fb39eea42eea79cc22910aa2c772064229f833", size = 8798182, upload-time = "2026-11-15T08:31:14.818Z" },
-    { url = "https://files.pythonhosted.org/packages/3b/9c/eeb9c2c29eebdb186faf7123271777054d5bbf8138b355b3697318766771/html_to_markdown-3.22.2-cp311-abi3-win_amd64.whl", hash = "sha256:96c81622ce62bd30ebc263111227dd0eafdb10591d6fcbbd7b66f98ed49efaf5", size = 8850143, upload-time = "2026-11-15T08:31:17.631Z" },
 ]
 
 [[package]]
@@ -1311,18 +1288,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/18/01/22d97ca72213f66cc386ee638db30c2e62757fdf761c6029074bced83d1c/nodejs_wheel_binaries-24.19.0-py2.py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:28d078b2ced9e2069516e652dc4b1380e7a1a7f2d3934eccd1611586d283ba4c", size = 63250653, upload-time = "2026-08-19T21:47:07.938Z" },
     { url = "https://files.pythonhosted.org/packages/88/d1/e3be8fa327a795bcaf7a19cd84299e338a7bce32ff0665fdce9cfa22573c/nodejs_wheel_binaries-24.19.0-py2.py3-none-win_amd64.whl", hash = "sha256:67e3abeb9c3830cae8c8487ae8a2af7cc27dfa75af06145cee5ca7d1857c81bd", size = 42448503, upload-time = "2026-08-19T21:47:12.093Z" },
     { url = "https://files.pythonhosted.org/packages/1d/37/34cf28ba1691a060174948a9927fe61091982d6048b2e403071a9acce443/nodejs_wheel_binaries-24.19.0-py2.py3-none-win_arm64.whl", hash = "sha256:d9074c665ea68b04e183d82482c86dc907d3a9bd15eb6cf85542cb785266bb36", size = 40090155, upload-time = "2026-08-19T21:47:16.032Z" },
-]
-
-[[package]]
-name = "num2words"
-version = "0.5.14"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "docopt" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/f6/58/ad645bd38b4b648eb2fc2ba1b909398e54eb0cbb6a7dbd2b4953e38c9621/num2words-0.5.14.tar.gz", hash = "sha256:b066ec18e56b6616a3b38086b5747daafbaa8868b226a36127e0451c0cf379c6", size = 218213, upload-time = "2024-12-17T20:17:10.191Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/d6/5b/545e9267a1cc080c8a1be2746113a063e34bcdd0f5173fd665a5c13cb234/num2words-0.5.14-py3-none-any.whl", hash = "sha256:1c8e5b00142fc2966fd8d685001e36c4a9911e070d1b120e1beb721fa1edb33d", size = 163525, upload-time = "2024-12-17T20:17:06.074Z" },
 ]
 
 [[package]]

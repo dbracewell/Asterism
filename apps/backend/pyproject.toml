@@ -12,7 +12,6 @@ dependencies = [
   "fastapi>=0.136.3",
   "filetype>=1.2.0",
   "fpdf2>=2.9.0",
-  "html-to-markdown>=3.10.2",
   "httpx>=0.28.0",
   # Provider discovery hands openai an httpx2 client, its default since openai 3.
   "httpx2>=2.12.0,<3",
@@ -21,7 +20,8 @@ dependencies = [
   "lancedb>=0.29.2,<0.30",
   "markdown-it-py>=4.2.0",
   "markitdown[docx,pdf,pptx,xls,xlsx]>=0.1.7,<0.2",
-  "num2words>=0.5.14",
+  # The fetch tool converts pages with it directly; markitdown also uses it.
+  "markdownify>=1.2.3",
   # 1.32 dropped its sympy dependency, which the torch-free install relies on (US-94.2).
   "onnxruntime>=1.32,<2",
   "openai>=3.0.0",
@@ -34,7 +34,6 @@ dependencies = [
   "python-docx>=1.2.0",
   "python-multipart>=0.0.20",
   "pyyaml>=6.0.3",
-  "requests>=2.34.2",
   "sqlalchemy[asyncio]>=2.0.50",
   "tiktoken>=0.14.0",
   # Search embeddings tokenize with it directly (ADR-0079); transformers also uses it.
