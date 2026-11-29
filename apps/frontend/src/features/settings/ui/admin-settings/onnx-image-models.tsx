@@ -1,19 +1,7 @@
 "use client";
 
 import { QueryError } from "@/components/query-error";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import { SettingsSection } from "@/features/settings/ui/settings-section";
 import { client } from "@/lib/api";
@@ -31,10 +19,7 @@ import { useState } from "react";
 import { errorMessage } from "@/lib/utils";
 import { formatGigabytes } from "@/lib/formatters";
 import { InlineError } from "@/components/inline-error";
-
-const busy = (model: OnnxModel) =>
-  model.download.status === "downloading" ||
-  model.download.status === "verifying";
+import { ImageModelRow, isDownloading, LicenseDialog } from "./image-model-row";
 
 /** The ONNX generator's catalog: CPU models in every build (US-94.4). */
 export function OnnxImageModels() {
@@ -44,7 +29,7 @@ export function OnnxImageModels() {
     staleTime: 0,
     retry: false,
     refetchInterval: (query) =>
-      query.state.data?.models.some(busy) ? 1500 : false,
+      query.state.data?.models.some(isDownloading) ? 1500 : false,
   });
   const apply = (data: OnnxOverview) =>
     queryClient.setQueryData(onnxImageOverviewQueryKey({ client }), data);
@@ -118,151 +103,64 @@ export function OnnxImageModels() {
       <ul aria-label="ONNX models" className="min-w-0 divide-y border-y">
         {models.map((model) => {
           const inUse = settings.model_id === model.id;
-          const percent = model.download.total_bytes
-            ? Math.min(
-                100,
-                (model.download.bytes_downloaded / model.download.total_bytes) *
-                  100,
-              )
-            : 0;
           return (
-            <li
+            <ImageModelRow
               key={model.id}
-              aria-label={model.name}
-              className="flex min-w-0 flex-col gap-2 py-3"
-            >
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <span className="text-sm font-medium">{model.name}</span>
-                {model.id === recommended_id && <Badge>Recommended</Badge>}
-                {inUse && <Badge variant="secondary">In use</Badge>}
-                {!model.commercial_use && (
+              model={model}
+              recommended={model.id === recommended_id}
+              inUse={inUse}
+              pending={pending}
+              badges={
+                !model.commercial_use && (
                   <Badge variant="outline">License to accept</Badge>
-                )}
-              </div>
-              <p className="text-muted-foreground text-sm text-pretty">
-                {model.description}
-              </p>
-              <p className="text-sm">
-                {formatGigabytes(model.download_gb)} download ·{" "}
-                {formatGigabytes(model.memory_gb)} memory ·{" "}
-                <a
-                  href={model.license_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline underline-offset-2"
-                >
-                  {model.license}
-                </a>{" "}
-                ·{" "}
-                <span className={model.plan.fits ? "" : "text-destructive"}>
-                  {model.plan.detail}
-                </span>
-              </p>
-              {model.attribution && (
-                <p
-                  className="text-muted-foreground text-xs"
-                  data-testid="attribution"
-                >
-                  {model.attribution}
-                </p>
-              )}
-              {busy(model) && (
-                <div className="flex flex-col gap-1">
-                  <Progress
-                    value={percent}
-                    aria-label={`Downloading ${model.name}`}
-                  />
-                  <p className="text-muted-foreground text-xs">
-                    {model.download.status === "verifying"
-                      ? "Checking the files…"
-                      : `${formatGigabytes(model.download.bytes_downloaded / 1e9)} of ${formatGigabytes(model.download.total_bytes / 1e9)}`}
-                  </p>
-                </div>
-              )}
-              {model.download.status === "failed" && (
-                <InlineError>
-                  {model.download.error ?? "The download failed."}
-                </InlineError>
-              )}
-              <div className="flex flex-wrap gap-2">
-                {busy(model) ? (
-                  <Button
-                    variant="outline"
-                    disabled={pending}
-                    onClick={() =>
-                      cancel.mutate({ path: { model_id: model.id } })
-                    }
-                  >
-                    Cancel download
-                  </Button>
-                ) : model.download.status === "ready" ? (
-                  <>
-                    {!inUse && (
-                      <Button
-                        disabled={pending || !model.plan.fits}
-                        onClick={() =>
-                          select.mutate({ body: { model_id: model.id } })
-                        }
-                      >
-                        Use this model
-                      </Button>
-                    )}
-                    <Button
-                      variant="outline"
-                      disabled={pending}
-                      onClick={() =>
-                        remove.mutate({ path: { model_id: model.id } })
-                      }
+                )
+              }
+              details={
+                <>
+                  <p className="text-sm">
+                    {formatGigabytes(model.download_gb)} download ·{" "}
+                    {formatGigabytes(model.memory_gb)} memory ·{" "}
+                    <a
+                      href={model.license_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline underline-offset-2"
                     >
-                      Remove files
-                    </Button>
-                  </>
-                ) : (
-                  <Button
-                    variant="outline"
-                    disabled={pending || !model.plan.fits}
-                    onClick={() =>
-                      model.license_accepted
-                        ? startDownload(model)
-                        : setLicense(model)
-                    }
-                  >
-                    {model.download.status === "failed"
-                      ? "Retry download"
-                      : "Download"}
-                  </Button>
-                )}
-              </div>
-            </li>
+                      {model.license}
+                    </a>{" "}
+                    ·{" "}
+                    <span className={model.plan.fits ? "" : "text-destructive"}>
+                      {model.plan.detail}
+                    </span>
+                  </p>
+                  {model.attribution && (
+                    <p
+                      className="text-muted-foreground text-xs"
+                      data-testid="attribution"
+                    >
+                      {model.attribution}
+                    </p>
+                  )}
+                </>
+              }
+              onDownload={() =>
+                model.license_accepted
+                  ? startDownload(model)
+                  : setLicense(model)
+              }
+              onCancel={() => cancel.mutate({ path: { model_id: model.id } })}
+              onSelect={() => select.mutate({ body: { model_id: model.id } })}
+              onRemove={() => remove.mutate({ path: { model_id: model.id } })}
+            />
           );
         })}
       </ul>
-      <AlertDialog
-        open={license !== null}
-        onOpenChange={(open) => !open && setLicense(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Accept the license?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {license?.name} is released under the {license?.license}, which
-              limits how it may be used. Read it before you download.
-              Downloading records that you accepted it for this installation.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (license) startDownload(license, true);
-                setLicense(null);
-              }}
-            >
-              Accept and download
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <LicenseDialog
+        model={license}
+        terms=", which limits how it may be used. Read it before you download."
+        onAccept={(model) => startDownload(model, true)}
+        onCancel={() => setLicense(null)}
+      />
     </SettingsSection>
   );
 }

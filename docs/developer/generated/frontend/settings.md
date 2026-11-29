@@ -59,6 +59,7 @@ Tests are left out.
 - [`ui/admin-settings/group-budget-editor.tsx`](../../../../apps/frontend/src/features/settings/ui/admin-settings/group-budget-editor.tsx)
 - [`ui/admin-settings/groups-settings.tsx`](../../../../apps/frontend/src/features/settings/ui/admin-settings/groups-settings.tsx)
 - [`ui/admin-settings/image-gen-settings.tsx`](../../../../apps/frontend/src/features/settings/ui/admin-settings/image-gen-settings.tsx)
+- [`ui/admin-settings/image-model-row.tsx`](../../../../apps/frontend/src/features/settings/ui/admin-settings/image-model-row.tsx)
 - [`ui/admin-settings/import-settings.tsx`](../../../../apps/frontend/src/features/settings/ui/admin-settings/import-settings.tsx)
 - [`ui/admin-settings/lazy-sections.tsx`](../../../../apps/frontend/src/features/settings/ui/admin-settings/lazy-sections.tsx)
 - [`ui/admin-settings/local-image-models.tsx`](../../../../apps/frontend/src/features/settings/ui/admin-settings/local-image-models.tsx)

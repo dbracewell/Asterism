@@ -185,7 +185,7 @@ Source: [frontend cleanup audit](docs/reviews/2026-11-29-frontend-cleanup-audit.
 - [x] US-133.1: One pager
 - [x] US-133.2: Errors and loading states
 - [x] US-133.3: Small shared pieces
-- [ ] US-133.4: Merge the near-clone screens
+- [x] US-133.4: Merge the near-clone screens
 
 ### [EPIC-134](docs/epics/EPIC-134-FRONTEND-REACT-PATTERNS.md): Frontend React patterns
 

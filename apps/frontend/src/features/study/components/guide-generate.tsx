@@ -1,7 +1,6 @@
 "use client";
 
 import { useConfirmationDialog } from "@/components/confirmation-dialog";
-import { PageHeader, PageLayout } from "@/components/page-layout";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -23,11 +22,8 @@ import { useState } from "react";
 import { addDays, daySpan, formatDay, isoDate } from "../lib/dates";
 import { SaveNote } from "./save-note";
 import { StudyModelField, useStudyModel } from "./source-fields";
-import { PendingStatus } from "./pending-status";
-import { errorDetail } from "@/lib/utils";
-import { InlineError } from "@/components/inline-error";
-import { projectHref } from "@/features/projects/routes";
 import { studyItemHref } from "@/features/study/lib/routes";
+import { StudyGeneratePage } from "./study-generate-page";
 
 // Checked by a backend validator (study/schemas.py MAX_GUIDE_DAYS), not the schema.
 export const MAX_GUIDE_DAYS = 60;
@@ -58,40 +54,32 @@ export function GuideGenerate({ projectId }: { projectId: string }) {
     confirmText: "Plan again",
   });
   return (
-    <PageLayout>
-      <Link
-        href={projectHref(projectId, "study")}
-        className="text-muted-foreground text-sm hover:underline"
-      >
-        Back to project
-      </Link>
-      <PageHeader
+    <>
+      <StudyGeneratePage
+        projectId={projectId}
         title="Plan for an exam"
         description="Get a day-by-day study plan up to your exam, linked to this project's decks and quizzes. Nothing is saved until you save it as a note."
-      />
-      <GuideForm
+        form={
+          <GuideForm
+            pending={generate.isPending}
+            onSubmit={async (body) => {
+              if (draft && !(await confirm())) return;
+              generate.mutate({ path: { project_id: projectId }, body });
+            }}
+          />
+        }
         pending={generate.isPending}
-        onSubmit={async (body) => {
-          if (draft && !(await confirm())) return;
-          generate.mutate({ path: { project_id: projectId }, body });
-        }}
+        pendingMessage="Planning your study days."
+        error={generate.error}
+        errorMessage="Could not write a study plan. Try again."
+        result={
+          draft && (
+            <GuideDraftView key={version} projectId={projectId} draft={draft} />
+          )
+        }
       />
-      {generate.isPending && (
-        <PendingStatus>Planning your study days.</PendingStatus>
-      )}
-      {generate.error && (
-        <InlineError>
-          {errorDetail(
-            generate.error,
-            "Could not write a study plan. Try again.",
-          )}
-        </InlineError>
-      )}
-      {draft && !generate.isPending && (
-        <GuideDraftView key={version} projectId={projectId} draft={draft} />
-      )}
       {dialog}
-    </PageLayout>
+    </>
   );
 }
 

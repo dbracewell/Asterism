@@ -1,6 +1,5 @@
 "use client";
 
-import { PageHeader, PageLayout } from "@/components/page-layout";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -33,11 +32,9 @@ import {
   useSourceFiles,
   useStudyModel,
 } from "./source-fields";
-import { PendingStatus } from "./pending-status";
-import { errorDetail } from "@/lib/utils";
 import { InlineError } from "@/components/inline-error";
-import { projectHref } from "@/features/projects/routes";
 import { quizHref as quizPath } from "@/features/study/lib/routes";
+import { StudyGeneratePage } from "./study-generate-page";
 
 type StudyQuestionKind = StudyQuizGenerateRequest["kinds"][number];
 
@@ -53,39 +50,28 @@ export function QuizGenerate({ projectId }: { projectId: string }) {
     onSuccess: setResult,
   });
   return (
-    <PageLayout>
-      <Link
-        href={projectHref(projectId, "study")}
-        className="text-muted-foreground text-sm hover:underline"
-      >
-        Back to project
-      </Link>
-      <PageHeader
-        title="New practice quiz"
-        description="Generate a quiz from this project's files. Each question cites the file it came from."
-      />
-      <QuizForm
-        projectId={projectId}
-        pending={generate.isPending}
-        onSubmit={(body) => {
-          setResult(null);
-          generate.mutate({ path: { project_id: projectId }, body });
-        }}
-      />
-      {generate.isPending && (
-        <PendingStatus>
-          Writing questions. This can take a minute or two.
-        </PendingStatus>
-      )}
-      {generate.error && (
-        <InlineError>
-          {errorDetail(generate.error, "Could not generate a quiz. Try again.")}
-        </InlineError>
-      )}
-      {result && !generate.isPending && (
-        <GenerationResult projectId={projectId} result={result} />
-      )}
-    </PageLayout>
+    <StudyGeneratePage
+      projectId={projectId}
+      title="New practice quiz"
+      description="Generate a quiz from this project's files. Each question cites the file it came from."
+      form={
+        <QuizForm
+          projectId={projectId}
+          pending={generate.isPending}
+          onSubmit={(body) => {
+            setResult(null);
+            generate.mutate({ path: { project_id: projectId }, body });
+          }}
+        />
+      }
+      pending={generate.isPending}
+      pendingMessage="Writing questions. This can take a minute or two."
+      error={generate.error}
+      errorMessage="Could not generate a quiz. Try again."
+      result={
+        result && <GenerationResult projectId={projectId} result={result} />
+      }
+    />
   );
 }
 
