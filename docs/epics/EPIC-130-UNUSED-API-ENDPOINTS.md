@@ -1,6 +1,6 @@
 # EPIC-130: Unused API endpoints
 
-Status: proposed (2026-11-28). Source: the generated
+Status: complete pending confirmation (US-130.1 and US-130.2 done). Source: the generated
 [API map](../developer/generated/api.md) (EPIC-129), which lists 17 operations
 that no frontend code names through the generated client.
 
@@ -76,10 +76,10 @@ the ones the app uses.
 
 ### US-130.2: Record the other callers, and keep the list empty
 
-- [ ] `docs/developer/api-callers.yml` names each operation that is reached
+- [x] `docs/developer/api-callers.yml` names each operation that is reached
       without the generated client, and how (OAuth redirect, server `fetch`,
       ticketed URL).
-- [ ] The API map shows those as "Reached another way" with the reason, and
+- [x] The API map shows those as "Reached another way" with the reason, and
       lists only the rest under "no caller".
-- [ ] `pnpm docs:check` fails when an operation has no generated-client caller
+- [x] `pnpm docs:check` fails when an operation has no generated-client caller
       and no recorded reason, or when a recorded operation no longer exists.

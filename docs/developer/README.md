@@ -8,10 +8,13 @@ a guide explains what a part of the system does and the rules it keeps, and
 these pages show which code does it.
 
 Most of these pages are generated from the source, so they stay true as the
-code changes. Don't edit anything under `generated/` by hand. The one
-hand-kept input is [`features.yml`](features.yml), the feature map; the check
+code changes. Don't edit anything under `generated/` by hand. Two inputs
+are kept by hand. [`features.yml`](features.yml) is the feature map; the check
 fails when it names something that doesn't exist or leaves a backend domain or
-frontend feature out.
+frontend feature out. [`api-callers.yml`](api-callers.yml) records the few
+operations reached without the generated client (a redirect, a download link,
+a server-side fetch); the check fails on any other operation nothing calls, so
+an unused route is removed instead of left behind.
 
 ## Where to start
 
@@ -28,8 +31,7 @@ frontend feature out.
 4. [Data model](generated/data-model.md): which domain owns each of the
    backend's tables, and the foreign keys between domains.
 5. [API map](generated/api.md): the backend's routes by domain and access
-   level, and the operations no frontend code calls through the generated
-   client.
+   level, and the few operations reached without the generated client.
 6. One page per [backend domain](generated/backend.md#domains) or
    [frontend feature](generated/frontend.md#features): its dependency graph,
    its modules or files with a one-line summary of each, and the API routes it

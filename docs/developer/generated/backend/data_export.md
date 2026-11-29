@@ -100,4 +100,4 @@ The 4 routes this domain's routers serve, with the frontend code that calls each
 | GET | `/data-export` | `dataExportGet` | signed in | [settings](../frontend/settings.md) |
 | POST | `/data-export` | `dataExportCreate` | signed in | [settings](../frontend/settings.md) |
 | POST | `/data-export/link` | `dataExportLinkCreate` | signed in | [settings](../frontend/settings.md) |
-| GET | `/data-export/{export_id}/archive` | `dataExportDownload` | own check | — |
+| GET | `/data-export/{export_id}/archive` | `dataExportDownload` | own check | *download link* |

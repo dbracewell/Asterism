@@ -1,0 +1,48 @@
+# Backend operations that are reached without the generated client.
+#
+# The API map finds callers by the names of the generated client's functions
+# and query helpers. An operation that is called another way (a redirect, a
+# link the browser follows, a server-side fetch) is recorded here with how, so
+# `pnpm docs:check` can tell it from a route nothing calls. The check fails
+# when an operation has no generated-client caller and no entry here, when an
+# entry names an operation that no longer exists or now has a client caller,
+# or when its `file` doesn't exist.
+#
+# Fields:
+#   how     a short label shown in the API tables
+#   reason  one sentence: who calls it and why not through the client
+#   file    optional: the file that calls it, relative to the repo root
+
+operations:
+  callback_chatgpt_callback_get:
+    how: OAuth redirect
+    reason: >-
+      The ChatGPT sign-in sends the browser back to this URL after the person
+      approves the connection.
+
+  classInviteCheck:
+    how: server fetch
+    reason: >-
+      The invite page checks a class invite on the frontend server, with the
+      system key, before anyone is signed in.
+    file: apps/frontend/src/features/auth/server/invites.ts
+
+  classInviteRedeem:
+    how: server fetch
+    reason: >-
+      Signing up with a class invite redeems it on the frontend server, with
+      the system key.
+    file: apps/frontend/src/features/auth/server/invites.ts
+
+  dataExportDownload:
+    how: download link
+    reason: >-
+      The app asks for a short-lived ticketed link to the archive and sends the
+      browser to it, so the download streams straight to disk.
+
+  userCreateUser:
+    how: server fetch
+    reason: >-
+      First-run install and sign-up create the backend user on the frontend
+      server, with the new user's token and the system key.
+    file: apps/frontend/src/features/auth/server/actions.ts
