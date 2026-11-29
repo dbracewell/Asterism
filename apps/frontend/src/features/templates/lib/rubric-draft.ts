@@ -1,5 +1,7 @@
 import type { RubricDocument } from "@/lib/client";
 import { formatNumber } from "@/lib/formatters";
+import { zRubricCriterion, zRubricDocument } from "@/lib/client/zod.gen";
+import { elementOf, schemaMax, schemaMin } from "@/lib/schema-limits";
 
 /**
  * Editable rubric state (US-57.1). Each criterion keeps one descriptor per
@@ -20,16 +22,20 @@ export type RubricDraft = {
   criteria: RubricCriterionDraft[];
 };
 
+const RUBRIC = zRubricDocument.shape;
+const CRITERION = zRubricCriterion.shape;
+
 export const RUBRIC_LIMITS = {
-  name: 80,
-  description: 500,
-  minLevels: 2,
-  levels: 6,
-  levelLabel: 40,
-  criteria: 12,
-  criterionLabel: 80,
-  criterionDescription: 500,
-  descriptor: 1000,
+  name: schemaMax(RUBRIC.name),
+  description: schemaMax(RUBRIC.description),
+  minLevels: schemaMin(RUBRIC.levels),
+  levels: schemaMax(RUBRIC.levels),
+  levelLabel: schemaMax(elementOf(RUBRIC.levels)),
+  criteria: schemaMax(RUBRIC.criteria),
+  criterionLabel: schemaMax(CRITERION.label),
+  criterionDescription: schemaMax(CRITERION.description),
+  descriptor: schemaMax(elementOf(CRITERION.descriptors)),
+  // The backend checks the encoded size in a validator, not the schema.
   documentBytes: 65_536,
 } as const;
 

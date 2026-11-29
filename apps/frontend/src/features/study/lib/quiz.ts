@@ -1,11 +1,19 @@
 import type { StudyQuizResult } from "@/lib/client";
 import { formatPercent, formatPlural } from "@/lib/formatters";
+import {
+  zStudyQuizAnswerInput,
+  zStudyQuizGenerateRequest,
+  zStudyQuizUpdate,
+} from "@/lib/client/zod.gen";
+import { schemaMax } from "@/lib/schema-limits";
 
 export type StudyVerdict = StudyQuizResult["verdict"];
 
-export const MAX_QUIZ_QUESTIONS = 20;
-export const QUIZ_TITLE_MAX = 120;
-export const QUIZ_RESPONSE_MAX = 2000;
+export const MAX_QUIZ_QUESTIONS = schemaMax(
+  zStudyQuizGenerateRequest.shape.question_count,
+);
+export const QUIZ_TITLE_MAX = schemaMax(zStudyQuizUpdate.shape.title);
+export const QUIZ_RESPONSE_MAX = schemaMax(zStudyQuizAnswerInput.shape.text);
 
 /** "2.5 of 4" — points, where a partial short answer counts half. */
 export function pointsLabel(score: number, questionCount: number) {

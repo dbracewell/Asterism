@@ -39,8 +39,10 @@ import {
 } from "./source-fields";
 import { PendingStatus } from "./pending-status";
 import { errorDetail } from "@/lib/utils";
+import { zStudyCardDraftRequest } from "@/lib/client/zod.gen";
+import { schemaMax } from "@/lib/schema-limits";
 
-export const MAX_DRAFT_CARDS = 30;
+export const MAX_DRAFT_CARDS = schemaMax(zStudyCardDraftRequest.shape.count);
 
 type DraftStatus = "pending" | "saving" | "saved" | "discarded";
 

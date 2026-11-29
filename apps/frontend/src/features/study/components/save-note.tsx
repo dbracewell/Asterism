@@ -11,8 +11,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { citationInputs } from "./card-draft-review";
 import { errorDetail } from "@/lib/utils";
+import { zStudyNoteCreate } from "@/lib/client/zod.gen";
+import { schemaMax } from "@/lib/schema-limits";
 
-export const NOTE_TITLE_MAX = 120;
+export const NOTE_TITLE_MAX = schemaMax(zStudyNoteCreate.shape.title);
 
 /** Title field and "Save as note" for a summary or study guide draft; opens the saved note. */
 export function SaveNote({

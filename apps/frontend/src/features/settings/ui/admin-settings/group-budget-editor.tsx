@@ -10,9 +10,11 @@ import { client } from "@/lib/api";
 import type { Group } from "@/lib/client";
 import { groupBudgetUpdateMutation } from "@/lib/client/@tanstack/react-query.gen";
 import { errorDetail } from "@/lib/utils";
+import { zGroupBudgetUpdate } from "@/lib/client/zod.gen";
+import { schemaMax } from "@/lib/schema-limits";
 
-const MAX_DAILY = 10_000_000_000;
-const MAX_MONTHLY = 1_000_000_000_000;
+const MAX_DAILY = schemaMax(zGroupBudgetUpdate.shape.daily_token_budget);
+const MAX_MONTHLY = schemaMax(zGroupBudgetUpdate.shape.monthly_token_budget);
 
 function parseBudget(value: string, max: number): number | null | "invalid" {
   const trimmed = value.trim().replaceAll(",", "");

@@ -5,6 +5,8 @@ import {
 } from "@/lib/client/@tanstack/react-query.gen";
 
 /** The server's bound on one memory (ADR-0078). */
+// The backend checks the cleaned text in a validator (memory/models.py
+// MEMORY_MAX_CHARS); the schema's raw bound is twice this.
 export const MEMORY_MAX_CHARS = 2000;
 
 export const CATEGORY_LABELS: Record<MemoryCategory, string> = {

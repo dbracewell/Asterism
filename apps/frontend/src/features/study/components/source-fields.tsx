@@ -20,8 +20,12 @@ import {
 } from "@/lib/client/@tanstack/react-query.gen";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { zStudyCardDraftRequest } from "@/lib/client/zod.gen";
+import { schemaMax } from "@/lib/schema-limits";
 
-export const MAX_SOURCE_FILES = 10;
+export const MAX_SOURCE_FILES = schemaMax(
+  zStudyCardDraftRequest.shape.file_ids,
+);
 
 type Scope = "all" | "choose";
 

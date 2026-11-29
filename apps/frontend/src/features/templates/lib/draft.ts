@@ -1,6 +1,14 @@
 import type { TemplateDocument } from "@/lib/client";
 import { placeholderKeys, splitBody, type TemplateField } from "./assemble";
 import { formatNumber } from "@/lib/formatters";
+import {
+  zExamplesField,
+  zLongTextField,
+  zSelectField,
+  zShortTextField,
+  zTemplateDocument,
+} from "@/lib/client/zod.gen";
+import { elementOf, schemaMax } from "@/lib/schema-limits";
 
 /**
  * Editable form of a template document. The server parser (ADR-0026) is
@@ -40,23 +48,26 @@ export type TemplateDraft = {
   checklist: string;
 };
 
+const TEMPLATE = zTemplateDocument.shape;
+
 export const LIMITS = {
+  // The backend checks the encoded size in a validator, not the schema.
   documentBytes: 65_536,
-  name: 80,
-  description: 500,
-  body: 16_000,
-  fields: 32,
-  label: 80,
-  help: 500,
-  shortText: 500,
-  longText: 8_000,
-  options: 20,
-  option: 120,
-  examples: 10,
-  example: 4_000,
-  hint: 500,
-  checklist: 12,
-  checklistItem: 200,
+  name: schemaMax(TEMPLATE.name),
+  description: schemaMax(TEMPLATE.description),
+  body: schemaMax(TEMPLATE.body),
+  fields: schemaMax(TEMPLATE.fields),
+  label: schemaMax(zShortTextField.shape.label),
+  help: schemaMax(zShortTextField.shape.help),
+  shortText: schemaMax(zShortTextField.shape.default),
+  longText: schemaMax(zLongTextField.shape.default),
+  options: schemaMax(zSelectField.shape.options),
+  option: schemaMax(elementOf(zSelectField.shape.options)),
+  examples: schemaMax(zExamplesField.shape.default),
+  example: schemaMax(elementOf(zExamplesField.shape.default)),
+  hint: schemaMax(zShortTextField.shape.example),
+  checklist: schemaMax(TEMPLATE.checklist),
+  checklistItem: schemaMax(elementOf(TEMPLATE.checklist)),
 } as const;
 
 export const KIND_LABELS: Record<FieldKind, string> = {

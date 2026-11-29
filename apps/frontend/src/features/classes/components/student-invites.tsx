@@ -24,9 +24,13 @@ import { HelpHeading } from "@/features/help/components/help-heading";
 import { errorDetail } from "@/lib/utils";
 import { useTimeZone } from "@/features/auth/components/user-context";
 import { formatDate, fromSeconds } from "@/lib/relative-time";
+import { zClassInviteCreate } from "@/lib/client/zod.gen";
+import { elementOf, schemaMax } from "@/lib/schema-limits";
 
-export const MAX_INVITES = 50;
-export const MAX_LABEL_LENGTH = 80;
+export const MAX_INVITES = schemaMax(zClassInviteCreate.shape.labels);
+export const MAX_LABEL_LENGTH = schemaMax(
+  elementOf(zClassInviteCreate.shape.labels),
+);
 
 const STATUS_LABEL: Record<ClassInvite["status"], string> = {
   unused: "Not used yet",
