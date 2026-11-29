@@ -172,3 +172,16 @@ Source: [backend cleanup audit](docs/reviews/2026-11-28-backend-cleanup-audit.md
 ### [EPIC-128](docs/epics/EPIC-128-SHARED-BACKEND-HELPERS.md): Merge duplicated backend helpers
 
 - [x] US-128.1: One implementation per helper (enum values, directory size, JSON object extraction, file name sanitizing)
+
+## Developer docs (proposed 2026-11-28)
+
+Source: user request (2026-11-28). Suggested order: US-129.1 → 129.2 → 129.3 → 129.4 → 129.5 → 129.6. Work one story at a time.
+
+### [EPIC-129](docs/epics/EPIC-129-DEVELOPER-DOCS.md): Developer docs
+
+- [ ] US-129.1: Generator, check and the module map (`pnpm docs:generate`, stale check in `docs:check`, backend and frontend module maps, README)
+- [ ] US-129.2: Data model (generated ER diagrams per domain, table ownership)
+- [ ] US-129.3: API map (routes per domain; frontend feature → API operations)
+- [ ] US-129.4: Feature map (`features.yml` → feature index; unmapped domains or folders fail the check)
+- [ ] US-129.5: Backend code walkthroughs (domain layout, class and sequence diagrams, lifespan)
+- [ ] US-129.6: Frontend code walkthroughs and cross-links (server state flow, chat sequence, guide links, CLAUDE.md pointer)
