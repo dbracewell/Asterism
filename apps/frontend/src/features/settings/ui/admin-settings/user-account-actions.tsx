@@ -41,6 +41,7 @@ import {
 import type { UserSummary } from "@/lib/client";
 import { useTimeZone } from "@/features/auth/components/user-context";
 import { formatTime } from "@/lib/relative-time";
+import { InlineError } from "@/components/inline-error";
 
 type Confirming = "suspend" | "delete" | null;
 
@@ -142,11 +143,7 @@ export function UserAccountActions({ user }: { user: UserSummary }) {
               you can reactivate the account at any time.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          {suspend.error && (
-            <p role="alert" className="text-destructive text-sm">
-              {suspend.error.message}
-            </p>
-          )}
+          {suspend.error && <InlineError>{suspend.error.message}</InlineError>}
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
@@ -178,11 +175,7 @@ export function UserAccountActions({ user }: { user: UserSummary }) {
               account instead.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          {remove.error && (
-            <p role="alert" className="text-destructive text-sm">
-              {remove.error.message}
-            </p>
-          )}
+          {remove.error && <InlineError>{remove.error.message}</InlineError>}
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction

@@ -14,6 +14,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { type FormEvent, useId, useState } from "react";
 import { ImportSettings } from "./import-settings";
 import { HelpHeading } from "@/features/help/components/help-heading";
+import { InlineError } from "@/components/inline-error";
 
 // Mirrors the server's passphrase limit (ADR-0052).
 const MIN_PASSPHRASE_LENGTH = 12;
@@ -129,16 +130,12 @@ const ExportForm = () => {
             onChange={(event) => setConfirmation(event.target.value)}
           />
           {mismatch && (
-            <p role="alert" className="text-destructive text-sm">
-              The passphrases don&apos;t match.
-            </p>
+            <InlineError>The passphrases don&apos;t match.</InlineError>
           )}
         </Field>
       </FieldGroup>
       {exportSettings.error && (
-        <p role="alert" className="text-destructive text-sm">
-          Could not export settings. Reload and retry.
-        </p>
+        <InlineError>Could not export settings. Reload and retry.</InlineError>
       )}
       {saved && (
         <p role="status" className="text-sm">

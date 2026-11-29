@@ -33,6 +33,7 @@ import { errorDetail } from "@/lib/utils";
 import { formatNumber, formatPlural } from "@/lib/formatters";
 import { zGroupCreate } from "@/lib/client/zod.gen";
 import { schemaMax } from "@/lib/schema-limits";
+import { InlineError } from "@/components/inline-error";
 
 const MAX_NAME = schemaMax(zGroupCreate.shape.name);
 
@@ -193,9 +194,9 @@ function AccessEditor({
         Members&apos; own ChatGPT plan models aren&apos;t limited here.
       </p>
       {save.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(save.error, "Could not save access.")}
-        </p>
+        </InlineError>
       )}
       {saved && (
         <p role="status" className="text-sm">
@@ -422,18 +423,16 @@ export const GroupSettings = () => {
       {groups.isPending && <ListSkeleton label="Loading groups" rows={3} />}
       {groups.error && (
         <QueryError
-          error={groups.error}
+          query={groups}
+
           message="Could not load groups."
-          retry={groups.refetch}
-          isRetrying={groups.isFetching}
         />
       )}
       {options.error && (
         <QueryError
-          error={options.error}
+          query={options}
+
           message="Could not load models and tools, so access can't be edited."
-          retry={options.refetch}
-          isRetrying={options.isFetching}
         />
       )}
       {groups.data && (

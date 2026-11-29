@@ -31,6 +31,7 @@ import {
 import { HelpHeading } from "@/features/help/components/help-heading";
 import { formatDate, fromSeconds } from "@/lib/relative-time";
 import { Pager, useClampedPage } from "@/components/pager";
+import { InlineError } from "@/components/inline-error";
 
 /** A project's (or General's) reflections (US-58.2). */
 export function ReflectionList({ projectId }: { projectId: string | null }) {
@@ -64,10 +65,9 @@ function OwnedReflectionList({
       )}
       {reflections.error && (
         <QueryError
-          error={reflections.error}
+          query={reflections}
+
           message="Could not load reflections."
-          retry={reflections.refetch}
-          isRetrying={reflections.isFetching}
         />
       )}
       {reflections.data?.total === 0 && (
@@ -219,9 +219,9 @@ function ReflectionItem({ reflection }: { reflection: Reflection }) {
         </dl>
       )}
       {(update.error || remove.error) && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           Could not save or delete this reflection. Reload and retry.
-        </p>
+        </InlineError>
       )}
       {!editing && (
         <div className="flex flex-wrap justify-end gap-2">

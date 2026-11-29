@@ -94,10 +94,9 @@ export function FileView({ filename }: { filename: string }) {
 
       {knowledge.error && (
         <QueryError
-          error={knowledge.error}
+          query={knowledge}
+
           message="Unable to load file processing artifacts."
-          retry={knowledge.refetch}
-          isRetrying={knowledge.isFetching}
         />
       )}
       <Card>
@@ -146,10 +145,9 @@ export function FileView({ filename }: { filename: string }) {
         <CardContent>
           {similar.error && (
             <QueryError
-              error={similar.error}
+              query={similar}
+
               message="Unable to load similar files."
-              retry={similar.refetch}
-              isRetrying={similar.isFetching}
             />
           )}
           {similar.isPending ? (

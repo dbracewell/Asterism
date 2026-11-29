@@ -45,10 +45,16 @@ import { kindLabel, selectionRequest } from "../lib/canvas";
 import { useCanvas } from "./canvas-context";
 import { CanvasDownloads } from "./canvas-downloads";
 import { HtmlPreview } from "./html-preview";
+import { InlineError } from "@/components/inline-error";
+import { LoadingState } from "@/components/loading-skeletons";
 
 const CanvasEditor = dynamic(() => import("./canvas-editor"), {
   ssr: false,
-  loading: () => <Skeleton className="h-full min-h-64 w-full" />,
+  loading: () => (
+    <LoadingState label="Loading editor" className="h-full">
+      <Skeleton className="h-full min-h-64 w-full" />
+    </LoadingState>
+  ),
 });
 
 const authorLabel = (author: string) => (author === "user" ? "You" : "Agent");
@@ -88,10 +94,12 @@ export function CanvasPanel({
 
   if (history.isPending) {
     return (
-      <div className="flex h-full flex-col gap-3 p-4" aria-busy="true">
-        <Skeleton className="h-8 w-1/2" />
-        <Skeleton className="h-full w-full" />
-      </div>
+      <LoadingState label="Loading canvas" className="h-full p-4">
+        <div className="flex h-full flex-col gap-3">
+          <Skeleton className="h-8 w-1/2" />
+          <Skeleton className="h-full w-full" />
+        </div>
+      </LoadingState>
     );
   }
   if (history.error || !history.data.versions.length) {
@@ -223,7 +231,9 @@ function VersionView({
           {errorDetail(version.error, "Could not load this version.")}
         </p>
       ) : !version.data ? (
-        <Skeleton className="m-3 h-full" />
+        <LoadingState label="Loading version" className="h-full p-3">
+          <Skeleton className="h-full" />
+        </LoadingState>
       ) : (
         <VersionBody
           chatId={chatId}
@@ -513,11 +523,7 @@ function AskAboutSelection({
             rows={3}
             placeholder="e.g. Make this shorter"
           />
-          {error && (
-            <p role="alert" className="text-destructive text-xs">
-              {error}
-            </p>
-          )}
+          {error && <InlineError className="text-xs">{error}</InlineError>}
           <Button
             type="submit"
             size="sm"

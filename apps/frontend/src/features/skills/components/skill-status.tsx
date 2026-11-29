@@ -14,10 +14,9 @@ export function SkillAvailability({ owner }: { owner: string }) {
   if (policy.error)
     return (
       <QueryError
-        error={policy.error}
+        query={policy}
+
         message="Could not check skill activation policy."
-        retry={policy.refetch}
-        isRetrying={policy.isFetching}
       />
     );
   const enabled = policy.data?.policy_enabled;

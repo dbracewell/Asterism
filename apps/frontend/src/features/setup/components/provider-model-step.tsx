@@ -278,10 +278,9 @@ export function ModelStep({
             <ListSkeleton label="Loading models…" rows={4} />
           ) : catalog.isError ? (
             <QueryError
-              error={catalog.error}
+              query={catalog}
+
               message="Models could not be loaded."
-              retry={() => catalog.refetch()}
-              isRetrying={catalog.isRefetching}
             />
           ) : (
             <>

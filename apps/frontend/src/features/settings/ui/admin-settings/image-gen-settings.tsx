@@ -50,6 +50,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { errorMessage } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
 
 const SETTING_KEY = "image_generator_provider";
 const LOCAL_GENERATOR = "Diffusers";
@@ -114,10 +115,9 @@ function GeneratorSection() {
       <SettingsSection title="Generator">
         {settings.isError ? (
           <QueryError
-            error={settings.error}
+            query={settings}
+
             message="The image generator could not be loaded."
-            retry={() => settings.refetch()}
-            isRetrying={settings.isFetching}
           />
         ) : (
           <Spinner />
@@ -169,9 +169,9 @@ function GeneratorSection() {
           }
         />
         {save.isError && (
-          <p role="alert" className="text-destructive text-sm">
+          <InlineError>
             {errorMessage(save.error, "The generator could not be saved.")}
-          </p>
+          </InlineError>
         )}
         <p role="status" className="text-sm">
           {draft ? (
@@ -303,10 +303,9 @@ function PolicySection() {
       <SettingsSection title="Availability">
         {policy.isError ? (
           <QueryError
-            error={policy.error}
+            query={policy}
+
             message="The image generation policy could not be loaded."
-            retry={() => policy.refetch()}
-            isRetrying={policy.isFetching}
           />
         ) : (
           <Spinner />
@@ -403,9 +402,9 @@ function PolicySection() {
         </ul>
       )}
       {update.isError && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorMessage(update.error, "The policy could not be saved.")}
-        </p>
+        </InlineError>
       )}
       <p role="status" className="text-muted-foreground text-sm">
         {draft ? (

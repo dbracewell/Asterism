@@ -69,10 +69,9 @@ function OwnedTemplatesSettings({ owner }: { owner: string }) {
         )}
         {frameworks.error && (
           <QueryError
-            error={frameworks.error}
+            query={frameworks}
+
             message="Could not load frameworks."
-            retry={frameworks.refetch}
-            isRetrying={frameworks.isFetching}
           />
         )}
         {frameworks.data && (
@@ -117,14 +116,13 @@ function OwnedTemplatesSettings({ owner }: { owner: string }) {
         )}
         {templates.error && (
           <QueryError
-            error={templates.error}
+            query={templates}
+
             message={
               templates.data
                 ? "Could not refresh templates. Showing saved results."
                 : "Could not load templates."
             }
-            retry={templates.refetch}
-            isRetrying={templates.isFetching}
           />
         )}
         {templates.data?.total === 0 && (

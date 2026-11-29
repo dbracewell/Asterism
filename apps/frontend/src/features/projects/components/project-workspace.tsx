@@ -134,14 +134,13 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       {project.isPending && <PageHeaderSkeleton label="Loading project" />}
       {project.error && (
         <QueryError
-          error={project.error}
+          query={project}
+
           message={
             project.data
               ? "Could not refresh project. Reload before changing settings."
               : "Could not load project."
           }
-          retry={project.refetch}
-          isRetrying={project.isFetching}
         />
       )}
       {project.data && (

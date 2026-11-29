@@ -51,6 +51,7 @@ import {
 import { COMPOSER_CHIP } from "../lib/composer-chip";
 import { parseSkillCommands, slashSearch } from "../lib/skill-commands";
 import { isScaffoldingLevel } from "@/features/templates/lib/levels";
+import { InlineError } from "@/components/inline-error";
 
 export type SkillComposerControl = {
   prompt: string;
@@ -488,7 +489,7 @@ export function SkillComposer({
         </p>
       )}
       {stale && (
-        <p role="alert" className="text-destructive text-xs">
+        <InlineError className="text-xs">
           Active skills changed. Your draft is retained.{" "}
           <Button
             type="button"
@@ -510,10 +511,10 @@ export function SkillComposer({
           >
             Reload current skills
           </Button>
-        </p>
+        </InlineError>
       )}
       {error && (
-        <p role="alert" className="text-destructive text-xs">
+        <InlineError className="text-xs">
           {error}{" "}
           <Button
             type="button"
@@ -523,7 +524,7 @@ export function SkillComposer({
           >
             Send as literal text
           </Button>
-        </p>
+        </InlineError>
       )}
       {current.literal && (
         <p role="status" className="text-muted-foreground text-xs">

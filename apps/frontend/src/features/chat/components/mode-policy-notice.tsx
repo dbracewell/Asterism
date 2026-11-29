@@ -37,6 +37,7 @@ import {
   LOCK_OVERRIDE_DELAY_SECONDS,
 } from "./delayed-confirm-action";
 import { formatList } from "@/lib/formatters";
+import { InlineError } from "@/components/inline-error";
 
 type PolicyLike = ModePolicy | null | undefined;
 
@@ -244,10 +245,10 @@ export function ModePolicyControl({ info }: { info: ChatInfo }) {
           </p>
         )}
         {mutation.error && (
-          <p role="alert" className="text-destructive text-sm">
+          <InlineError>
             Could not {locked ? "unlock" : "lock"} the mode. Reload the chat and
             retry when generation is idle.
-          </p>
+          </InlineError>
         )}
         <AlertDialogFooter>
           <AlertDialogCancel>

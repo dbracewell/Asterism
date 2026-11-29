@@ -986,10 +986,9 @@ export function ProvidersTab({
   if (providerSettings.isError || settings == null) {
     return (
       <QueryError
-        error={providerSettings.error}
+        query={providerSettings}
+
         message="Provider settings could not be loaded."
-        retry={() => providerSettings.refetch()}
-        isRetrying={providerSettings.isRefetching}
       />
     );
   }

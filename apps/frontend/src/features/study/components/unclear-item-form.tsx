@@ -11,6 +11,7 @@ import { errorDetail } from "@/lib/utils";
 import { useMutation } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { CARD_SIDE_MAX } from "./card-form-dialog";
+import { InlineError } from "@/components/inline-error";
 
 /**
  * One "still unclear" item from a reflection (ADR-0050, ADR-0067). It becomes
@@ -110,9 +111,9 @@ export function UnclearItemForm({
           </Button>
         </div>
         {add.error && (
-          <p role="alert" className="text-destructive text-sm">
+          <InlineError>
             {errorDetail(add.error, "Could not add this card. Retry.")}
-          </p>
+          </InlineError>
         )}
       </form>
     </li>

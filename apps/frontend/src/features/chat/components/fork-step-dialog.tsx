@@ -23,6 +23,7 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { errorDetail } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
 
 export type ForkSource = { messageId: string; record: DelegationRecord };
 
@@ -95,12 +96,12 @@ function ForkForm({
         </div>
       ) : instructions.error ? (
         <>
-          <p role="alert" className="text-destructive text-sm">
+          <InlineError>
             {errorDetail(
               instructions.error,
               "Retry, or reload the page if it keeps failing.",
             )}
-          </p>
+          </InlineError>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               Close

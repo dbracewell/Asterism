@@ -39,10 +39,9 @@ export function StatusSettings() {
       {status.isPending && <ListSkeleton label="Loading status…" />}
       {status.error && (
         <QueryError
-          error={status.error}
+          query={status}
+
           message="Could not load the status."
-          retry={status.refetch}
-          isRetrying={status.isFetching}
         />
       )}
       {status.data && (

@@ -119,10 +119,9 @@ export default function AppPage() {
         </p>
         {project.error && (
           <QueryError
-            error={project.error}
+            query={project}
+
             message="This project couldn't be loaded."
-            retry={project.refetch}
-            isRetrying={project.isFetching}
           />
         )}
       </div>

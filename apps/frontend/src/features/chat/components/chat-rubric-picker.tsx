@@ -1,8 +1,7 @@
 "use client";
 
 import { COMPOSER_CHIP } from "../lib/composer-chip";
-import { ComposerNotice } from "./composer-notice";
-import { Button } from "@/components/ui/button";
+import { ComposerRetryNotice } from "./composer-notice";
 import {
   Select,
   SelectContent,
@@ -125,21 +124,15 @@ export function ChatRubricPicker({
         </SelectContent>
       </Select>
       {error && (
-        <ComposerNotice role="alert" className="text-destructive">
-          Could not load rubrics.
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={bundled.isFetching || owned.isFetching}
-            onClick={() => {
-              if (bundled.error) void bundled.refetch();
-              if (owned.error) void owned.refetch();
-            }}
-          >
-            Retry rubrics
-          </Button>
-        </ComposerNotice>
+        <ComposerRetryNotice
+          message="Could not load rubrics."
+          retryLabel="Retry rubrics"
+          retry={() => {
+            if (bundled.error) void bundled.refetch();
+            if (owned.error) void owned.refetch();
+          }}
+          isRetrying={bundled.isFetching || owned.isFetching}
+        />
       )}
     </>
   );

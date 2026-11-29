@@ -27,6 +27,7 @@ import { useState } from "react";
 import { errorDetail } from "@/lib/utils";
 import { zStudyCardCreate } from "@/lib/client/zod.gen";
 import { schemaMax } from "@/lib/schema-limits";
+import { InlineError } from "@/components/inline-error";
 
 export const CARD_SIDE_MAX = schemaMax(zStudyCardCreate.shape.front);
 
@@ -138,9 +139,9 @@ function CardForm({
         </Field>
       </FieldGroup>
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(error, "Could not save the card. Try again.")}
-        </p>
+        </InlineError>
       )}
       <DialogFooter>
         <Button

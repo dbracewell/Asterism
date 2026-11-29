@@ -43,6 +43,7 @@ import { errorDetail } from "@/lib/utils";
 import { formatDateTime, fromSeconds } from "@/lib/relative-time";
 import { useTimeZone } from "@/features/auth/components/user-context";
 import { Pager, useClampedPage } from "@/components/pager";
+import { InlineError } from "@/components/inline-error";
 
 const PAGE_SIZE = 20;
 
@@ -96,10 +97,9 @@ export function QuizPage({
       {quiz.isPending && <PageHeaderSkeleton label="Loading quiz" />}
       {quiz.error && (
         <QueryError
-          error={quiz.error}
+          query={quiz}
+
           message="Could not load this quiz."
-          retry={quiz.refetch}
-          isRetrying={quiz.isFetching}
         />
       )}
       {quiz.data && (
@@ -132,9 +132,9 @@ export function QuizPage({
             }
           />
           {remove.error && (
-            <p role="alert" className="text-destructive text-sm">
+            <InlineError>
               {errorDetail(remove.error, "Could not delete the quiz.")}
-            </p>
+            </InlineError>
           )}
           <TagList tags={quiz.data.tags} />
           {quiz.data.attempt_count > 0 &&
@@ -183,10 +183,9 @@ function AttemptHistory({
       {attempts.isPending && <ListSkeleton label="Loading attempts" rows={2} />}
       {attempts.error && (
         <QueryError
-          error={attempts.error}
+          query={attempts}
+
           message="Could not load attempts."
-          retry={attempts.refetch}
-          isRetrying={attempts.isFetching}
         />
       )}
       {attempts.data &&
@@ -321,9 +320,9 @@ function RenameForm({
         disabled={update.isPending}
       />
       {update.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(update.error, "Could not save the quiz.")}
-        </p>
+        </InlineError>
       )}
       <DialogFooter>
         <Button

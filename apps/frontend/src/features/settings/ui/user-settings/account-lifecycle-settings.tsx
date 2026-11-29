@@ -26,6 +26,7 @@ import {
 } from "@/lib/client/@tanstack/react-query.gen";
 import { errorDetail } from "@/lib/utils";
 import { formatDate, fromSeconds } from "@/lib/relative-time";
+import { InlineError } from "@/components/inline-error";
 
 function SignOutEverywhere() {
   const [error, setError] = useState<string | null>(null);
@@ -68,11 +69,7 @@ function SignOutEverywhere() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      {error && (
-        <p role="alert" className="text-destructive text-xs">
-          {error}
-        </p>
-      )}
+      {error && <InlineError className="text-xs">{error}</InlineError>}
     </div>
   );
 }
@@ -134,9 +131,9 @@ function DeletionRequest() {
         </AlertDialog>
       )}
       {failure && (
-        <p role="alert" className="text-destructive text-xs">
+        <InlineError className="text-xs">
           {errorDetail(failure, "Couldn't update your request.")}
-        </p>
+        </InlineError>
       )}
     </div>
   );

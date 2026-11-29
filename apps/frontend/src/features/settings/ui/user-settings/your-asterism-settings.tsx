@@ -28,6 +28,7 @@ import { errorDetail } from "@/lib/utils";
 import { formatNumber } from "@/lib/formatters";
 import { zAboutYouUpdate } from "@/lib/client/zod.gen";
 import { schemaMax } from "@/lib/schema-limits";
+import { InlineError } from "@/components/inline-error";
 
 /** The backend limit, counted in characters (code points). */
 export const ABOUT_MAX_CHARACTERS = schemaMax(zAboutYouUpdate.shape.about_md);
@@ -52,14 +53,13 @@ function OwnedSettings({ userId }: { userId: string }) {
       {query.isPending && <FormSkeleton label="Loading About you…" />}
       {query.error && (
         <QueryError
-          error={query.error}
+          query={query}
+
           message={
             query.data
               ? "Could not refresh About you. Your draft is kept."
               : "Could not load About you."
           }
-          retry={query.refetch}
-          isRetrying={query.isFetching}
         />
       )}
       {query.data && (
@@ -162,17 +162,17 @@ function AboutYouSection({
           </Field>
         </FieldGroup>
         {tooLong && (
-          <p role="alert" className="text-destructive text-sm">
+          <InlineError>
             About you can be at most {formatNumber(ABOUT_MAX_CHARACTERS)}{" "}
             characters.
-          </p>
+          </InlineError>
         )}
         {save.error && (
-          <p role="alert" className="text-destructive text-sm">
+          <InlineError>
             Could not save About you:{" "}
             {errorDetail(save.error, "Please try again.")} Your draft is kept;
             reload the saved text to continue.
-          </p>
+          </InlineError>
         )}
         <SettingsSaveBar
           dirty={dirty}

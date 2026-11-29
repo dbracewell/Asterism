@@ -28,6 +28,7 @@ import { type FormEvent, useId, useState } from "react";
 import { HelpHeading } from "@/features/help/components/help-heading";
 import { errorDetail } from "@/lib/utils";
 import { formatPlural } from "@/lib/formatters";
+import { InlineError } from "@/components/inline-error";
 
 function JoinClass({ initialCode }: { initialCode: string }) {
   const id = useId();
@@ -60,9 +61,9 @@ function JoinClass({ initialCode }: { initialCode: string }) {
         Your educator will see your name. They can&apos;t see your chats.
       </p>
       {join.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(join.error, "Could not join. Try again.")}
-        </p>
+        </InlineError>
       )}
       {joined && (
         <p role="status" className="text-sm wrap-anywhere">
@@ -90,10 +91,9 @@ function JoinedClasses() {
   if (classes.error) {
     return (
       <QueryError
-        error={classes.error}
+        query={classes}
+
         message="Could not load your classes."
-        retry={classes.refetch}
-        isRetrying={classes.isFetching}
       />
     );
   }
@@ -109,9 +109,9 @@ function JoinedClasses() {
   return (
     <div className="grid gap-3">
       {leave.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(leave.error, "Could not leave the class.")}
-        </p>
+        </InlineError>
       )}
       {classes.data.items.map((item) => (
         <Card key={item.id}>
@@ -185,9 +185,9 @@ function CreateClass() {
         </Field>
       </FieldGroup>
       {create.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(create.error, "Could not create the class.")}
-        </p>
+        </InlineError>
       )}
       <div>
         <Button type="submit" disabled={!name.trim() || create.isPending}>
@@ -209,10 +209,9 @@ function TaughtClasses() {
   if (classes.error) {
     return (
       <QueryError
-        error={classes.error}
+        query={classes}
+
         message="Could not load the classes you teach."
-        retry={classes.refetch}
-        isRetrying={classes.isFetching}
       />
     );
   }
@@ -248,10 +247,9 @@ function Teaching() {
   if (access.error) {
     return (
       <QueryError
-        error={access.error}
+        query={access}
+
         message="Could not check educator access."
-        retry={access.refetch}
-        isRetrying={access.isFetching}
       />
     );
   }

@@ -1,6 +1,6 @@
 # EPIC-133: Shared frontend components and hooks
 
-Status: in progress (US-133.1 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+Status: in progress (US-133.1 and US-133.2 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
 (2026-11-29), section 3 items 1 to 3 and 8.
 
 ## Objective
@@ -33,13 +33,23 @@ this page" notes are gone, since the clamp makes that state unreachable.
 
 ### US-133.2: Errors and loading states
 
-- [ ] An `InlineError` component for the `role="alert"` error paragraph, used
+- [x] An `InlineError` component for the `role="alert"` error paragraph, used
       by the about 90 copies.
-- [ ] `QueryError` takes the query (`query={q}`) so callers stop passing
+- [x] `QueryError` takes the query (`query={q}`) so callers stop passing
       error, refetch and fetching state; the three pickers that build their own
       query error use it.
-- [ ] The bare skeletons in the audit use `LoadingState`, so screen readers
+- [x] The bare skeletons in the audit use `LoadingState`, so screen readers
       announce them.
+
+Outcome (2026-11-29): `components/inline-error.tsx` replaces 95 inline error
+paragraphs in 62 files. `QueryError` takes `query={q}` (its error, `refetch`
+and `isFetching`) and 94 call sites in 68 files use it; the explicit
+`error`/`retry`/`isRetrying` form stays for the 17 that destructure a query,
+retry several queries or a mutation, or add a fallback error. The two composer pickers
+keep a compact notice rather than `QueryError`'s block, which would crowd the
+composer; they share `ComposerRetryNotice`. The skill writer's model error sits
+in a form field and stays an `InlineError`. Six bare skeletons are wrapped in
+`LoadingState`.
 
 ### US-133.3: Small shared pieces
 

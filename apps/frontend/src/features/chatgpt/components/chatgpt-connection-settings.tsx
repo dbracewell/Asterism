@@ -36,6 +36,7 @@ import type { ChatGptConnection } from "@/lib/client/types.gen";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { errorMessage } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
 
 // Outcomes the OAuth callback reports back through `?chatgpt=`.
 const CALLBACK_MESSAGES: Record<string, { text: string; error: boolean }> = {
@@ -93,10 +94,9 @@ function ChatGptConnectionPane({ owner }: { owner: string }) {
   if (!connection.data)
     return connection.isError ? (
       <QueryError
-        error={connection.error}
+        query={connection}
+
         message="ChatGPT connection could not be loaded."
-        retry={() => connection.refetch()}
-        isRetrying={connection.isFetching}
       />
     ) : (
       <Spinner />
@@ -169,30 +169,30 @@ function ChatGptConnectionPane({ owner }: { owner: string }) {
               : `${data.model_count ?? 0} plan models available.`}
           </p>
           {syncModels.isError && (
-            <p role="alert" className="text-destructive text-sm">
+            <InlineError>
               {errorMessage(
                 syncModels.error,
                 "ChatGPT plan models could not be refreshed. Try again.",
               )}
-            </p>
+            </InlineError>
           )}
         </SettingsSection>
       )}
       {authorize.isError && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorMessage(
             authorize.error,
             "ChatGPT sign-in could not start. Try again.",
           )}
-        </p>
+        </InlineError>
       )}
       {disconnect.isError && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorMessage(
             disconnect.error,
             "ChatGPT could not be disconnected. Try again.",
           )}
-        </p>
+        </InlineError>
       )}
       {disconnect.data && (
         <p

@@ -30,6 +30,7 @@ import React from "react";
 import { kindLabel, type CanvasKindName } from "../lib/canvas";
 import { useCanvas } from "./canvas-context";
 import { formatPlural } from "@/lib/formatters";
+import { InlineError } from "@/components/inline-error";
 
 const KINDS: { value: CanvasKindName; label: string }[] = [
   { value: "document", label: "Document" },
@@ -252,9 +253,9 @@ function NewCanvasItemDialog({
             )}
           </FieldGroup>
           {error && (
-            <p role="alert" className="text-destructive text-sm">
+            <InlineError>
               {errorDetail(error, "Could not create the canvas item.")}
-            </p>
+            </InlineError>
           )}
           <DialogFooter>
             <Button

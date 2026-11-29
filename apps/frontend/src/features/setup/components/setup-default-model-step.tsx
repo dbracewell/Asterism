@@ -20,6 +20,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { actionClassName } from "./provider-setup-shared";
 import { modelProviderLabel } from "@/components/settings/model-identity";
+import { InlineError } from "@/components/inline-error";
 
 /**
  * The default model is a per-user setting, so a settings file cannot carry it,
@@ -46,10 +47,9 @@ export function DefaultModelStep({
   if (models.isError) {
     return (
       <QueryError
-        error={models.error}
+        query={models}
+
         message="Imported models could not be loaded."
-        retry={() => models.refetch()}
-        isRetrying={models.isRefetching}
       />
     );
   }
@@ -86,9 +86,9 @@ export function DefaultModelStep({
         </SelectContent>
       </Select>
       {saveDefault.isError && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           The default model could not be saved. Retry Continue.
-        </p>
+        </InlineError>
       )}
       <Button
         type="button"

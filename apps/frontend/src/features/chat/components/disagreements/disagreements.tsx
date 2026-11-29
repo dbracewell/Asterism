@@ -29,6 +29,7 @@ import { useState } from "react";
 import { errorDetail } from "@/lib/utils";
 import { formatDateTime } from "@/lib/relative-time";
 import { useTimeZone } from "@/features/auth/components/user-context";
+import { InlineError } from "@/components/inline-error";
 
 /** What a disagreement pass compares: a comparison's columns or a step's agents. */
 export type DisagreementTarget =
@@ -163,9 +164,9 @@ function FindForm({
         <PendingStatus>Comparing. This can take a minute.</PendingStatus>
       )}
       {find.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(find.error, "Could not compare. Try again.")}
-        </p>
+        </InlineError>
       )}
       <DialogFooter>
         <Button type="submit" disabled={!choice.model || find.isPending}>

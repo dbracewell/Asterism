@@ -21,6 +21,7 @@ import {
 import { CardCitations } from "./card-citations";
 import { formatDateTime, fromSeconds } from "@/lib/relative-time";
 import { useTimeZone } from "@/features/auth/components/user-context";
+import { InlineError } from "@/components/inline-error";
 
 export function QuizResults({
   projectId,
@@ -51,10 +52,9 @@ export function QuizResults({
       {attempt.isPending && <PageHeaderSkeleton label="Loading results" />}
       {attempt.error && (
         <QueryError
-          error={attempt.error}
+          query={attempt}
+
           message="Could not load these results."
-          retry={attempt.refetch}
-          isRetrying={attempt.isFetching}
         />
       )}
       {attempt.data && (
@@ -104,12 +104,12 @@ function ScoreSummary({ attempt }: { attempt: StudyQuizAttempt }) {
           ` Short answers were graded by ${attempt.grader_model_name}.`}
       </p>
       {attempt.ungraded_count > 0 && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {attempt.ungraded_count === 1
             ? "1 answer could not be graded and earned no points."
             : `${attempt.ungraded_count} answers could not be graded and earned no points.`}{" "}
           Retake the quiz to grade them again.
-        </p>
+        </InlineError>
       )}
     </section>
   );

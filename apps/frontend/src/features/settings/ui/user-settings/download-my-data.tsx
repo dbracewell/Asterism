@@ -14,6 +14,7 @@ import { formatBytes } from "@/lib/formatters";
 import { errorDetail } from "@/lib/utils";
 import { useTimeZone } from "@/features/auth/components/user-context";
 import { formatDate, fromSeconds } from "@/lib/relative-time";
+import { InlineError } from "@/components/inline-error";
 
 const POLL_MS = 3_000;
 
@@ -89,9 +90,9 @@ export function DownloadMyData() {
           )}
         </div>
         {failure && (
-          <p role="alert" className="text-destructive text-xs">
+          <InlineError className="text-xs">
             {errorDetail(failure, "Couldn't reach your data archive.")}
-          </p>
+          </InlineError>
         )}
       </div>
     </SettingsSection>

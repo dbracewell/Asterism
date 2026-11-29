@@ -98,10 +98,9 @@ export function ProviderSetupStep({
           <FormSkeleton label="Loading provider settings…" fields={4} />
         ) : settings.isError || !settings.data ? (
           <QueryError
-            error={settings.error}
+            query={settings}
+
             message="Provider settings could not be loaded."
-            retry={() => settings.refetch()}
-            isRetrying={settings.isRefetching}
           />
         ) : (
           <ProviderSetupFlow

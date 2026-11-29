@@ -19,6 +19,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { HelpTopic } from "@/features/help/components/help-topic";
 import Link from "next/link";
 import { errorDetail } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
+import { LoadingState } from "@/components/loading-skeletons";
 
 const CHANGE_VERB: Record<CourseChange["kind"], string> = {
   added: "Added",
@@ -112,15 +114,18 @@ export function ClassCourse({
   const apply = useMutation(classCourseApplyMutation({ client }));
 
   if (course.isPending) {
-    return <Skeleton className="h-6 w-48" />;
+    return (
+      <LoadingState label="Loading course">
+        <Skeleton className="h-6 w-48" />
+      </LoadingState>
+    );
   }
   if (course.error) {
     return (
       <QueryError
-        error={course.error}
+        query={course}
+
         message="Could not load the course."
-        retry={course.refetch}
-        isRetrying={course.isFetching}
       />
     );
   }
@@ -209,17 +214,17 @@ export function ClassCourse({
             )}
           </div>
           {blocked && (
-            <p role="alert" className="text-destructive text-sm">
+            <InlineError>
               A course model isn&apos;t available to you. Ask your educator or
               an administrator.
-            </p>
+            </InlineError>
           )}
         </>
       )}
       {apply.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(apply.error, "Could not add the course.")}
-        </p>
+        </InlineError>
       )}
     </section>
   );

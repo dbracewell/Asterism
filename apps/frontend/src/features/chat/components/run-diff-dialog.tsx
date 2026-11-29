@@ -33,6 +33,7 @@ import {
   toolRows,
   usageRows,
 } from "../lib/run-diff";
+import { LoadingState } from "@/components/loading-skeletons";
 
 /** A run to compare: any message of it, and how to name it. */
 export type RunChoice = { messageId: string; label: string };
@@ -179,10 +180,12 @@ function RunDiffBody({
           isRetrying={left.isFetching || right.isFetching}
         />
       ) : !left.data || !right.data ? (
-        <div aria-busy="true" className="flex flex-col gap-2">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </div>
+        <LoadingState label="Loading runs">
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-16 w-full" />
+          </div>
+        </LoadingState>
       ) : before === after ? (
         <p className="text-muted-foreground">
           Choose two different runs to compare.

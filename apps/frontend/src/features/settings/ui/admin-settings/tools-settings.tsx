@@ -260,10 +260,9 @@ export const ToolsSettings = ({
   if (toolSettingsQuery.isError || settings == null) {
     return (
       <QueryError
-        error={toolSettingsQuery.error}
+        query={toolSettingsQuery}
+
         message="Tool settings could not be loaded."
-        retry={() => toolSettingsQuery.refetch()}
-        isRetrying={toolSettingsQuery.isRefetching}
       />
     );
   }

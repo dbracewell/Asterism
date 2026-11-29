@@ -35,6 +35,7 @@ import {
 } from "./source-fields";
 import { PendingStatus } from "./pending-status";
 import { errorDetail } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
 
 type StudyQuestionKind = StudyQuizGenerateRequest["kinds"][number];
 
@@ -75,9 +76,9 @@ export function QuizGenerate({ projectId }: { projectId: string }) {
         </PendingStatus>
       )}
       {generate.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(generate.error, "Could not generate a quiz. Try again.")}
-        </p>
+        </InlineError>
       )}
       {result && !generate.isPending && (
         <GenerationResult projectId={projectId} result={result} />
@@ -233,10 +234,10 @@ function GenerationResult({
           </div>
         </div>
       ) : (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           No questions were produced, so no quiz was saved. Check the file
           results below and try again.
-        </p>
+        </InlineError>
       )}
       <div className="flex flex-col gap-2">
         <h2 className="text-heading">Files</h2>

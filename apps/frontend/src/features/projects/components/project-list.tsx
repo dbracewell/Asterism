@@ -58,14 +58,13 @@ export function ProjectList() {
       )}
       {projects.error && (
         <QueryError
-          error={projects.error}
+          query={projects}
+
           message={
             projects.data
               ? "Could not refresh projects. Showing saved results."
               : "Could not load projects."
           }
-          retry={projects.refetch}
-          isRetrying={projects.isFetching}
         />
       )}
       {projects.data && (

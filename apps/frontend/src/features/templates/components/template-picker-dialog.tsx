@@ -244,10 +244,9 @@ function SelectedTemplate({
           <FormSkeleton label="Loading template…" fields={3} />
         ) : (
           <QueryError
-            error={query.error}
+            query={query}
+
             message="Could not load this template."
-            retry={query.refetch}
-            isRetrying={query.isFetching}
           />
         )}
         <div className="flex justify-end">{back}</div>

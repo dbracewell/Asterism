@@ -27,6 +27,7 @@ import { HelpTopic } from "@/features/help/components/help-topic";
 import { errorDetail } from "@/lib/utils";
 import { zReflectionCreate } from "@/lib/client/zod.gen";
 import { schemaMax } from "@/lib/schema-limits";
+import { InlineError } from "@/components/inline-error";
 
 export const LEARNED_PROMPT = "What did I learn?";
 export const UNCLEAR_PROMPT = "What's still unclear?";
@@ -160,14 +161,14 @@ function ReflectForm({
         )}
       </Field>
       {suggest.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(suggest.error, "Could not suggest a reflection.")}
-        </p>
+        </InlineError>
       )}
       {save.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(save.error, "Could not save the reflection. Retry.")}
-        </p>
+        </InlineError>
       )}
       <DialogFooter className="sm:justify-between">
         <Button

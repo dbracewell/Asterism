@@ -2,17 +2,33 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyTitle } from "@/components/ui/empty";
 import { errorDetail } from "@/lib/utils";
 
-export function QueryError({
-  error,
-  message,
-  retry,
-  isRetrying,
-}: {
+/** The parts of a TanStack query a QueryError reads. */
+type RetryableQuery = {
   error: unknown;
-  message: string;
-  retry: () => unknown;
-  isRetrying: boolean;
-}) {
+  refetch: () => unknown;
+  isFetching: boolean;
+};
+
+/**
+ * A failed load with its reason and a Retry button. Pass the query
+ * (`query={projects}`), or `error`, `retry` and `isRetrying` when the retry
+ * covers more than one query.
+ */
+export function QueryError(
+  props: { message: string } & (
+    | { query: RetryableQuery }
+    | { error: unknown; retry: () => unknown; isRetrying: boolean }
+  ),
+) {
+  const { message } = props;
+  const { error, retry, isRetrying } =
+    "query" in props
+      ? {
+          error: props.query.error,
+          retry: props.query.refetch,
+          isRetrying: props.query.isFetching,
+        }
+      : props;
   const detail = errorDetail(error, "Check your connection, then retry.");
 
   return (

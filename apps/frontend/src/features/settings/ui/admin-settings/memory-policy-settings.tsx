@@ -31,6 +31,7 @@ import {
   memoryPolicyUpdateMutation,
 } from "@/lib/client/@tanstack/react-query.gen";
 import { errorMessage } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
 
 /** Admin Settings → Memory (ADR-0078): off by default, optionally for some groups. */
 export function MemoryPolicySettings() {
@@ -89,10 +90,9 @@ function MemoryPolicySection() {
       <SettingsSection title="Availability">
         {policy.isError ? (
           <QueryError
-            error={policy.error}
+            query={policy}
+
             message="The memory policy could not be loaded."
-            retry={() => policy.refetch()}
-            isRetrying={policy.isFetching}
           />
         ) : (
           <Spinner />
@@ -187,9 +187,9 @@ function MemoryPolicySection() {
         </ul>
       )}
       {update.isError && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorMessage(update.error, "The policy could not be saved.")}
-        </p>
+        </InlineError>
       )}
       <p role="status" className="text-muted-foreground text-sm">
         {draft ? (

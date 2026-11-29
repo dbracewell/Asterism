@@ -26,6 +26,7 @@ import {
 import { MemoryEditorDialog } from "./memory-editor-dialog";
 import { formatPlural, truncate } from "@/lib/formatters";
 import { Pager, useClampedPage } from "@/components/pager";
+import { InlineError } from "@/components/inline-error";
 
 const PAGE_SIZE = 100;
 
@@ -73,10 +74,9 @@ export function MemoryList({ scope }: { scope: Scope }) {
   if (memories.isError)
     return (
       <QueryError
-        error={memories.error}
+        query={memories}
+
         message="Your memories could not be loaded."
-        retry={() => memories.refetch()}
-        isRetrying={memories.isFetching}
       />
     );
 
@@ -165,12 +165,12 @@ export function MemoryList({ scope }: { scope: Scope }) {
         busy={memories.isFetching}
       />
       {(remove.error || removeAll.error) && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(
             remove.error ?? removeAll.error,
             "The memory could not be deleted. Reload and try again.",
           )}
-        </p>
+        </InlineError>
       )}
       <MemoryEditorDialog
         open={editing !== null}

@@ -74,10 +74,9 @@ export function ScopedFileView({
       </Link>
       {file.error ? (
         <QueryError
-          error={file.error}
+          query={file}
+
           message="This source is no longer available in the active chat context."
-          retry={file.refetch}
-          isRetrying={file.isFetching}
         />
       ) : file.isPending || file.isFetching ? (
         <p role="status">Checking source access…</p>

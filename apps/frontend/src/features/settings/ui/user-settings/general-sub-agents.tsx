@@ -73,10 +73,9 @@ export function GeneralSubAgents() {
       )}
       {set.error && (
         <QueryError
-          error={set.error}
+          query={set}
+
           message="Could not load General chat sub-agents."
-          retry={set.refetch}
-          isRetrying={set.isFetching}
         />
       )}
       {set.data && !set.data.delegation_allowed && (
@@ -206,14 +205,13 @@ function PickerDialog({ close }: { close: () => void }) {
       )}
       {set.error && (
         <QueryError
-          error={set.error}
+          query={set}
+
           message={
             set.data
               ? "Could not refresh General chat sub-agents. Your choices are kept."
               : "Could not load General chat sub-agents."
           }
-          retry={set.refetch}
-          isRetrying={set.isFetching}
         />
       )}
       {changed && (
@@ -227,10 +225,9 @@ function PickerDialog({ close }: { close: () => void }) {
       )}
       {agents.error && (
         <QueryError
-          error={agents.error}
+          query={agents}
+
           message="Could not load your sub-agents. Your choices are kept."
-          retry={agents.refetch}
-          isRetrying={agents.isFetching}
         />
       )}
       {agents.data?.total === 0 && (

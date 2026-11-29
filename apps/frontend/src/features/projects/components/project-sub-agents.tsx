@@ -128,10 +128,9 @@ export function ProjectSubAgents({
       {managedBy && <CourseManagedNote managedBy={managedBy} />}
       {models.isError && (
         <QueryError
-          error={models.error}
+          query={models}
+
           message="Could not refresh model names. Fixed model IDs are shown where needed."
-          retry={models.refetch}
-          isRetrying={models.isFetching}
         />
       )}
       {mutationError && (
@@ -158,14 +157,13 @@ export function ProjectSubAgents({
         )}
         {selected.error && (
           <QueryError
-            error={selected.error}
+            query={selected}
+
             message={
               selected.data
                 ? "Could not refresh selections. Saved selections are shown; changes are disabled."
                 : "Could not load selections."
             }
-            retry={selected.refetch}
-            isRetrying={selected.isFetching}
           />
         )}
         {selected.data?.total === 0 && (
@@ -213,14 +211,13 @@ export function ProjectSubAgents({
           )}
           {candidates.error && (
             <QueryError
-              error={candidates.error}
+              query={candidates}
+
               message={
                 candidates.data
                   ? "Could not refresh available sub-agents. Changes are disabled."
                   : "Could not load available sub-agents."
               }
-              retry={candidates.refetch}
-              isRetrying={candidates.isFetching}
             />
           )}
           {candidates.data?.total === 0 && (

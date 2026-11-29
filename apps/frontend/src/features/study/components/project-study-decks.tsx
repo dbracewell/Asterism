@@ -73,14 +73,13 @@ export function ProjectStudyDecks({ projectId }: { projectId: string }) {
       {decks.isPending && <ListSkeleton label="Loading decks" rows={3} />}
       {decks.error && (
         <QueryError
-          error={decks.error}
+          query={decks}
+
           message={
             decks.data
               ? "Could not refresh decks. Showing saved results."
               : "Could not load decks."
           }
-          retry={decks.refetch}
-          isRetrying={decks.isFetching}
         />
       )}
       {decks.data &&

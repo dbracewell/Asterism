@@ -37,6 +37,7 @@ import { HelpTopic } from "@/features/help/components/help-topic";
 import { errorDetail } from "@/lib/utils";
 import { formatNumber, formatPlural } from "@/lib/formatters";
 import { modelProviderLabel } from "@/components/settings/model-identity";
+import { InlineError } from "@/components/inline-error";
 
 // Mirrors the pack format limit (ADR-0051).
 const MAX_PACK_BYTES = 1_048_576;
@@ -165,10 +166,10 @@ function ModelPicker({
       <FieldLabel>Model for {agent.name}</FieldLabel>
       <p className="text-muted-foreground text-sm">{requirementText(agent)}</p>
       {agent.model_options.length === 0 ? (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           No models are available. Skip this sub-agent or ask your administrator
           to enable one.
-        </p>
+        </InlineError>
       ) : (
         <Select
           value={choice.modelId}
@@ -516,10 +517,10 @@ function PackReviewForm({
                 agents[agent.key],
                 approvedSkills(agent.key),
               ) && (
-                <p role="alert" className="text-destructive text-sm">
+                <InlineError>
                   Choose a model that supports tools, or remove the tools and
                   skills you allowed.
-                </p>
+                </InlineError>
               )}
             </ItemCard>
           ))}
@@ -622,12 +623,12 @@ function PackReviewForm({
       )}
 
       {importPack.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(
             importPack.error,
             "Could not import the pack. Nothing was created.",
           )}
-        </p>
+        </InlineError>
       )}
       {remaining.length > 0 && (
         <div role="status" className="grid gap-1 text-sm">
@@ -700,10 +701,9 @@ function StarterPacks({
       )}
       {starters.error && (
         <QueryError
-          error={starters.error}
+          query={starters}
+
           message="Could not load starter packs."
-          retry={starters.refetch}
-          isRetrying={starters.isFetching}
         />
       )}
       {starters.data?.items.map((starter) => (
@@ -791,11 +791,7 @@ export function ImportPack() {
           onChange={chooseFile}
         />
       </Field>
-      {fileError && (
-        <p role="alert" className="text-destructive text-sm">
-          {fileError}
-        </p>
-      )}
+      {fileError && <InlineError>{fileError}</InlineError>}
       {reviewPack.isPending && <p className="text-sm">Reading the pack...</p>}
       {reviewPack.error && (
         <p role="alert" className="text-destructive text-sm wrap-anywhere">

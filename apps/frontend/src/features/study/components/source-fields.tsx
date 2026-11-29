@@ -90,10 +90,9 @@ export function SourceFilesFieldset({
       </RadioGroup>
       {files.error && (
         <QueryError
-          error={files.error}
+          query={files}
+
           message="Could not load project files."
-          retry={files.refetch}
-          isRetrying={files.isFetching}
         />
       )}
       {files.data && projectFiles.length === 0 && (
@@ -201,10 +200,9 @@ export function StudyModelField({
       {description && <FieldDescription>{description}</FieldDescription>}
       {models.error && (
         <QueryError
-          error={models.error}
+          query={models}
+
           message="Could not load models."
-          retry={models.refetch}
-          isRetrying={models.isFetching}
         />
       )}
       {models.data && availableModels.length === 0 && (

@@ -12,6 +12,7 @@ import { useId, useState } from "react";
 import { useFeature } from "@/features/availability/queries";
 import { HelpHeading } from "@/features/help/components/help-heading";
 import { errorDetail } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
 
 /** The educator's limits on learning modes in students' course projects (US-60.4). */
 export function ClassModePolicy({ item }: { item: TaughtClass }) {
@@ -117,9 +118,7 @@ export function ClassModePolicy({ item }: { item: TaughtClass }) {
         </div>
       )}
       {chosen.length === 0 && (
-        <p role="alert" className="text-destructive text-sm">
-          Allow at least one mode.
-        </p>
+        <InlineError>Allow at least one mode.</InlineError>
       )}
       <Button
         type="button"
@@ -145,9 +144,9 @@ export function ClassModePolicy({ item }: { item: TaughtClass }) {
         </p>
       )}
       {save.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(save.error, "Could not save the policy.")}
-        </p>
+        </InlineError>
       )}
     </section>
   );

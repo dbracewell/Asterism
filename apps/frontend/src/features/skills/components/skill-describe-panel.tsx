@@ -16,6 +16,7 @@ import { useState } from "react";
 import { fixPrompt, type SkillDraftRun } from "../hooks/use-skill-draft";
 import { skillAvailabilityOptions } from "../queries";
 import { SkillFailure } from "./skill-status";
+import { InlineError } from "@/components/inline-error";
 
 /**
  * "Describe it" (US-71.2): the main agent writes a SKILL.md draft from a
@@ -136,11 +137,7 @@ function DescribeForm({ run }: { run: SkillDraftRun }) {
           showCapabilities
           disabled={!models.data || run.starting.isPending}
         />
-        {models.isError && (
-          <p role="alert" className="text-destructive text-sm">
-            Could not load models.
-          </p>
-        )}
+        {models.isError && <InlineError>Could not load models.</InlineError>}
         {models.data && available.length === 0 && (
           <p role="alert" className="text-sm">
             No models are available to you.

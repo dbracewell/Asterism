@@ -25,10 +25,9 @@ export function YourUsageSection() {
       {query.isPending && <FormSkeleton label="Loading your usage…" />}
       {query.error && (
         <QueryError
-          error={query.error}
+          query={query}
+
           message="Could not load your usage."
-          retry={query.refetch}
-          isRetrying={query.isFetching}
         />
       )}
       {query.data && <UsageSummary usage={query.data} />}

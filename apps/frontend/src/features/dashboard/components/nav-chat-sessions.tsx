@@ -163,10 +163,9 @@ function ScopedNavChatSessions({
   if (workspace.error)
     return (
       <QueryError
-        error={workspace.error}
+        query={workspace}
+
         message="Could not resolve chat workspace. Reopen the chat to retry."
-        retry={workspace.refetch}
-        isRetrying={workspace.isFetching}
       />
     );
 
@@ -242,14 +241,13 @@ function ScopedNavChatSessions({
       </div>
       {project.error && (
         <QueryError
-          error={project.error}
+          query={project}
+
           message={
             project.data
               ? "Could not refresh project name."
               : "Could not load project name."
           }
-          retry={project.refetch}
-          isRetrying={project.isFetching}
         />
       )}
       {isPending && <NavListSkeleton label="Loading chats" rows={5} />}

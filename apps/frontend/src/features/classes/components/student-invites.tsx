@@ -26,6 +26,7 @@ import { useTimeZone } from "@/features/auth/components/user-context";
 import { formatDate, fromSeconds } from "@/lib/relative-time";
 import { zClassInviteCreate } from "@/lib/client/zod.gen";
 import { elementOf, schemaMax } from "@/lib/schema-limits";
+import { InlineError } from "@/components/inline-error";
 
 export const MAX_INVITES = schemaMax(zClassInviteCreate.shape.labels);
 export const MAX_LABEL_LENGTH = schemaMax(
@@ -173,9 +174,9 @@ function InviteRow({
         </Button>
       )}
       {revoke.error && (
-        <p role="alert" className="text-destructive w-full">
+        <InlineError className="w-full">
           {errorDetail(revoke.error, "Could not withdraw the invite.")}
-        </p>
+        </InlineError>
       )}
     </li>
   );
@@ -249,10 +250,9 @@ export function StudentInvites({ classId }: { classId: string }) {
       {invites.isPending && <ListSkeleton label="Loading invites" rows={2} />}
       {invites.error && (
         <QueryError
-          error={invites.error}
+          query={invites}
+
           message="Could not load invites."
-          retry={invites.refetch}
-          isRetrying={invites.isFetching}
         />
       )}
       {invites.data && invites.data.items.length > 0 && (

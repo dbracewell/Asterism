@@ -28,6 +28,7 @@ import {
 } from "./source-fields";
 import { PendingStatus } from "./pending-status";
 import { errorDetail } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
 
 type Depth = StudySummaryRequest["depth"];
 
@@ -93,9 +94,9 @@ export function SummaryGenerate({ projectId }: { projectId: string }) {
         </PendingStatus>
       )}
       {generate.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(generate.error, "Could not summarize. Try again.")}
-        </p>
+        </InlineError>
       )}
       {draft && !generate.isPending && (
         <SummaryDraftView key={version} projectId={projectId} draft={draft} />
@@ -213,9 +214,9 @@ function SummaryDraftView({
         </ul>
       </section>
       {draft.sections.length === 0 ? (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           No summary was produced. Check the file results above and try again.
-        </p>
+        </InlineError>
       ) : (
         <>
           <section aria-label="Summary" className="flex flex-col gap-4">

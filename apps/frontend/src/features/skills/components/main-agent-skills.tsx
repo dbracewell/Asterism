@@ -105,14 +105,13 @@ function AssignmentDialog({
       )}
       {assignments.error && (
         <QueryError
-          error={assignments.error}
+          query={assignments}
+
           message={
             assignments.data
               ? "Could not refresh assignments. Your selections are retained."
               : "Could not load skill assignments."
           }
-          retry={assignments.refetch}
-          isRetrying={assignments.isFetching}
         />
       )}
       {changed && (
@@ -140,10 +139,9 @@ function AssignmentDialog({
       )}
       {skills.error && (
         <QueryError
-          error={skills.error}
+          query={skills}
+
           message="Could not load owned skills. Existing selections are retained."
-          retry={skills.refetch}
-          isRetrying={skills.isFetching}
         />
       )}
       {skills.data?.total === 0 && (

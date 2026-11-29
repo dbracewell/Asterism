@@ -12,6 +12,7 @@ import { groupBudgetUpdateMutation } from "@/lib/client/@tanstack/react-query.ge
 import { errorDetail } from "@/lib/utils";
 import { zGroupBudgetUpdate } from "@/lib/client/zod.gen";
 import { schemaMax } from "@/lib/schema-limits";
+import { InlineError } from "@/components/inline-error";
 
 const MAX_DAILY = schemaMax(zGroupBudgetUpdate.shape.daily_token_budget);
 const MAX_MONTHLY = schemaMax(zGroupBudgetUpdate.shape.monthly_token_budget);
@@ -102,14 +103,14 @@ export function GroupBudgetEditor({ group }: { group: Group }) {
         follow the timezone in Usage. Leave a field empty for no budget.
       </p>
       {invalid && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           Enter a whole number of tokens of at least 1, or leave it empty.
-        </p>
+        </InlineError>
       )}
       {save.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(save.error, "Could not save the budget.")}
-        </p>
+        </InlineError>
       )}
       {saved && (
         <p role="status" className="text-sm">
