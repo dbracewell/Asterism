@@ -1,11 +1,11 @@
 import asyncio
 import json
 from types import SimpleNamespace
+from typing import Literal
 
 import pytest
 from asterism.domains.llm.client import (
     LLMClient,
-    LLMRequestLimiter,
     StreamHandler,
     extract_text_tool_calls,
 )
@@ -31,7 +31,7 @@ async def test_stream_usage_keeps_input_output_and_total_separate():
 
 @pytest.mark.asyncio
 async def test_llm_request_limiter_caps_concurrent_provider_streams():
-    limiter = LLMRequestLimiter(2)
+    limiter = asyncio.Semaphore(2)
     active = 0
     peak = 0
     release = asyncio.Event()
@@ -39,7 +39,7 @@ async def test_llm_request_limiter_caps_concurrent_provider_streams():
 
     async def request():
         nonlocal active, peak
-        async with limiter.acquire():
+        async with limiter:
             active += 1
             peak = max(peak, active)
             if active == 2:
@@ -164,22 +164,18 @@ async def test_shared_openai_clients_reuse_and_shutdown():
 
 @pytest.mark.asyncio
 async def test_llm_client_chat_acquires_request_limiter(monkeypatch):
-    from asterism.domains.llm.client import llm_request_limiter
+    from asterism.domains.llm import client as client_module
 
     acquired = False
 
-    orig_acquire = llm_request_limiter.acquire
+    class TrackingSemaphore(asyncio.Semaphore):
+        async def acquire(self) -> Literal[True]:
+            nonlocal acquired
+            acquired = True
+            return await super().acquire()
 
-    from contextlib import asynccontextmanager
-
-    @asynccontextmanager
-    async def track_acquire():
-        nonlocal acquired
-        acquired = True
-        async with orig_acquire():
-            yield
-
-    monkeypatch.setattr(llm_request_limiter, "acquire", track_acquire)
+    limiter = TrackingSemaphore(1)
+    monkeypatch.setattr(client_module, "llm_request_limiter", limiter)
 
     client = LLMClient(model_name="model", api_key="key", base_url="http://example.test")
 
@@ -200,6 +196,7 @@ async def test_llm_client_chat_acquires_request_limiter(monkeypatch):
 
     events = [event async for event in client.chat(messages=[LLMMessage.user("hi")])]
     assert acquired is True
+    assert not limiter.locked()  # the slot is released once the stream ends
     assert any(e.type == LLMEventType.COMPLETE for e in events)
 
 

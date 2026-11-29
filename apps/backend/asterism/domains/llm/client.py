@@ -19,7 +19,6 @@ import threading
 import time
 import uuid
 from collections.abc import Iterable
-from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import (
     Any,
@@ -65,29 +64,11 @@ from .schemas import (
 logger = get_logger("LLM_CLIENT")
 
 
-class LLMRequestLimiter:
-    """Process-wide cap for provider calls, held for the full response stream.
-
-    The slot is acquired before the HTTP request and released only after the
-    stream is fully consumed (or closed), so the limit bounds concurrent
-    *in-flight generations*, not just concurrent request starts.
-    """
-
-    def __init__(self, limit: int):
-        self._semaphore = asyncio.Semaphore(limit)
-
-    @asynccontextmanager
-    async def acquire(self):
-        """Hold one concurrency slot for the duration of the context."""
-        await self._semaphore.acquire()
-        try:
-            yield
-        finally:
-            self._semaphore.release()
-
-
-# Module-level singleton sized from config (validated 1..128 at startup).
-llm_request_limiter = LLMRequestLimiter(config.max_concurrent_llm_requests)
+# Process-wide cap for provider calls, sized from config (validated 1..128 at
+# startup). A slot is taken before the HTTP request and released only after the
+# stream is fully consumed (or closed), so it bounds in-flight generations, not
+# just request starts.
+llm_request_limiter = asyncio.Semaphore(config.max_concurrent_llm_requests)
 
 # Some providers emit tool calls as literal text with spaces inside the angle
 # brackets; the pattern matches exactly that shape (case-insensitive, any JSON
@@ -657,7 +638,7 @@ class LLMClient(LLMClientProtocol):
             itself (rather than raising), which ``StreamHandler.process`` turns
             into an ``ERROR`` event.
             """
-            async with llm_request_limiter.acquire():
+            async with llm_request_limiter:
                 response = await self._client.chat.completions.create(
                     stream=True,
                     stream_options={"include_usage": True},
