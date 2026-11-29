@@ -58,3 +58,40 @@ flowchart LR
 | [`schemas.py`](../../../../apps/backend/asterism/domains/skills/schemas.py) | Editing and discovery contracts; client payloads never supply derived metadata. |
 | [`service.py`](../../../../apps/backend/asterism/domains/skills/service.py) | Document lifecycle and paginated reads. No activation or runtime prompt changes. |
 | [`writer.py`](../../../../apps/backend/asterism/domains/skills/writer.py) | The fixed skill-writing task layer and its output contract (ADR-0061). |
+
+## Data model
+
+This domain owns 2 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `agent_profiles` ([agent](agent.md)), `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  agent_skills {
+    uuid agent_id PK, FK
+    uuid skill_id PK, FK
+    string user_id FK
+    boolean sub_agent FK
+    integer created_at
+    integer updated_at
+  }
+  skills {
+    string user_id FK
+    string name
+    text description
+    text content
+    integer revision
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  agent_profiles ||--o{ agent_skills : "agent_id"
+  skills ||--o{ agent_skills : "skill_id"
+  agent_profiles ||--o{ agent_skills : "sub_agent"
+  agent_profiles ||--o{ agent_skills : "user_id"
+  skills ||--o{ agent_skills : "user_id"
+  users ||--o{ skills : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `agent_skills` | [`AgentSkillModel`](../../../../apps/backend/asterism/domains/skills/models.py) |
+| `skills` | [`SkillModel`](../../../../apps/backend/asterism/domains/skills/models.py) |

@@ -65,3 +65,56 @@ flowchart LR
 | [`scope.py`](../../../../apps/backend/asterism/domains/projects/scope.py) | Small project-context reader; no chat or execution-runtime dependencies. |
 | [`service.py`](../../../../apps/backend/asterism/domains/projects/service.py) | Owner-scoped project lifecycle; sources and knowledge stay outside this domain. |
 | [`sub_agents.py`](../../../../apps/backend/asterism/domains/projects/sub_agents.py) | Atomic project selections. Runtime reads this boundary, never membership tables. |
+
+## Data model
+
+This domain owns 3 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `agent_profiles` ([agent](agent.md)), `user_files` ([files](files.md)), `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  project_files {
+    uuid project_id PK, FK
+    uuid file_id PK, FK
+    string user_id FK
+    integer created_at
+    integer updated_at
+  }
+  project_sub_agents {
+    uuid project_id PK, FK
+    uuid agent_id PK, FK
+    string user_id FK
+    boolean sub_agent FK
+    integer created_at
+    integer updated_at
+  }
+  projects {
+    string user_id FK
+    string name
+    text description
+    text system_prompt
+    string accent
+    integer context_revision
+    text goal
+    date goal_target_date
+    json areas
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  user_files ||--o{ project_files : "file_id"
+  projects ||--o{ project_files : "project_id"
+  projects ||--o{ project_files : "user_id"
+  user_files ||--o{ project_files : "user_id"
+  agent_profiles ||--o{ project_sub_agents : "agent_id"
+  projects ||--o{ project_sub_agents : "project_id"
+  agent_profiles ||--o{ project_sub_agents : "sub_agent"
+  agent_profiles ||--o{ project_sub_agents : "user_id"
+  projects ||--o{ project_sub_agents : "user_id"
+  users ||--o{ projects : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `project_files` | [`ProjectFileModel`](../../../../apps/backend/asterism/domains/projects/models.py) |
+| `project_sub_agents` | [`ProjectSubAgentModel`](../../../../apps/backend/asterism/domains/projects/models.py) |
+| `projects` | [`ProjectModel`](../../../../apps/backend/asterism/domains/projects/models.py) |

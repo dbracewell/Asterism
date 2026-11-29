@@ -18,9 +18,12 @@ code changes. Don't edit anything under `generated/` by hand.
 2. [Frontend module map](generated/frontend.md): the top-level folders,
    every screen with the features its page uses, and how the 21 features
    depend on each other.
-3. One page per [backend domain](generated/backend.md#domains) or
+3. [Data model](generated/data-model.md): which domain owns each of the
+   backend's tables, and the foreign keys between domains.
+4. One page per [backend domain](generated/backend.md#domains) or
    [frontend feature](generated/frontend.md#features): its dependency graph,
-   and its modules or files with a one-line summary of each.
+   its modules or files with a one-line summary of each, and for a backend
+   domain an ER diagram of its tables.
 
 Then read the architecture guide for the part you're changing.
 
@@ -47,8 +50,9 @@ to the file.
 
 ## Keeping them current
 
-`pnpm docs:check`, which CI runs, fails when a generated page is out of date.
-It names the stale pages. To fix it, run:
+`pnpm docs:check`, which CI runs, checks every link in `docs/`, parses every
+Mermaid diagram with the same `mermaid` version the app uses, and fails when a
+generated page is out of date, naming the stale pages. To fix a stale page, run:
 
 ```sh
 pnpm docs:generate
@@ -56,9 +60,10 @@ pnpm docs:generate
 
 and commit the result. A page goes stale only when the structure changes:
 a module is added, moved or removed, a docstring's first paragraph changes, or
-a new import crosses between domains or features. Ordinary edits inside a
-module don't affect it.
+a new import crosses between domains or features, or the database schema
+changes. Ordinary edits inside a module don't affect it.
 
 The generator is [`scripts/developer_docs/generate.py`](../../scripts/developer_docs/generate.py).
-It uses only the Python standard library and reads the backend with `ast`, so
-it needs no backend environment.
+It reads modules and imports with `ast`, and the database schema from
+SQLAlchemy's metadata, so it runs in the backend environment with the test
+configuration profile; the pnpm scripts set that up.

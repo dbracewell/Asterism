@@ -39,3 +39,7 @@ flowchart LR
 | [`router.py`](../../../../apps/backend/asterism/domains/learning/router.py) | Read-only catalog of server-owned learning modes; instruction text stays private. |
 | [`rubric_replies.py`](../../../../apps/backend/asterism/domains/learning/rubric_replies.py) | Parsing Draft feedback replies (US-57.1, US-57.2). |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/learning/schemas.py) |  |
+
+## Data model
+
+This domain owns no tables.

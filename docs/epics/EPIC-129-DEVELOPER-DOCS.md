@@ -50,11 +50,14 @@ other.
 
 ### US-129.2: Data model
 
-- [ ] A generated Mermaid `erDiagram` per domain from SQLAlchemy
+- [x] A generated Mermaid `erDiagram` per domain from SQLAlchemy
       `Base.metadata` (tables, key columns, foreign keys), and an overview of
       which domain owns which table.
-- [ ] The Better Auth tables are named as owned by the frontend, with a link to
+- [x] The Better Auth tables are named as owned by the frontend, with a link to
       the user identity ADR.
+- [x] `pnpm docs:check` also parses every Mermaid diagram in `docs/` with the
+      app's `mermaid`, which found and fixed two broken sequence diagrams in
+      the architecture guides.
 
 ### US-129.3: API map
 

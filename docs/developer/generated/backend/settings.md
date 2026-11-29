@@ -107,3 +107,60 @@ flowchart LR
 | [`settings_router.py`](../../../../apps/backend/asterism/domains/settings/settings_router.py) | FastAPI routes for all settings surfaces under ``/settings``. |
 | [`tool_settings.py`](../../../../apps/backend/asterism/domains/settings/tool_settings.py) | Read path for admin tool settings (enabled tools + component providers). |
 | [`user_settings.py`](../../../../apps/backend/asterism/domains/settings/user_settings.py) | Per-user settings: read, validate, upsert and delete (the ``user_settings`` table). |
+
+## Data model
+
+This domain owns 4 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  app_settings {
+    string key PK
+    json value
+    integer created_at
+    integer updated_at
+  }
+  models {
+    text name
+    text display_name
+    boolean is_active
+    integer context_window
+    boolean supports_vision
+    boolean supports_tools
+    enum tools_source
+    enum context_window_source
+    enum vision_source
+    float input_price_per_million
+    float output_price_per_million
+    uuid provider_id FK
+    uuid id PK
+  }
+  providers {
+    enum provider_type
+    string service
+    text name
+    string owner_user_id FK, UK
+    text base_url
+    encryptedtext api_key
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  user_settings {
+    string user_id PK, FK
+    string key PK
+    json value
+    integer created_at
+    integer updated_at
+  }
+  providers ||--o{ models : "provider_id"
+  users |o--o{ providers : "owner_user_id"
+  users ||--o{ user_settings : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `app_settings` | [`ApplicationSettingsModel`](../../../../apps/backend/asterism/domains/settings/models.py) |
+| `models` | [`LLMModel`](../../../../apps/backend/asterism/domains/settings/models.py) |
+| `providers` | [`ProviderModel`](../../../../apps/backend/asterism/domains/settings/models.py) |
+| `user_settings` | [`UserSettingModel`](../../../../apps/backend/asterism/domains/settings/models.py) |

@@ -106,3 +106,36 @@ flowchart LR
 | [`router.py`](../../../../apps/backend/asterism/domains/user/router.py) | HTTP endpoints for user lifecycle management (``/users``). |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/user/schemas.py) | Pydantic request/response schemas for the user domain API. |
 | [`service.py`](../../../../apps/backend/asterism/domains/user/service.py) | User lifecycle service: creation, existence checks, provisioning, deletion. |
+
+## Data model
+
+This domain owns 3 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `groups` ([groups](groups.md)).
+
+```mermaid
+erDiagram
+  account_deletion_requests {
+    string user_id PK, FK
+    integer requested_at
+  }
+  deleted_users {
+    string id PK
+  }
+  users {
+    string id PK
+    string name
+    string email
+    integer created_at
+    string group_id FK
+    text about_md
+    integer about_revision
+    integer suspended_at
+  }
+  users ||--o{ account_deletion_requests : "user_id"
+  groups ||--o{ users : "group_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `account_deletion_requests` | [`AccountDeletionRequestModel`](../../../../apps/backend/asterism/domains/user/models.py) |
+| `deleted_users` | [`DeletedUserModel`](../../../../apps/backend/asterism/domains/user/models.py) |
+| `users` | [`UserModel`](../../../../apps/backend/asterism/domains/user/models.py) |

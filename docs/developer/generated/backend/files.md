@@ -69,3 +69,38 @@ flowchart LR
 | [`service.py`](../../../../apps/backend/asterism/domains/files/service.py) | File storage use cases: uploads, reading and downloading bytes, and deletes. |
 | [`sources.py`](../../../../apps/backend/asterism/domains/files/sources.py) | Reading source files for the knowledge domain. |
 | [`store.py`](../../../../apps/backend/asterism/domains/files/store.py) | Original source storage. Keys are opaque to consumers; only this adapter resolves paths. |
+
+## Data model
+
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  user_files {
+    string user_id FK
+    string filename
+    string storage_key UK
+    string original_name
+    integer size
+    string mime_type
+    enum kind
+    string sha256
+    enum content_status
+    string content_error
+    text content_cache
+    text thumbnail
+    enum origin
+    uuid produced_chat_id
+    uuid produced_execution_id
+    uuid produced_agent_id
+    string produced_tool
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  users ||--o{ user_files : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `user_files` | [`UserFileModel`](../../../../apps/backend/asterism/domains/files/models.py) |

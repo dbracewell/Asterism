@@ -94,3 +94,171 @@ flowchart LR
 | [`summaries.py`](../../../../apps/backend/asterism/domains/study/summaries.py) | Depth-controlled summaries of project files (US-53.6, ADR-0037). |
 | [`unclear.py`](../../../../apps/backend/asterism/domains/study/unclear.py) | Turning a reflection's "still unclear" items into practice (US-58.4, ADR-0050, ADR-0067). |
 | [`weak_spots.py`](../../../../apps/backend/asterism/domains/study/weak_spots.py) | Weak spots and their practice copies (US-53.5, ADR-0036, ADR-0067). |
+
+## Data model
+
+This domain owns 9 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chat_executions` ([chat](chat.md)), `chats` ([chat](chat.md)), `messages` ([chat](chat.md)), `projects` ([projects](projects.md)), `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  study_cards {
+    string user_id FK
+    uuid deck_id FK
+    text front
+    text back
+    text citations
+    string state
+    integer step
+    float stability
+    float difficulty
+    integer due_at
+    integer last_reviewed_at
+    integer reps
+    integer lapses
+    uuid source_reflection_id
+    text source_unclear_item
+    integer flagged_unclear_at
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  study_decks {
+    string user_id FK
+    uuid project_id FK
+    string name
+    text description
+    json tags
+    uuid proposal_id
+    uuid source_chat_id
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  study_notes {
+    string user_id FK
+    uuid project_id FK
+    string kind
+    string title
+    text body
+    text citations
+    uuid model_id
+    text model_name
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  study_proposals {
+    string user_id FK
+    uuid project_id FK
+    uuid chat_id FK
+    uuid message_id FK
+    uuid execution_id FK
+    string kind
+    json payload
+    string status
+    uuid saved_id
+    integer created_at
+    integer decided_at
+    uuid id PK
+  }
+  study_quiz_answers {
+    string user_id FK
+    uuid attempt_id FK
+    uuid question_id FK
+    integer choice
+    text text
+    string verdict
+    string grader
+    text feedback
+    uuid id PK
+  }
+  study_quiz_attempts {
+    string user_id FK
+    uuid quiz_id FK
+    integer submitted_at
+    float score
+    integer question_count
+    integer ungraded_count
+    uuid grader_model_id
+    text grader_model_name
+    uuid id PK
+  }
+  study_quiz_questions {
+    string user_id FK
+    uuid quiz_id FK
+    integer position
+    string kind
+    text prompt
+    text options
+    integer correct_option
+    text rubric
+    text explanation
+    text citations
+    uuid source_question_id
+    uuid source_card_id
+    uuid id PK
+  }
+  study_quizzes {
+    string user_id FK
+    uuid project_id FK
+    string title
+    string origin
+    uuid model_id
+    text model_name
+    json tags
+    uuid proposal_id
+    uuid source_chat_id
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  study_review_logs {
+    string user_id FK
+    uuid card_id FK
+    integer rating
+    integer reviewed_at
+    string previous_state
+    integer previous_due_at
+    string state
+    integer due_at
+    float stability
+    float difficulty
+    uuid id PK
+  }
+  study_decks ||--o{ study_cards : "deck_id"
+  study_decks ||--o{ study_cards : "user_id"
+  projects ||--o{ study_decks : "project_id"
+  projects ||--o{ study_decks : "user_id"
+  projects ||--o{ study_notes : "project_id"
+  projects ||--o{ study_notes : "user_id"
+  chats ||--o{ study_proposals : "chat_id"
+  chat_executions ||--o{ study_proposals : "execution_id"
+  messages ||--o{ study_proposals : "message_id"
+  projects ||--o{ study_proposals : "project_id"
+  projects ||--o{ study_proposals : "user_id"
+  users ||--o{ study_proposals : "user_id"
+  study_quiz_attempts ||--o{ study_quiz_answers : "attempt_id"
+  study_quiz_questions ||--o{ study_quiz_answers : "question_id"
+  study_quiz_attempts ||--o{ study_quiz_answers : "user_id"
+  study_quiz_questions ||--o{ study_quiz_answers : "user_id"
+  study_quizzes ||--o{ study_quiz_attempts : "quiz_id"
+  study_quizzes ||--o{ study_quiz_attempts : "user_id"
+  study_quizzes ||--o{ study_quiz_questions : "quiz_id"
+  study_quizzes ||--o{ study_quiz_questions : "user_id"
+  projects ||--o{ study_quizzes : "project_id"
+  projects ||--o{ study_quizzes : "user_id"
+  study_cards ||--o{ study_review_logs : "card_id"
+  study_cards ||--o{ study_review_logs : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `study_cards` | [`StudyCardModel`](../../../../apps/backend/asterism/domains/study/models.py) |
+| `study_decks` | [`StudyDeckModel`](../../../../apps/backend/asterism/domains/study/models.py) |
+| `study_notes` | [`StudyNoteModel`](../../../../apps/backend/asterism/domains/study/models.py) |
+| `study_proposals` | [`StudyProposalModel`](../../../../apps/backend/asterism/domains/study/models.py) |
+| `study_quiz_answers` | [`StudyQuizAnswerModel`](../../../../apps/backend/asterism/domains/study/models.py) |
+| `study_quiz_attempts` | [`StudyQuizAttemptModel`](../../../../apps/backend/asterism/domains/study/models.py) |
+| `study_quiz_questions` | [`StudyQuizQuestionModel`](../../../../apps/backend/asterism/domains/study/models.py) |
+| `study_quizzes` | [`StudyQuizModel`](../../../../apps/backend/asterism/domains/study/models.py) |
+| `study_review_logs` | [`StudyReviewLogModel`](../../../../apps/backend/asterism/domains/study/models.py) |

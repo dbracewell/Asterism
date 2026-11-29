@@ -44,3 +44,29 @@ flowchart LR
 | [`router.py`](../../../../apps/backend/asterism/domains/reflections/router.py) | Authenticated, owner-only reflection records and draft suggestions (US-58.2). |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/reflections/schemas.py) | Reflection API contracts (US-58.2, ADR-0048). |
 | [`service.py`](../../../../apps/backend/asterism/domains/reflections/service.py) | Reflection lifecycle and partitioned reads (US-58.2, ADR-0048). |
+
+## Data model
+
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chats` ([chat](chat.md)), `projects` ([projects](projects.md)), `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  reflections {
+    string user_id FK
+    uuid project_id FK
+    uuid chat_id FK
+    text learned
+    text unclear
+    integer revision
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  chats |o--o{ reflections : "chat_id"
+  projects |o--o{ reflections : "project_id"
+  users ||--o{ reflections : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `reflections` | [`ReflectionModel`](../../../../apps/backend/asterism/domains/reflections/models.py) |

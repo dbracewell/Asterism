@@ -97,3 +97,67 @@ flowchart LR
 | [`skill_inputs.py`](../../../../apps/backend/asterism/domains/agent/skill_inputs.py) | Typed instruction inputs; no storage or capability authorization lives here. |
 | [`tool_dispatch.py`](../../../../apps/backend/asterism/domains/agent/tool_dispatch.py) | Tool dispatch for the agent loop: authorization, running tool calls, and direct image requests. |
 | [`user_response_queue.py`](../../../../apps/backend/asterism/domains/agent/user_response_queue.py) |  |
+
+## Data model
+
+This domain owns 3 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `messages` ([chat](chat.md)), `models` ([settings](settings.md)), `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  agent_profiles {
+    string user_id FK
+    uuid model_id FK
+    boolean sub_agent
+    text name
+    text description
+    text system_prompt
+    integer config_revision
+    integer general_sub_agents_revision
+    integer max_steps
+    json chat_parameters
+    json tools
+    uuid id PK
+  }
+  general_sub_agents {
+    string user_id PK, FK
+    uuid agent_id PK, FK
+    integer position
+    boolean sub_agent FK
+    integer created_at
+    integer updated_at
+  }
+  sub_agent_traces {
+    json context_provenance
+    json prompt_provenance
+    string user_id FK
+    uuid parent_message_id FK
+    uuid sub_agent_id FK
+    text sub_agent_name
+    text task_digest
+    text caller_context_digest
+    json message_roles
+    text result_digest
+    integer step_count
+    integer total_tokens
+    integer elapsed_ms
+    string delegation_scope
+    integer depth
+    integer created_at
+    integer updated_at
+    uuid id PK
+  }
+  models |o--o{ agent_profiles : "model_id"
+  users ||--o{ agent_profiles : "user_id"
+  agent_profiles ||--o{ general_sub_agents : "agent_id"
+  agent_profiles ||--o{ general_sub_agents : "sub_agent"
+  agent_profiles ||--o{ general_sub_agents : "user_id"
+  messages |o--o{ sub_agent_traces : "parent_message_id"
+  agent_profiles ||--o{ sub_agent_traces : "sub_agent_id"
+  users ||--o{ sub_agent_traces : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `agent_profiles` | [`AgentProfileModel`](../../../../apps/backend/asterism/domains/agent/models.py) |
+| `general_sub_agents` | [`GeneralSubAgentModel`](../../../../apps/backend/asterism/domains/agent/models.py) |
+| `sub_agent_traces` | [`SubAgentTraceModel`](../../../../apps/backend/asterism/domains/agent/models.py) |

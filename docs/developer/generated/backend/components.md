@@ -49,3 +49,7 @@ flowchart LR
 | [`registry.py`](../../../../apps/backend/asterism/domains/components/registry.py) |  |
 | [`router.py`](../../../../apps/backend/asterism/domains/components/router.py) |  |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/components/schemas.py) |  |
+
+## Data model
+
+This domain owns no tables.
