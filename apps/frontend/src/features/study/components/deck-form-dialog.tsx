@@ -23,9 +23,13 @@ import { useState } from "react";
 import { formatTags, parseTags, tagProblem } from "../lib/tags";
 import { TagsField } from "./tags";
 import { errorDetail } from "@/lib/utils";
+import { zStudyDeckCreate } from "@/lib/client/zod.gen";
+import { schemaMax } from "@/lib/schema-limits";
 
-export const DECK_NAME_MAX = 120;
-export const DECK_DESCRIPTION_MAX = 2000;
+export const DECK_NAME_MAX = schemaMax(zStudyDeckCreate.shape.name);
+export const DECK_DESCRIPTION_MAX = schemaMax(
+  zStudyDeckCreate.shape.description,
+);
 
 /** Creates a deck when `deck` is absent, otherwise edits its name and description. */
 export function DeckFormDialog({

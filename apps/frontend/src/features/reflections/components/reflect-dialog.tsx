@@ -25,10 +25,12 @@ import { useRouter } from "next/navigation";
 import { reflectionMutationInvalidates, reflectionsHref } from "../queries";
 import { HelpTopic } from "@/features/help/components/help-topic";
 import { errorDetail } from "@/lib/utils";
+import { zReflectionCreate } from "@/lib/client/zod.gen";
+import { schemaMax } from "@/lib/schema-limits";
 
 export const LEARNED_PROMPT = "What did I learn?";
 export const UNCLEAR_PROMPT = "What's still unclear?";
-export const MAX_REFLECTION_CHARS = 2000;
+export const MAX_REFLECTION_CHARS = schemaMax(zReflectionCreate.shape.learned);
 
 /**
  * Reflect at the end of a session (US-58.2): two short prompts, an optional

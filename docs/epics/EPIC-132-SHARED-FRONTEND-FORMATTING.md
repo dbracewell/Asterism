@@ -1,6 +1,6 @@
 # EPIC-132: Shared frontend formatting and limits
 
-Status: in progress (US-132.1 and US-132.2 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+Status: complete pending confirmation (US-132.1 to US-132.3 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
 (2026-11-29), section 3 items 4 to 7 and section 4 item 1.
 
 ## Objective
@@ -78,11 +78,23 @@ selector's own option layout keeps its styled parts.
 
 ### US-132.3: Validation limits from the generated schemas
 
-- [ ] A small helper reads a string or array maximum from a generated zod
+- [x] A small helper reads a string or array maximum from a generated zod
       schema field.
-- [ ] The `*_MAX` constants listed in the audit, `parseCompactionDraft`,
+- [x] The `*_MAX` constants listed in the audit, `parseCompactionDraft`,
       `parseBudget` and the template `LIMITS` read their bounds from
       `lib/client/zod.gen.ts`, keeping their own messages; cross-field template
       checks stay hand-written.
-- [ ] A test fails if a limit the UI shows differs from the schema.
-- [ ] Lint, typecheck and tests pass.
+- [x] A test fails if a limit the UI shows differs from the schema.
+- [x] Lint, typecheck and tests pass.
+
+Outcome (2026-11-29): `lib/schema-limits.ts` reads `schemaMax`, `schemaMin`
+and `elementOf` from the generated schemas' check definitions (through
+`.optional()`, `.nullish()` and `.default()`), and throws when a field has no
+such bound. About you, groups, budgets, compaction, decks, cards, notes,
+quizzes, tags, reflections, invites and the template and rubric `LIMITS` read
+their bounds from `lib/client/zod.gen.ts`; the second `CARD_SIDE_MAX` copy
+imports the first. Four stay constants with a comment, because the backend
+checks them in validators the schema doesn't carry: the memory text limit (the
+schema's raw bound is twice it), tag length, study-plan days and the template
+and rubric encoded size. `lib/schema-limits.test.ts` pins every derived value,
+so a limit read from the wrong field, or a backend change, shows up there.

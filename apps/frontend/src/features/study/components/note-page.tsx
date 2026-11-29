@@ -33,8 +33,10 @@ import { NOTE_TITLE_MAX } from "./save-note";
 import { errorDetail } from "@/lib/utils";
 import { formatDate, fromSeconds } from "@/lib/relative-time";
 import { useTimeZone } from "@/features/auth/components/user-context";
+import { zStudyNoteCreate } from "@/lib/client/zod.gen";
+import { schemaMax } from "@/lib/schema-limits";
 
-export const NOTE_BODY_MAX = 100_000;
+export const NOTE_BODY_MAX = schemaMax(zStudyNoteCreate.shape.body);
 
 export function noteDescription(note: StudyNoteSummary, timeZone?: string) {
   const kind = note.kind === "summary" ? "Summary" : "Study guide";

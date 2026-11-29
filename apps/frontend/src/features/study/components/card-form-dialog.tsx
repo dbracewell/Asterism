@@ -25,8 +25,10 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { errorDetail } from "@/lib/utils";
+import { zStudyCardCreate } from "@/lib/client/zod.gen";
+import { schemaMax } from "@/lib/schema-limits";
 
-export const CARD_SIDE_MAX = 4000;
+export const CARD_SIDE_MAX = schemaMax(zStudyCardCreate.shape.front);
 
 /**
  * Adds a card when `card` is absent, otherwise edits its front and back.

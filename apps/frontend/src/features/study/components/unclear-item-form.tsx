@@ -10,8 +10,7 @@ import { studyUnclearCardCreateMutation } from "@/lib/client/@tanstack/react-que
 import { errorDetail } from "@/lib/utils";
 import { useMutation } from "@tanstack/react-query";
 import { useId, useState } from "react";
-
-const CARD_SIDE_MAX = 4000;
+import { CARD_SIDE_MAX } from "./card-form-dialog";
 
 /**
  * One "still unclear" item from a reflection (ADR-0050, ADR-0067). It becomes

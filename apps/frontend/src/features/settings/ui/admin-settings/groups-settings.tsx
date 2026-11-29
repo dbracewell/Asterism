@@ -31,8 +31,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { errorDetail } from "@/lib/utils";
 import { formatNumber, formatPlural } from "@/lib/formatters";
+import { zGroupCreate } from "@/lib/client/zod.gen";
+import { schemaMax } from "@/lib/schema-limits";
 
-const MAX_NAME = 80;
+const MAX_NAME = schemaMax(zGroupCreate.shape.name);
 
 type Choice = { id: string; label: string; detail?: string; enabled: boolean };
 

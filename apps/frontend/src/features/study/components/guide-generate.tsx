@@ -26,6 +26,7 @@ import { StudyModelField, useStudyModel } from "./source-fields";
 import { PendingStatus } from "./pending-status";
 import { errorDetail } from "@/lib/utils";
 
+// Checked by a backend validator (study/schemas.py MAX_GUIDE_DAYS), not the schema.
 export const MAX_GUIDE_DAYS = 60;
 
 export function guideLinkHref(projectId: string, link: StudyGuideLink) {

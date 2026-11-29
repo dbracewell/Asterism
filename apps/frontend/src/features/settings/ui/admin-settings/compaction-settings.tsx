@@ -35,6 +35,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { errorDetail } from "@/lib/utils";
 import { modelProviderLabel } from "@/components/settings/model-identity";
+import { zCompactionSettings } from "@/lib/client/zod.gen";
+import { schemaMax, schemaMin } from "@/lib/schema-limits";
+import { formatNumber } from "@/lib/formatters";
 
 const CHAT_MODEL = "chat-model";
 
@@ -56,20 +59,38 @@ const toDraft = (settings: CompactionSettings): Draft => ({
 const wholeNumber = (value: string) =>
   /^\d+$/.test(value.trim()) ? Number(value) : NaN;
 
+const COMPACTION = zCompactionSettings.shape;
+const THRESHOLD = {
+  min: Math.round(schemaMin(COMPACTION.threshold) * 100),
+  max: Math.round(schemaMax(COMPACTION.threshold) * 100),
+};
+const TAIL = {
+  min: schemaMin(COMPACTION.tail_turns),
+  max: schemaMax(COMPACTION.tail_turns),
+};
+const FALLBACK = {
+  min: schemaMin(COMPACTION.fallback_context_window),
+  max: schemaMax(COMPACTION.fallback_context_window),
+};
+
 /** The settings a draft describes, or the first problem with it. */
 export const parseCompactionDraft = (
   draft: Draft,
 ): { settings: CompactionSettings } | { error: string } => {
   const threshold = wholeNumber(draft.threshold);
-  if (!(threshold >= 50 && threshold <= 95))
-    return { error: "Compact at must be between 50% and 95%." };
-  const tail = wholeNumber(draft.tailTurns);
-  if (!(tail >= 1 && tail <= 20))
-    return { error: "Recent turns kept must be between 1 and 20." };
-  const fallback = wholeNumber(draft.fallbackWindow);
-  if (!(fallback >= 2048 && fallback <= 10_000_000))
+  if (!(threshold >= THRESHOLD.min && threshold <= THRESHOLD.max))
     return {
-      error: "Fallback context window must be between 2,048 and 10,000,000.",
+      error: `Compact at must be between ${THRESHOLD.min}% and ${THRESHOLD.max}%.`,
+    };
+  const tail = wholeNumber(draft.tailTurns);
+  if (!(tail >= TAIL.min && tail <= TAIL.max))
+    return {
+      error: `Recent turns kept must be between ${TAIL.min} and ${TAIL.max}.`,
+    };
+  const fallback = wholeNumber(draft.fallbackWindow);
+  if (!(fallback >= FALLBACK.min && fallback <= FALLBACK.max))
+    return {
+      error: `Fallback context window must be between ${formatNumber(FALLBACK.min)} and ${formatNumber(FALLBACK.max)}.`,
     };
   return {
     settings: {

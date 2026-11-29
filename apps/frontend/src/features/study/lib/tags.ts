@@ -1,4 +1,8 @@
-export const MAX_TAGS = 8;
+import { zStudyDeckCreate } from "@/lib/client/zod.gen";
+import { schemaMax } from "@/lib/schema-limits";
+export const MAX_TAGS = schemaMax(zStudyDeckCreate.shape.tags);
+// The backend checks tag length in a validator (study/schemas.py MAX_TAG_CHARS),
+// so the schema doesn't carry it.
 export const MAX_TAG_CHARS = 40;
 
 /**

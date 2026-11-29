@@ -26,9 +26,11 @@ import type { AboutYou } from "@/lib/client";
 import { userAboutUpdateMutation } from "@/lib/client/@tanstack/react-query.gen";
 import { errorDetail } from "@/lib/utils";
 import { formatNumber } from "@/lib/formatters";
+import { zAboutYouUpdate } from "@/lib/client/zod.gen";
+import { schemaMax } from "@/lib/schema-limits";
 
 /** The backend limit, counted in characters (code points). */
-export const ABOUT_MAX_CHARACTERS = 16000;
+export const ABOUT_MAX_CHARACTERS = schemaMax(zAboutYouUpdate.shape.about_md);
 
 /**
  * Your Asterism: what Asterism knows about you (About you) and your usage
