@@ -22,6 +22,7 @@ import {
   studyProposalSaveMutation,
 } from "@/lib/client/@tanstack/react-query.gen";
 import { errorDetail } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
 
 /** The agent's study draft tools (EPIC-98). Results carry the draft id, never its text. */
 export const STUDY_TOOLS = new Set(["propose_deck", "propose_quiz"]);
@@ -178,12 +179,12 @@ function ProposalBody({ proposal }: { proposal: StudyProposal }) {
         </>
       )}
       {(save.error || dismiss.error) && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(
             save.error ?? dismiss.error,
             "That didn't work. Reload the chat and try again.",
           )}
-        </p>
+        </InlineError>
       )}
     </section>
   );

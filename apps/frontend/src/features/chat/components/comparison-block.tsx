@@ -32,6 +32,8 @@ import { turnStepsEndingAt } from "../lib/run-usage";
 import { MessageItem } from "./message/message-item";
 import { StreamingIndicator } from "./message/streaming-indicator";
 import { RunDiffDialog } from "./run-diff-dialog";
+import { InlineError } from "@/components/inline-error";
+import { LoadingState } from "@/components/loading-skeletons";
 
 type ComparisonBlockProps = {
   chatId: string;
@@ -72,18 +74,19 @@ export function ComparisonBlock(props: ComparisonBlockProps) {
   if (query.error && !query.data)
     return (
       <QueryError
-        error={query.error}
+        query={query}
+
         message="This comparison couldn't be loaded."
-        retry={query.refetch}
-        isRetrying={query.isFetching}
       />
     );
   if (!query.data)
     return (
-      <div className="mb-5 flex flex-col gap-3" aria-busy="true">
-        <Skeleton className="ml-auto h-10 w-2/3" />
-        <Skeleton className="h-32 w-full" />
-      </div>
+      <LoadingState label="Loading comparison" className="mb-5">
+        <div className="flex flex-col gap-3">
+          <Skeleton className="ml-auto h-10 w-2/3" />
+          <Skeleton className="h-32 w-full" />
+        </div>
+      </LoadingState>
     );
   const { columns, active_index: activeIndex } = query.data;
   const prompt = columns[0].request;
@@ -337,9 +340,9 @@ function Column({
         )}
       </footer>
       {activate.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           This answer couldn&apos;t be selected. Reload and try again.
-        </p>
+        </InlineError>
       )}
     </article>
   );

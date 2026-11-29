@@ -29,6 +29,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { HelpTopic } from "@/features/help/components/help-topic";
 import { errorDetail } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
 
 const PAGE = { page: 1, page_size: 100 };
 // Mirrors the pack format limits (ADR-0051).
@@ -218,12 +219,12 @@ function ExportPackForm({
         />
       </div>
       {exportPack.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(
             exportPack.error,
             "Could not build the pack. Reload and retry.",
           )}
-        </p>
+        </InlineError>
       )}
       <DialogFooter>
         <Button variant="outline" onClick={onClose} disabled={pending}>
@@ -292,10 +293,9 @@ function PickList({
       )}
       {!!query.error && (
         <QueryError
-          error={query.error}
+          query={query}
+
           message={`Could not load ${title.toLowerCase()}.`}
-          retry={query.refetch}
-          isRetrying={query.isFetching}
         />
       )}
       {items?.length === 0 && (

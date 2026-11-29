@@ -35,6 +35,7 @@ import { useId, useState } from "react";
 import { questionCountLabel } from "../lib/quiz";
 import { TopicRow } from "./topic-row";
 import { UnclearItemForm } from "./unclear-item-form";
+import { InlineError } from "@/components/inline-error";
 
 /** The section's anchor, so other pages can link to it. */
 export const PROGRESS_ANCHOR = "progress";
@@ -150,22 +151,21 @@ export function ProjectProgress({ projectId }: { projectId: string }) {
         </p>
       )}
       {practice.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(
             practice.error,
             "Could not build a practice quiz. Try again.",
           )}
-        </p>
+        </InlineError>
       )}
       {progress.isPending && (
         <ListSkeleton label="Loading progress" rows={3} detail />
       )}
       {progress.error && (
         <QueryError
-          error={progress.error}
+          query={progress}
+
           message="Could not load progress."
-          retry={progress.refetch}
-          isRetrying={progress.isFetching}
         />
       )}
       {data && (

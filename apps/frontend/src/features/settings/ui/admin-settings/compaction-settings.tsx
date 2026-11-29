@@ -38,6 +38,7 @@ import { modelProviderLabel } from "@/components/settings/model-identity";
 import { zCompactionSettings } from "@/lib/client/zod.gen";
 import { schemaMax, schemaMin } from "@/lib/schema-limits";
 import { formatNumber } from "@/lib/formatters";
+import { InlineError } from "@/components/inline-error";
 
 const CHAT_MODEL = "chat-model";
 
@@ -146,10 +147,9 @@ function CompactionForm() {
   if (!policy.data || !current || !parsed)
     return policy.isError ? (
       <QueryError
-        error={policy.error}
+        query={policy}
+
         message="Context compaction settings could not be loaded."
-        retry={() => policy.refetch()}
-        isRetrying={policy.isFetching}
       />
     ) : (
       <Spinner />
@@ -265,16 +265,8 @@ function CompactionForm() {
           </FieldDescription>
         </Field>
       </SettingsSection>
-      {"error" in parsed && dirty && (
-        <p role="alert" className="text-destructive text-sm">
-          {parsed.error}
-        </p>
-      )}
-      {update.isError && (
-        <p role="alert" className="text-destructive text-sm">
-          {errorText}
-        </p>
-      )}
+      {"error" in parsed && dirty && <InlineError>{parsed.error}</InlineError>}
+      {update.isError && <InlineError>{errorText}</InlineError>}
       <SettingsSaveBar
         dirty={dirty}
         status={saved ? "Context compaction settings saved." : undefined}

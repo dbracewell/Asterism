@@ -1,7 +1,7 @@
 "use client";
 
 import { COMPOSER_CHIP } from "../lib/composer-chip";
-import { ComposerNotice } from "./composer-notice";
+import { ComposerNotice, ComposerRetryNotice } from "./composer-notice";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -115,18 +115,12 @@ export function LearningModePicker({
         </SelectContent>
       </Select>
       {query.error && (
-        <ComposerNotice role="alert" className="text-destructive">
-          Could not load learning modes.
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={query.isFetching}
-            onClick={() => void query.refetch()}
-          >
-            Retry modes
-          </Button>
-        </ComposerNotice>
+        <ComposerRetryNotice
+          message="Could not load learning modes."
+          retryLabel="Retry modes"
+          retry={query.refetch}
+          isRetrying={query.isFetching}
+        />
       )}
     </>
   );

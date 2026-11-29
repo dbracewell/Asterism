@@ -24,6 +24,7 @@ import { errorDetail } from "@/lib/utils";
 import { formatPlural } from "@/lib/formatters";
 import { useTimeZone } from "@/features/auth/components/user-context";
 import { formatDate, fromSeconds } from "@/lib/relative-time";
+import { InlineError } from "@/components/inline-error";
 
 /** Publish one of the educator's projects as the class course (US-60.3). */
 export function CoursePublisher({ classId }: { classId: string }) {
@@ -65,10 +66,9 @@ export function CoursePublisher({ classId }: { classId: string }) {
       </p>
       {projects.error && (
         <QueryError
-          error={projects.error}
+          query={projects}
+
           message="Could not load your projects."
-          retry={projects.refetch}
-          isRetrying={projects.isFetching}
         />
       )}
       <form
@@ -120,17 +120,16 @@ export function CoursePublisher({ classId }: { classId: string }) {
           Publish version {next}
         </Button>
         {publish.error && (
-          <p role="alert" className="text-destructive text-sm">
+          <InlineError>
             {errorDetail(publish.error, "Could not publish the course.")}
-          </p>
+          </InlineError>
         )}
       </form>
       {versions.error && (
         <QueryError
-          error={versions.error}
+          query={versions}
+
           message="Could not load course versions."
-          retry={versions.refetch}
-          isRetrying={versions.isFetching}
         />
       )}
       {versions.data && versions.data.items.length > 0 && (

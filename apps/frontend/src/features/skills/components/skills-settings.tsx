@@ -99,10 +99,9 @@ function OwnedSkillsSettings({ owner }: { owner: string }) {
         </Field>
         {assignment.assignments.error && (
           <QueryError
-            error={assignment.assignments.error}
+            query={assignment.assignments}
+
             message="Could not load which skills are assigned to your main agent."
-            retry={assignment.assignments.refetch}
-            isRetrying={assignment.assignments.isFetching}
           />
         )}
         {assignment.mutation.error && (
@@ -116,14 +115,13 @@ function OwnedSkillsSettings({ owner }: { owner: string }) {
         )}
         {skills.error && (
           <QueryError
-            error={skills.error}
+            query={skills}
+
             message={
               skills.data
                 ? "Could not refresh skills. Showing saved results."
                 : "Could not load skills."
             }
-            retry={skills.refetch}
-            isRetrying={skills.isFetching}
           />
         )}
         {skills.data?.total === 0 && (

@@ -160,10 +160,9 @@ function ProjectMembershipActions({ projectId }: { projectId: string }) {
       )}
       {project.error && (
         <QueryError
-          error={project.error}
+          query={project}
+
           message="Could not load project membership revision."
-          retry={project.refetch}
-          isRetrying={project.isFetching}
         />
       )}
     </FileManager.RibbonSection>
@@ -268,10 +267,9 @@ function AddSelection({
       )}
       {project.error && (
         <QueryError
-          error={project.error}
+          query={project}
+
           message="Could not load project."
-          retry={project.refetch}
-          isRetrying={project.isFetching}
         />
       )}
     </FileManager.RibbonSection>

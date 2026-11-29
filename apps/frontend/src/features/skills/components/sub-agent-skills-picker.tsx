@@ -18,6 +18,7 @@ import { useId, useState } from "react";
 import { skillsListOptions } from "../queries";
 import { useOwnerFeature } from "@/features/availability/queries";
 import { Pager, useClampedPage } from "@/components/pager";
+import { InlineError } from "@/components/inline-error";
 
 const PAGE_SIZE = 10;
 const MAX_SKILLS = 100;
@@ -76,10 +77,10 @@ export function SubAgentSkillsPicker({
         </p>
       )}
       {modelSupportsTools === false && selected.length > 0 && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           The chosen model doesn&apos;t support tools, so this sub-agent
           can&apos;t load its skills. Choose a model that supports tools.
-        </p>
+        </InlineError>
       )}
       {loading && <ListSkeleton label="Loading assigned skills…" rows={2} />}
       {!!error && (
@@ -109,10 +110,9 @@ export function SubAgentSkillsPicker({
       {skills.isPending && <ListSkeleton label="Loading skills…" rows={3} />}
       {skills.error && (
         <QueryError
-          error={skills.error}
+          query={skills}
+
           message="Could not load your skills."
-          retry={() => void skills.refetch()}
-          isRetrying={skills.isFetching}
         />
       )}
       {skills.data?.total === 0 && (

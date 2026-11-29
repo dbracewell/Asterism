@@ -30,6 +30,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { MessageSquareTextIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { formatPlural } from "@/lib/formatters";
+import { InlineError } from "@/components/inline-error";
 
 /**
  * Opens the learner's draft with the feedback's comments pinned to the
@@ -130,10 +131,9 @@ function DraftReviewDialog({
         {review.isPending && <FormSkeleton label="Loading draft…" fields={3} />}
         {review.error && (
           <QueryError
-            error={review.error}
+            query={review}
+
             message="Could not load the draft."
-            retry={review.refetch}
-            isRetrying={review.isFetching}
           />
         )}
         {review.data && (
@@ -163,9 +163,7 @@ function DraftReviewDialog({
               className="flex min-w-0 flex-col gap-3 lg:overflow-y-auto lg:pr-1"
             >
               {update.error && (
-                <p role="alert" className="text-destructive text-sm">
-                  Could not update the comment. Retry.
-                </p>
+                <InlineError>Could not update the comment. Retry.</InlineError>
               )}
               <ol className="flex flex-col gap-2">
                 {anchored.map((comment) => (

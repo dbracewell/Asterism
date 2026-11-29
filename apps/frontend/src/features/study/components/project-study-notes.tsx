@@ -53,14 +53,13 @@ export function ProjectStudyNotes({ projectId }: { projectId: string }) {
       {notes.isPending && <ListSkeleton label="Loading notes" rows={2} />}
       {notes.error && (
         <QueryError
-          error={notes.error}
+          query={notes}
+
           message={
             notes.data
               ? "Could not refresh notes. Showing saved results."
               : "Could not load notes."
           }
-          retry={notes.refetch}
-          isRetrying={notes.isFetching}
         />
       )}
       {notes.data &&

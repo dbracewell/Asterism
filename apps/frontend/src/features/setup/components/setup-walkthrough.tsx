@@ -23,6 +23,7 @@ import Link from "next/link";
 import { SETUP_STEPS, type SetupStep } from "../steps";
 import { SetupDraftProvider, useSetupDrafts } from "../setup-draft";
 import { nextStep, stepGuideHref } from "../walkthrough";
+import { InlineError } from "@/components/inline-error";
 
 const STATE_LABEL = { done: "Reviewed", skipped: "Skipped" } as const;
 
@@ -72,10 +73,9 @@ function Walkthrough({ panes }: { panes: Record<string, ReactNode> }) {
   if (!progress.data)
     return progress.isError ? (
       <QueryError
-        error={progress.error}
+        query={progress}
+
         message="Setup progress could not be loaded."
-        retry={() => progress.refetch()}
-        isRetrying={progress.isFetching}
       />
     ) : (
       <Spinner />
@@ -205,15 +205,15 @@ function Walkthrough({ panes }: { panes: Record<string, ReactNode> }) {
                 </p>
               )}
               {saveDrafts.isError && (
-                <p role="alert" className="text-destructive text-sm">
+                <InlineError>
                   Your changes could not be saved, so this step is still open.
                   The pane below says what went wrong.
-                </p>
+                </InlineError>
               )}
               {record.isError && (
-                <p role="alert" className="text-destructive text-sm">
+                <InlineError>
                   {errorMessage(record.error, "The step could not be saved.")}
-                </p>
+                </InlineError>
               )}
             </section>
             <div className="min-w-0">

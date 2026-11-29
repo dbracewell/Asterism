@@ -78,10 +78,9 @@ export function SkillEditorDialog(props: Props) {
             <FormSkeleton label="Loading skill…" fields={2} />
           ) : (
             <QueryError
-              error={detail.error}
+              query={detail}
+
               message="Could not load skill."
-              retry={detail.refetch}
-              isRetrying={detail.isFetching}
             />
           )}
         </DialogContent>

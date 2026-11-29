@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { createContext, useContext, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
@@ -23,4 +24,32 @@ export function ComposerNotice({ className, ...props }: ComponentProps<"div">) {
     />
   );
   return slot ? createPortal(notice, slot) : notice;
+}
+
+/** A picker's failed load, compact enough for the composer, with a Retry button. */
+export function ComposerRetryNotice({
+  message,
+  retryLabel,
+  retry,
+  isRetrying,
+}: {
+  message: string;
+  retryLabel: string;
+  retry: () => unknown;
+  isRetrying: boolean;
+}) {
+  return (
+    <ComposerNotice role="alert" className="text-destructive">
+      {message}
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        disabled={isRetrying}
+        onClick={() => void retry()}
+      >
+        {retryLabel}
+      </Button>
+    </ComposerNotice>
+  );
 }

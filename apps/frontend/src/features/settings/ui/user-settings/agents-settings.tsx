@@ -97,10 +97,9 @@ export const AgentsSettings = () => {
         {main.isPending && <FormSkeleton label="Loading main configuration…" />}
         {main.isError && (
           <QueryError
-            error={main.error}
+            query={main}
+
             message="Could not load main configuration."
-            retry={() => void main.refetch()}
-            isRetrying={main.isRefetching}
           />
         )}
         {main.data && <GeneralSubAgents />}
@@ -127,10 +126,9 @@ export const AgentsSettings = () => {
           )}
           {agents.isError && (
             <QueryError
-              error={agents.error}
+              query={agents}
+
               message="Could not load sub-agents."
-              retry={() => void agents.refetch()}
-              isRetrying={agents.isRefetching}
             />
           )}
           {agents.data?.total === 0 && (
@@ -142,10 +140,9 @@ export const AgentsSettings = () => {
           )}
           {models.isError && (
             <QueryError
-              error={models.error}
+              query={models}
+
               message="Could not load model names."
-              retry={() => void models.refetch()}
-              isRetrying={models.isRefetching}
             />
           )}
           {subAgents.length > 0 && (

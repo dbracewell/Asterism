@@ -27,6 +27,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { type ReactNode, useId, useState } from "react";
+import { InlineError } from "@/components/inline-error";
 
 type BooleanPolicy = { enabled?: boolean };
 
@@ -114,10 +115,9 @@ function BooleanAdminPolicyForm<
   if (!policy.data)
     return policy.isError ? (
       <QueryError
-        error={policy.error}
+        query={policy}
+
         message={`${name} could not be loaded.`}
-        retry={() => policy.refetch()}
-        isRetrying={policy.isFetching}
       />
     ) : (
       <Spinner />
@@ -126,10 +126,9 @@ function BooleanAdminPolicyForm<
     <SettingsPane title={title} description={description}>
       {policy.isError && (
         <QueryError
-          error={policy.error}
+          query={policy}
+
           message={`Could not refresh the ${policyName}. Your selection is kept; retry before saving.`}
-          retry={() => policy.refetch()}
-          isRetrying={policy.isFetching}
         />
       )}
       <SettingsSection title={sectionTitle} description={sectionDescription}>
@@ -153,12 +152,12 @@ function BooleanAdminPolicyForm<
         </FieldGroup>
       </SettingsSection>
       {update.isError && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorMessage(
             update.error,
             `${name} could not be saved. Retry when administrator access is available.`,
           )}
-        </p>
+        </InlineError>
       )}
       <SettingsSaveBar
         dirty={dirty}

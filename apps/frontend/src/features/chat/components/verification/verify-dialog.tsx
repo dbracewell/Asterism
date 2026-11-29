@@ -23,6 +23,7 @@ import { useMutation } from "@tanstack/react-query";
 import { ShieldCheckIcon } from "lucide-react";
 import { useState } from "react";
 import { errorDetail } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
 
 /** Claims checked per pass; mirrors the server limit (MAX_VERIFY_CLAIMS). */
 export const VERIFY_CLAIM_LIMIT = 12;
@@ -143,9 +144,9 @@ function VerifyForm({
         </PendingStatus>
       )}
       {verify.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(verify.error, "Could not verify. Try again.")}
-        </p>
+        </InlineError>
       )}
       <DialogFooter>
         <Button type="submit" disabled={!choice.model || verify.isPending}>

@@ -39,6 +39,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { errorMessage } from "@/lib/utils";
 import { formatGigabytes } from "@/lib/formatters";
+import { InlineError } from "@/components/inline-error";
 
 const DEVICE_LABELS: Record<string, string> = {
   auto: "Automatic",
@@ -86,10 +87,9 @@ export function LocalImageModels() {
       <SettingsSection title="Local models">
         {overview.isError ? (
           <QueryError
-            error={overview.error}
+            query={overview}
+
             message="The local model list could not be loaded."
-            retry={() => overview.refetch()}
-            isRetrying={overview.isFetching}
           />
         ) : (
           <Spinner />
@@ -174,9 +174,9 @@ export function LocalImageModels() {
         </p>
       )}
       {failure && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorMessage(failure, "The local model could not be changed.")}
-        </p>
+        </InlineError>
       )}
       <ul aria-label="Local models" className="min-w-0 divide-y border-y">
         {models.map((model) => {
@@ -225,9 +225,9 @@ export function LocalImageModels() {
                 </div>
               )}
               {model.download.status === "failed" && (
-                <p role="alert" className="text-destructive text-sm">
+                <InlineError>
                   {model.download.error ?? "The download failed."}
-                </p>
+                </InlineError>
               )}
               <div className="flex flex-wrap gap-2">
                 {busy(model) ? (

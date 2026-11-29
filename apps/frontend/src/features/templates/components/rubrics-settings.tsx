@@ -71,10 +71,9 @@ function OwnedRubricsSettings({ owner }: { owner: string }) {
         )}
         {bundled.error && (
           <QueryError
-            error={bundled.error}
+            query={bundled}
+
             message="Could not load bundled rubrics."
-            retry={bundled.refetch}
-            isRetrying={bundled.isFetching}
           />
         )}
         {bundled.data && (
@@ -119,14 +118,13 @@ function OwnedRubricsSettings({ owner }: { owner: string }) {
         )}
         {rubrics.error && (
           <QueryError
-            error={rubrics.error}
+            query={rubrics}
+
             message={
               rubrics.data
                 ? "Could not refresh rubrics. Showing saved results."
                 : "Could not load your rubrics."
             }
-            retry={rubrics.refetch}
-            isRetrying={rubrics.isFetching}
           />
         )}
         {rubrics.data?.total === 0 && (

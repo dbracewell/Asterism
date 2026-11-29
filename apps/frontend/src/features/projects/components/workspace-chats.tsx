@@ -49,14 +49,13 @@ export function WorkspaceChats({
       {chats.isPending && <ListSkeleton label="Loading chats" rows={5} />}
       {chats.error && (
         <QueryError
-          error={chats.error}
+          query={chats}
+
           message={
             chats.data
               ? "Could not refresh chats. Showing saved results."
               : "Could not load chats."
           }
-          retry={chats.refetch}
-          isRetrying={chats.isFetching}
         />
       )}
       {chats.data && (

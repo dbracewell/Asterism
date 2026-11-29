@@ -33,6 +33,7 @@ import { TriangleAlertIcon } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { errorMessage } from "@/lib/utils";
 import { formatBytes } from "@/lib/formatters";
+import { InlineError } from "@/components/inline-error";
 
 const MODES: { mode: string; label: string; description?: string }[] = [
   {
@@ -130,9 +131,7 @@ function CaptioningSettingsPane() {
             : ""}
         </p>
         {embeddingStatus.data?.error ? (
-          <p role="alert" className="text-destructive text-sm">
-            {embeddingStatus.data.error}
-          </p>
+          <InlineError>{embeddingStatus.data.error}</InlineError>
         ) : embeddingStatus.data?.status === "ready" ? (
           <p className="text-muted-foreground text-sm">
             The multilingual embedding model is ready for file processing.
@@ -260,9 +259,9 @@ function CaptioningSettingsPane() {
               </SelectContent>
             </Select>
             {visionModels.length === 0 && (
-              <p role="alert" className="text-destructive text-sm">
+              <InlineError>
                 No active discovered vision-capable models are available.
-              </p>
+              </InlineError>
             )}
           </div>
         )}
@@ -276,9 +275,7 @@ function CaptioningSettingsPane() {
                 : ""}
             </p>
             {localStatus?.error && (
-              <p role="alert" className="text-destructive text-sm">
-                {localStatus.error}
-              </p>
+              <InlineError>{localStatus.error}</InlineError>
             )}
             {localStatus?.status === "downloading" ||
             localStatus?.status === "verifying" ? (
@@ -305,11 +302,7 @@ function CaptioningSettingsPane() {
           </div>
         )}
 
-        {update.isError && (
-          <p role="alert" className="text-destructive text-sm">
-            {updateErrorMessage}
-          </p>
-        )}
+        {update.isError && <InlineError>{updateErrorMessage}</InlineError>}
       </SettingsSection>
     </SettingsPane>
   );

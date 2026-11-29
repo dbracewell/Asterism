@@ -50,6 +50,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { SubAgentToolWarning } from "./sub-agent-tool-warning";
+import { InlineError } from "@/components/inline-error";
 
 export function MainAgentForm({
   configuration,
@@ -364,10 +365,10 @@ function ConfigurationForm({
                     !modelQuery.isPending &&
                     !modelQuery.isError &&
                     (savedModelId && modelId === savedModelId ? (
-                      <p role="alert" className="text-destructive text-sm">
+                      <InlineError>
                         Choose an available model. The saved binding remains
                         until you save a replacement.
-                      </p>
+                      </InlineError>
                     ) : (
                       <p className="text-muted-foreground text-sm">
                         Choose the model this sub-agent always uses.
@@ -463,10 +464,9 @@ function ConfigurationForm({
               {toolQuery.isError && (
                 <div className="col-span-full">
                   <QueryError
-                    error={toolQuery.error}
+                    query={toolQuery}
+
                     message="Could not load tools."
-                    retry={() => void toolQuery.refetch()}
-                    isRetrying={toolQuery.isRefetching}
                   />
                 </div>
               )}

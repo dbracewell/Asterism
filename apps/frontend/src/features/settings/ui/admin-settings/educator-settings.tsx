@@ -13,6 +13,7 @@ import {
 } from "@/lib/client/@tanstack/react-query.gen";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { errorDetail } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
 
 function Row({ request }: { request: EducatorRequest }) {
   const approve = useMutation(educatorRequestApproveMutation({ client }));
@@ -55,9 +56,9 @@ function Row({ request }: { request: EducatorRequest }) {
         </Button>
       </span>
       {(approve.error || remove.error) && (
-        <p role="alert" className="text-destructive w-full">
+        <InlineError className="w-full">
           {errorDetail(approve.error ?? remove.error, "Could not save.")}
-        </p>
+        </InlineError>
       )}
     </li>
   );
@@ -79,10 +80,9 @@ export function EducatorSettings() {
       {requests.isPending && <ListSkeleton label="Loading requests" rows={3} />}
       {requests.error && (
         <QueryError
-          error={requests.error}
+          query={requests}
+
           message="Could not load educator requests."
-          retry={requests.refetch}
-          isRetrying={requests.isFetching}
         />
       )}
       {requests.data?.items.length === 0 && (

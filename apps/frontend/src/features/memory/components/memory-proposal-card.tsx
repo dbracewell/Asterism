@@ -32,6 +32,7 @@ import {
   memoryHref,
   memoryInvalidates,
 } from "../lib";
+import { InlineError } from "@/components/inline-error";
 
 /** The agent's memory tool (US-93.4). Its result carries the proposal id, never the text. */
 export const PROPOSE_MEMORY = "propose_memory";
@@ -275,12 +276,12 @@ function ProposalBody({
         </>
       )}
       {(save.error || dismiss.error) && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(
             save.error ?? dismiss.error,
             "That didn't work. Reload the chat and try again.",
           )}
-        </p>
+        </InlineError>
       )}
     </section>
   );

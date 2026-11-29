@@ -36,6 +36,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { HelpHeading } from "@/features/help/components/help-heading";
 import { errorDetail } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
 
 function Invite({ item }: { item: TaughtClass }) {
   const switchId = useId();
@@ -93,9 +94,9 @@ function Invite({ item }: { item: TaughtClass }) {
         <label htmlFor={switchId}>Allow new students to join</label>
       </div>
       {(rotate.error || update.error) && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(rotate.error ?? update.error, "Could not save.")}
-        </p>
+        </InlineError>
       )}
     </section>
   );
@@ -134,9 +135,9 @@ function Member({ classId, member }: { classId: string; member: ClassMember }) {
         </Button>
       )}
       {(remove.error || allow.error) && (
-        <p role="alert" className="text-destructive w-full">
+        <InlineError className="w-full">
           {errorDetail(remove.error ?? allow.error, "Could not save.")}
-        </p>
+        </InlineError>
       )}
     </li>
   );
@@ -162,10 +163,9 @@ function Roster({ classId }: { classId: string }) {
       {members.isPending && <ListSkeleton label="Loading students" rows={3} />}
       {members.error && (
         <QueryError
-          error={members.error}
+          query={members}
+
           message="Could not load students."
-          retry={members.refetch}
-          isRetrying={members.isFetching}
         />
       )}
       {members.data?.items.length === 0 && (
@@ -238,10 +238,9 @@ export function ClassDetail({ classId }: { classId: string }) {
     return (
       <PageLayout>
         <QueryError
-          error={item.error}
+          query={item}
+
           message="This class isn't available."
-          retry={item.refetch}
-          isRetrying={item.isFetching}
         />
       </PageLayout>
     );

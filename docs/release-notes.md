@@ -97,6 +97,8 @@ Unreleased into its version and date.
   lists already did. Chat search, sub-agent settings and the file manager
   name their buttons ("Next results", "Next sub-agents", "Next files")
   instead of a bare "Next".
+- Screen readers now announce loading for comparisons, run diffs, the canvas
+  and its editor, and a class's course, which showed silent placeholders.
 - Thumbnails of uploaded and generated images no longer enlarge an image that
   is already smaller than 128 px; it keeps its own size. Existing thumbnails
   don't change.

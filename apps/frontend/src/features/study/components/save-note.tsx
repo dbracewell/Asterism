@@ -13,6 +13,7 @@ import { citationInputs } from "./card-draft-review";
 import { errorDetail } from "@/lib/utils";
 import { zStudyNoteCreate } from "@/lib/client/zod.gen";
 import { schemaMax } from "@/lib/schema-limits";
+import { InlineError } from "@/components/inline-error";
 
 export const NOTE_TITLE_MAX = schemaMax(zStudyNoteCreate.shape.title);
 
@@ -72,9 +73,9 @@ export function SaveNote({
         />
       </Field>
       {save.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(save.error, "Could not save the note. Try again.")}
-        </p>
+        </InlineError>
       )}
       <div>
         <Button type="submit" disabled={busy || !title.trim()}>

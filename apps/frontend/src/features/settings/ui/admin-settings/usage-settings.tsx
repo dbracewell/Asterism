@@ -40,6 +40,7 @@ import {
   formatPlural,
   formatTokenCount,
 } from "@/lib/formatters";
+import { InlineError } from "@/components/inline-error";
 
 /** Admin Settings → Usage: tokens and estimated cost per user, model and group (US-86.3). */
 export function UsageSettings() {
@@ -49,10 +50,9 @@ export function UsageSettings() {
       {settings.isPending && <ListSkeleton label="Loading usage settings…" />}
       {settings.error && (
         <QueryError
-          error={settings.error}
+          query={settings}
+
           message="Could not load usage settings."
-          retry={settings.refetch}
-          isRetrying={settings.isFetching}
         />
       )}
       {settings.data && (
@@ -153,17 +153,16 @@ function UsageReportSection({ timeZone }: { timeZone: string }) {
         </Button>
       </form>
       {!valid && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           Choose a start date on or before the end date.
-        </p>
+        </InlineError>
       )}
       {valid && report.isPending && <ListSkeleton label="Loading usage…" />}
       {report.error && (
         <QueryError
-          error={report.error}
+          query={report}
+
           message={errorDetail(report.error, "Could not load usage.")}
-          retry={report.refetch}
-          isRetrying={report.isFetching}
         />
       )}
       {valid && report.data && (
@@ -437,9 +436,9 @@ function TimezoneSection({ timeZone }: { timeZone: string }) {
         </Button>
       </form>
       {save.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(save.error, "Could not save the timezone.")}
-        </p>
+        </InlineError>
       )}
       {saved && (
         <p role="status" className="text-sm">

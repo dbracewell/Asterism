@@ -30,10 +30,9 @@ export function ClassInsights({ classId }: { classId: string }) {
       {insights.isPending && <ListSkeleton label="Loading insights" rows={2} />}
       {insights.error && (
         <QueryError
-          error={insights.error}
+          query={insights}
+
           message="Could not load insights."
-          retry={insights.refetch}
-          isRetrying={insights.isFetching}
         />
       )}
       {insights.data &&

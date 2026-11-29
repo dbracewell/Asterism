@@ -15,6 +15,7 @@ import { errorDetail } from "@/lib/utils";
 import { formatPlural } from "@/lib/formatters";
 import { useTimeZone } from "@/features/auth/components/user-context";
 import { formatDateTime, fromSeconds } from "@/lib/relative-time";
+import { InlineError } from "@/components/inline-error";
 
 // Mirrors the server's file limit (ADR-0052).
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
@@ -139,15 +140,11 @@ export function ImportSettings({ onImported }: { onImported?: () => void }) {
           />
         </Field>
       </FieldGroup>
-      {fileError && (
-        <p role="alert" className="text-destructive text-sm">
-          {fileError}
-        </p>
-      )}
+      {fileError && <InlineError>{fileError}</InlineError>}
       {preview.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(preview.error, "Could not open this file.")}
-        </p>
+        </InlineError>
       )}
       {!preview.data && (
         <div>
@@ -164,12 +161,12 @@ export function ImportSettings({ onImported }: { onImported?: () => void }) {
         <>
           <Preview summary={preview.data} />
           {importSettings.error && (
-            <p role="alert" className="text-destructive text-sm">
+            <InlineError>
               {errorDetail(
                 importSettings.error,
                 "Could not import. Nothing was changed.",
               )}
-            </p>
+            </InlineError>
           )}
           <div>
             <Button

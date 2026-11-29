@@ -35,6 +35,7 @@ import { formatDate, fromSeconds } from "@/lib/relative-time";
 import { useTimeZone } from "@/features/auth/components/user-context";
 import { zStudyNoteCreate } from "@/lib/client/zod.gen";
 import { schemaMax } from "@/lib/schema-limits";
+import { InlineError } from "@/components/inline-error";
 
 export const NOTE_BODY_MAX = schemaMax(zStudyNoteCreate.shape.body);
 
@@ -80,10 +81,9 @@ export function NotePage({
       {note.isPending && <PageHeaderSkeleton label="Loading note" />}
       {note.error && (
         <QueryError
-          error={note.error}
+          query={note}
+
           message="Could not load this note."
-          retry={note.refetch}
-          isRetrying={note.isFetching}
         />
       )}
       {note.data && (
@@ -109,9 +109,9 @@ export function NotePage({
             }
           />
           {remove.error && (
-            <p role="alert" className="text-destructive text-sm">
+            <InlineError>
               {errorDetail(remove.error, "Could not delete the note.")}
-            </p>
+            </InlineError>
           )}
           <article aria-label="Note" className="min-w-0">
             {/* Saved generated text is untrusted. */}
@@ -219,9 +219,9 @@ function EditNoteForm({
         </Field>
       </FieldGroup>
       {update.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(update.error, "Could not save the note. Try again.")}
-        </p>
+        </InlineError>
       )}
       <DialogFooter>
         <Button

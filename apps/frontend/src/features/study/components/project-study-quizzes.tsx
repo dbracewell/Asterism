@@ -42,14 +42,13 @@ export function ProjectStudyQuizzes({ projectId }: { projectId: string }) {
       {quizzes.isPending && <ListSkeleton label="Loading quizzes" rows={2} />}
       {quizzes.error && (
         <QueryError
-          error={quizzes.error}
+          query={quizzes}
+
           message={
             quizzes.data
               ? "Could not refresh quizzes. Showing saved results."
               : "Could not load quizzes."
           }
-          retry={quizzes.refetch}
-          isRetrying={quizzes.isFetching}
         />
       )}
       {quizzes.data &&

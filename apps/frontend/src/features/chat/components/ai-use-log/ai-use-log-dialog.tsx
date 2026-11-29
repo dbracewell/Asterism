@@ -28,6 +28,7 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { createPortal } from "react-dom";
+import { InlineError } from "@/components/inline-error";
 
 const MAX_CHATS = 50;
 
@@ -148,10 +149,9 @@ function ChooseChats({
         {chats.isPending && <ListSkeleton label="Loading chats" rows={4} />}
         {chats.error && (
           <QueryError
-            error={chats.error}
+            query={chats}
+
             message="Could not load chats."
-            retry={chats.refetch}
-            isRetrying={chats.isFetching}
           />
         )}
         {chats.data && (
@@ -181,10 +181,10 @@ function ChooseChats({
         )}
       </div>
       {error != null && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           Could not build the log. A chat may have been deleted; reload and
           retry.
-        </p>
+        </InlineError>
       )}
       <DialogFooter>
         <Button variant="outline" onClick={onCancel}>

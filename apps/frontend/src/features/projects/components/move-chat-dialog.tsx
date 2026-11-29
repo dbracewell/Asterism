@@ -120,10 +120,9 @@ function MoveChatForm({
         </Field>
         {projects.error && (
           <QueryError
-            error={projects.error}
+            query={projects}
+
             message="Could not load destinations."
-            retry={projects.refetch}
-            isRetrying={projects.isFetching}
           />
         )}
         <Field>

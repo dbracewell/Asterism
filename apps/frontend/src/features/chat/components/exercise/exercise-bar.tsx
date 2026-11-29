@@ -21,6 +21,7 @@ import { cn, errorDetail } from "@/lib/utils";
 import { useMutation } from "@tanstack/react-query";
 import { SearchCheckIcon } from "lucide-react";
 import { useEffect, useId, useState, type RefObject } from "react";
+import { InlineError } from "@/components/inline-error";
 
 export const ATTEMPT_FEEDBACK: Record<AttemptResult, string> = {
   found:
@@ -200,9 +201,9 @@ export function ExerciseBar({
         )}
       </div>
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(error, "That didn't work. Try again.")}
-        </p>
+        </InlineError>
       )}
       {exercise.revealed && exercise.valid && (
         <div className="flex flex-col gap-2" data-exercise="revealed">

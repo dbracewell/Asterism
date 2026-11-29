@@ -41,6 +41,7 @@ import { PendingStatus } from "./pending-status";
 import { errorDetail } from "@/lib/utils";
 import { zStudyCardDraftRequest } from "@/lib/client/zod.gen";
 import { schemaMax } from "@/lib/schema-limits";
+import { InlineError } from "@/components/inline-error";
 
 export const MAX_DRAFT_CARDS = schemaMax(zStudyCardDraftRequest.shape.count);
 
@@ -90,10 +91,9 @@ export function CardDraftReview({
       {deck.isPending && <PageHeaderSkeleton label="Loading deck" />}
       {deck.error && (
         <QueryError
-          error={deck.error}
+          query={deck}
+
           message="Could not load this deck."
-          retry={deck.refetch}
-          isRetrying={deck.isFetching}
         />
       )}
       {deck.data && (
@@ -189,9 +189,9 @@ function DraftWorkspace({
         </PendingStatus>
       )}
       {generate.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(generate.error, "Could not draft cards. Try again.")}
-        </p>
+        </InlineError>
       )}
       {batch && !generate.isPending && (
         <>
@@ -406,11 +406,7 @@ function DraftItem({
         </div>
       )}
       <CardCitations citations={draft.citations} />
-      {draft.error && (
-        <p role="alert" className="text-destructive text-sm">
-          {draft.error}
-        </p>
-      )}
+      {draft.error && <InlineError>{draft.error}</InlineError>}
       <div className="flex flex-wrap items-center justify-end gap-2">
         {saved ? (
           <Badge variant="secondary">Saved to deck</Badge>

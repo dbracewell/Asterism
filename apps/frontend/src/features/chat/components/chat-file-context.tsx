@@ -104,10 +104,9 @@ function SavedFileContext({
   if (scope.error)
     return (
       <QueryError
-        error={scope.error}
+        query={scope}
+
         message="Could not verify current file scope."
-        retry={scope.refetch}
-        isRetrying={scope.isFetching}
       />
     );
   if (scope.isPending || scope.isFetching)
@@ -223,10 +222,9 @@ function ScopedFileRow({
   if (file.error)
     return (
       <QueryError
-        error={file.error}
+        query={file}
+
         message="File unavailable in current chat scope."
-        retry={file.refetch}
-        isRetrying={file.isFetching}
       />
     );
   if (!file.data) return <FormSkeleton label="Loading file…" fields={2} />;
@@ -350,10 +348,9 @@ function DraftProjectFiles({ projectId }: { projectId: string | null }) {
         </p>
       ) : files.error ? (
         <QueryError
-          error={files.error}
+          query={files}
+
           message="Could not load project files."
-          retry={files.refetch}
-          isRetrying={files.isFetching}
         />
       ) : files.isPending || files.isFetching ? (
         <ListSkeleton label="Loading project files…" rows={3} />

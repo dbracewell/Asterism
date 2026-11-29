@@ -34,6 +34,7 @@ import { quizDescription } from "./quiz-page";
 import { StudyModelField, useStudyModel } from "./source-fields";
 import { PendingStatus } from "./pending-status";
 import { errorDetail } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
 
 type Answer = { choice?: number; text?: string };
 
@@ -81,10 +82,9 @@ export function QuizTake({
       {quiz.isPending && <PageHeaderSkeleton label="Loading quiz" />}
       {quiz.error && (
         <QueryError
-          error={quiz.error}
+          query={quiz}
+
           message="Could not load this quiz."
-          retry={quiz.refetch}
-          isRetrying={quiz.isFetching}
         />
       )}
       {quiz.data && (
@@ -166,12 +166,12 @@ function QuizForm({ projectId, quiz }: { projectId: string; quiz: StudyQuiz }) {
             : `${unanswered} of ${quiz.questions.length} unanswered. Unanswered questions count as incorrect.`}
         </p>
         {submit.error && (
-          <p role="alert" className="text-destructive text-sm">
+          <InlineError>
             {errorDetail(
               submit.error,
               "Could not submit your answers. Try again.",
             )}
-          </p>
+          </InlineError>
         )}
         {submit.isPending && (
           <PendingStatus>

@@ -33,6 +33,7 @@ import { truncate } from "@/lib/formatters";
 import { formatDate, fromSeconds } from "@/lib/relative-time";
 import { useTimeZone } from "@/features/auth/components/user-context";
 import { Pager, useClampedPage } from "@/components/pager";
+import { InlineError } from "@/components/inline-error";
 
 const PAGE_SIZE = 25;
 
@@ -72,10 +73,9 @@ export function StudyDeckPage({
       {deck.isPending && <PageHeaderSkeleton label="Loading deck" />}
       {deck.error && (
         <QueryError
-          error={deck.error}
+          query={deck}
+
           message="Could not load this deck."
-          retry={deck.refetch}
-          isRetrying={deck.isFetching}
         />
       )}
       {deck.data && (
@@ -121,9 +121,9 @@ export function StudyDeckPage({
           />
           <TagList tags={deck.data.tags} />
           {remove.error && (
-            <p role="alert" className="text-destructive text-sm">
+            <InlineError>
               {errorDetail(remove.error, "Could not delete the deck.")}
-            </p>
+            </InlineError>
           )}
           <DeckCards projectId={projectId} deckId={deckId} />
           <DeckFormDialog
@@ -173,14 +173,13 @@ function DeckCards({
       {cards.isPending && <ListSkeleton label="Loading cards" rows={4} />}
       {cards.error && (
         <QueryError
-          error={cards.error}
+          query={cards}
+
           message={
             cards.data
               ? "Could not refresh cards. Showing saved results."
               : "Could not load cards."
           }
-          retry={cards.refetch}
-          isRetrying={cards.isFetching}
         />
       )}
       {cards.data &&

@@ -25,6 +25,7 @@ import { SaveNote } from "./save-note";
 import { StudyModelField, useStudyModel } from "./source-fields";
 import { PendingStatus } from "./pending-status";
 import { errorDetail } from "@/lib/utils";
+import { InlineError } from "@/components/inline-error";
 
 // Checked by a backend validator (study/schemas.py MAX_GUIDE_DAYS), not the schema.
 export const MAX_GUIDE_DAYS = 60;
@@ -75,12 +76,12 @@ export function GuideGenerate({ projectId }: { projectId: string }) {
         <PendingStatus>Planning your study days.</PendingStatus>
       )}
       {generate.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(
             generate.error,
             "Could not write a study plan. Try again.",
           )}
-        </p>
+        </InlineError>
       )}
       {draft && !generate.isPending && (
         <GuideDraftView key={version} projectId={projectId} draft={draft} />

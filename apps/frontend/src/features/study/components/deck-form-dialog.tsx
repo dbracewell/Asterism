@@ -25,6 +25,7 @@ import { TagsField } from "./tags";
 import { errorDetail } from "@/lib/utils";
 import { zStudyDeckCreate } from "@/lib/client/zod.gen";
 import { schemaMax } from "@/lib/schema-limits";
+import { InlineError } from "@/components/inline-error";
 
 export const DECK_NAME_MAX = schemaMax(zStudyDeckCreate.shape.name);
 export const DECK_DESCRIPTION_MAX = schemaMax(
@@ -142,9 +143,9 @@ function DeckForm({
         />
       </FieldGroup>
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <InlineError>
           {errorDetail(error, "Could not save the deck. Try again.")}
-        </p>
+        </InlineError>
       )}
       <DialogFooter>
         <Button

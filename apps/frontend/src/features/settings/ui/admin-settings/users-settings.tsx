@@ -185,14 +185,13 @@ export function UsersSettings() {
       {users.isPending && <ListSkeleton label="Loading users" rows={5} />}
       {users.error && (
         <QueryError
-          error={users.error}
+          query={users}
+
           message={
             users.data
               ? "Could not refresh users. Showing saved results."
               : "Could not load users."
           }
-          retry={users.refetch}
-          isRetrying={users.isFetching}
         />
       )}
       {users.data && users.data.items.length === 0 && (

@@ -99,10 +99,9 @@ export function NavWorkspaces({
                 )}
                 {projects.error && (
                   <QueryError
-                    error={projects.error}
+                    query={projects}
+
                     message="Could not refresh workspaces."
-                    retry={projects.refetch}
-                    isRetrying={projects.isFetching}
                   />
                 )}
               </SidebarMenuSub>
