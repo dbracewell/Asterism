@@ -30,7 +30,7 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { errorDetail } from "@/lib/utils";
-import { formatPlural } from "@/lib/formatters";
+import { formatNumber, formatPlural } from "@/lib/formatters";
 
 const MAX_NAME = 80;
 
@@ -258,9 +258,9 @@ function RenameForm({ group, done }: { group: Group; done: () => void }) {
 function budgetSummary(group: Group) {
   const parts = [
     group.daily_token_budget != null &&
-      `${group.daily_token_budget.toLocaleString("en-US")} tokens a day`,
+      `${formatNumber(group.daily_token_budget)} tokens a day`,
     group.monthly_token_budget != null &&
-      `${group.monthly_token_budget.toLocaleString("en-US")} a month`,
+      `${formatNumber(group.monthly_token_budget)} a month`,
   ].filter(Boolean);
   return parts.length ? parts.join(", ") : "no usage budget";
 }
@@ -293,8 +293,7 @@ function GroupRow({
           <span className="font-medium wrap-anywhere">{group.name}</span>
           {group.built_in && <Badge variant="secondary">Built-in</Badge>}
           <span className="text-muted-foreground">
-            {group.member_count}{" "}
-            {group.member_count === 1 ? "member" : "members"} ·{" "}
+            {formatPlural(group.member_count, "member")} ·{" "}
             {summary(group.models, "model")} · {summary(group.tools, "tool")}
             {group.id !== "admin" && ` · ${budgetSummary(group)}`}
           </span>

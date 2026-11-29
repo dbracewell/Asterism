@@ -29,6 +29,7 @@ import { CardFormDialog } from "./card-form-dialog";
 import { DeckFormDialog } from "./deck-form-dialog";
 import { cardCountLabel } from "./project-study-decks";
 import { errorDetail } from "@/lib/utils";
+import { truncate } from "@/lib/formatters";
 
 const PAGE_SIZE = 25;
 
@@ -263,8 +264,7 @@ function CardItem({
     onError: (error) =>
       toast.error(errorDetail(error, "Could not delete the card.")),
   });
-  const label =
-    card.front.length > 60 ? `${card.front.slice(0, 60)}…` : card.front;
+  const label = truncate(card.front, 60);
   const { confirm, dialog } = useConfirmationDialog({
     title: "Delete this card?",
     description: "The card will be removed from the deck.",

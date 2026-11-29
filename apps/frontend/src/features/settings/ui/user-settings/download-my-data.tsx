@@ -10,7 +10,7 @@ import {
   dataExportGetOptions,
   dataExportLinkCreateMutation,
 } from "@/lib/client/@tanstack/react-query.gen";
-import { formatFileSize } from "@/lib/formatters";
+import { formatBytes } from "@/lib/formatters";
 import { errorDetail } from "@/lib/utils";
 
 const POLL_MS = 3_000;
@@ -57,7 +57,7 @@ export function DownloadMyData() {
           <p>
             Your archive is ready
             {current.size_bytes != null &&
-              ` (${formatFileSize(current.size_bytes, 1)})`}
+              ` (${formatBytes(current.size_bytes)})`}
             {current.expires_at != null &&
               `. It is deleted after ${day(current.expires_at)}`}
             .

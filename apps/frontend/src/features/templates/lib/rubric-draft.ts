@@ -1,4 +1,5 @@
 import type { RubricDocument } from "@/lib/client";
+import { formatNumber } from "@/lib/formatters";
 
 /**
  * Editable rubric state (US-57.1). Each criterion keeps one descriptor per
@@ -196,7 +197,7 @@ export function validateRubric(draft: RubricDraft): RubricIssues {
   });
   if (rubricBytes(draft) > RUBRIC_LIMITS.documentBytes)
     general.push(
-      `The rubric exceeds ${RUBRIC_LIMITS.documentBytes.toLocaleString()} UTF-8 bytes.`,
+      `The rubric exceeds ${formatNumber(RUBRIC_LIMITS.documentBytes)} UTF-8 bytes.`,
     );
   return { general, criteria };
 }

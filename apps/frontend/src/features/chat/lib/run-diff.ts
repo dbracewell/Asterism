@@ -1,6 +1,7 @@
 import type { CapabilityEntry, Message, RecordedRun } from "@/lib/client";
 import { turnCapabilities } from "./capability-manifest";
-import { costLabel, formatTokens, runUsage } from "./run-usage";
+import { costLabel, runUsage } from "./run-usage";
+import { formatNumber } from "@/lib/formatters";
 
 /**
  * Run diff (US-54.6): what changed between two recorded runs. Everything is
@@ -157,13 +158,13 @@ export function usageRows(before: RecordedRun, after: RecordedRun): FactRow[] {
   return [
     row(
       "Input tokens",
-      formatTokens(a.inputTokens),
-      formatTokens(b.inputTokens),
+      formatNumber(a.inputTokens),
+      formatNumber(b.inputTokens),
     ),
     row(
       "Output tokens",
-      formatTokens(a.outputTokens),
-      formatTokens(b.outputTokens),
+      formatNumber(a.outputTokens),
+      formatNumber(b.outputTokens),
     ),
     row("Cost", costLabel(a) ?? NONE, costLabel(b) ?? NONE),
   ];

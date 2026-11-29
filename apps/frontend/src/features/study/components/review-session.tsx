@@ -29,6 +29,7 @@ import { toast } from "sonner";
 import { describeInterval, formatInterval } from "../lib/intervals";
 import { CardCitations } from "./card-citations";
 import { errorDetail } from "@/lib/utils";
+import { formatPlural } from "@/lib/formatters";
 
 type StudyRating = keyof StudyReviewPreview;
 
@@ -260,7 +261,7 @@ function Session({
           title={reviewed > 0 ? "Session complete" : "No cards are due"}
           description={
             reviewed > 0
-              ? `You reviewed ${reviewed === 1 ? "1 card" : `${reviewed} cards`}.${later ? ` ${later === 1 ? "1 card returns" : `${later} cards return`} later.` : ""}`
+              ? `You reviewed ${formatPlural(reviewed, "card")}.${later ? ` ${later === 1 ? "1 card returns" : `${later} cards return`} later.` : ""}`
               : "Every card in this deck is scheduled for later. Come back when cards are due."
           }
           action={
@@ -286,7 +287,7 @@ function Session({
   return (
     <section aria-label="Review session" className="flex flex-col gap-4">
       <p className="text-muted-foreground text-sm">
-        {queue.length === 1 ? "1 card left" : `${queue.length} cards left`}
+        {`${formatPlural(queue.length, "card")} left`}
         {reviewed > 0 && ` · ${reviewed} reviewed`}
       </p>
       <article

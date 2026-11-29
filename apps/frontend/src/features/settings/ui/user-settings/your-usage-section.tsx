@@ -5,14 +5,11 @@ import { FormSkeleton } from "@/components/loading-skeletons";
 import { QueryError } from "@/components/query-error";
 import { Progress } from "@/components/ui/progress";
 import { SettingsSection } from "@/features/settings/ui/settings-section";
-import {
-  budgetPercent,
-  formatResetTime,
-  formatTokens,
-} from "@/features/usage/format";
+import { budgetPercent, formatResetTime } from "@/features/usage/format";
 import { client } from "@/lib/api";
 import type { MyUsage, UsageWindow } from "@/lib/client";
 import { usageGetMineOptions } from "@/lib/client/@tanstack/react-query.gen";
+import { formatPlural, formatTokenCount } from "@/lib/formatters";
 
 /** Your Asterism → Usage: tokens today and this month, against your group's budget (US-86.3). */
 export function YourUsageSection() {
@@ -63,7 +60,7 @@ function UsageSummary({ usage }: { usage: MyUsage }) {
       </div>
       {images > 0 && (
         <p className="text-muted-foreground">
-          {images === 1 ? "1 image" : `${images} images`} made this month.
+          {formatPlural(images, "image")} made this month.
         </p>
       )}
     </div>
@@ -80,7 +77,7 @@ function BudgetMeter({
   timeZone: string;
 }) {
   const percent = budgetPercent(window.used_tokens, window.budget_tokens);
-  const used = formatTokens(window.used_tokens);
+  const used = formatTokenCount(window.used_tokens);
   const reset = formatResetTime(window.resets_at, timeZone);
   return (
     <section
@@ -95,7 +92,7 @@ function BudgetMeter({
       ) : (
         <>
           <p>
-            {used} of {formatTokens(window.budget_tokens)}
+            {used} of {formatTokenCount(window.budget_tokens)}
           </p>
           <Progress
             value={percent ?? 0}
@@ -110,7 +107,7 @@ function BudgetMeter({
           >
             {window.remaining_tokens === 0
               ? `Used up. New work can start again ${reset}.`
-              : `${formatTokens(window.remaining_tokens ?? 0)} left · resets ${reset}`}
+              : `${formatTokenCount(window.remaining_tokens ?? 0)} left · resets ${reset}`}
           </p>
         </>
       )}

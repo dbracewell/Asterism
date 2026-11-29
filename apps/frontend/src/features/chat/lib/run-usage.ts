@@ -1,4 +1,5 @@
 import type { DelegationRecord, Message, ModelPricing } from "@/lib/client";
+import { formatPreciseCost, formatTokenFlow } from "@/lib/formatters";
 
 /**
  * Run usage (US-54.1): token totals and an estimated cost for one turn, broken
@@ -143,28 +144,6 @@ export function runUsage(steps: Message[]): RunUsage {
   };
 }
 
-const tokenCount = new Intl.NumberFormat();
-
-export const formatTokens = (count: number) => tokenCount.format(count);
-
-/** Two significant digits under a dollar ("$0.0042", "$0.50"), cents above. */
-export function formatCost(usd: number): string {
-  if (usd === 0) return "$0.00";
-  return (usd < 1 ? smallCost : cost).format(usd);
-}
-
-const cost = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
-// Significant digits never switch to exponent form, as toPrecision does.
-const smallCost = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  minimumSignificantDigits: 2,
-  maximumSignificantDigits: 2,
-});
-
 /** The cost part of a summary line, or null when only tokens can be shown. */
 export function costLabel(usage: {
   cost: number | null;
@@ -174,15 +153,14 @@ export function costLabel(usage: {
 }): string | null {
   if (usage.allPlan || usage.plan) return "ChatGPT plan";
   if (usage.cost == null) return null;
-  return `~${formatCost(usage.cost)}${usage.partialCost ? " (partial)" : ""}`;
+  return `~${formatPreciseCost(usage.cost)}${usage.partialCost ? " (partial)" : ""}`;
 }
 
 /** "1,234 in · 56 out · ~$0.0042" */
 export function usageSummary(usage: RunUsage): string {
   const cost = costLabel(usage);
   return [
-    `${formatTokens(usage.inputTokens)} in`,
-    `${formatTokens(usage.outputTokens)} out`,
+    formatTokenFlow(usage.inputTokens, usage.outputTokens),
     ...(cost ? [cost] : []),
   ].join(" · ");
 }

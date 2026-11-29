@@ -1,5 +1,6 @@
 import type { AiUseLog, LoggedReply, LoggedTurn } from "@/lib/client";
 import { aboutLabel } from "./about-you";
+import { formatPlural } from "@/lib/formatters";
 
 /** How the log states times (Unix seconds); tests pass a fixed formatter. */
 export type TimeFormatter = (seconds: number) => string;
@@ -15,9 +16,6 @@ export const EXERCISE_NOTE =
 
 export const LOG_DISCLAIMER =
   "This log documents how AI was used, from what Asterism recorded. It does not detect AI use, and it does not include the assistant's answers.";
-
-const plural = (count: number, word: string) =>
-  `${count} ${word}${count === 1 ? "" : "s"}`;
 
 function unavailable(name: string, available: boolean) {
   return available ? name : `${name} (no longer available)`;
@@ -64,7 +62,7 @@ function replyLines(
   }
   if (reply.draft_comments)
     lines.push(
-      `- Draft comments: ${plural(reply.draft_comments.total, "comment")}, ${reply.draft_comments.resolved} resolved`,
+      `- Draft comments: ${formatPlural(reply.draft_comments.total, "comment")}, ${reply.draft_comments.resolved} resolved`,
     );
   return lines;
 }
@@ -118,7 +116,7 @@ export function renderAiUseLog(
       [
         `## ${title}`,
         "",
-        `${chat.project ? `Project: ${chat.project}. ` : ""}Started ${time(chat.created_at)}. ${plural(turns.length, "prompt")} included.`,
+        `${chat.project ? `Project: ${chat.project}. ` : ""}Started ${time(chat.created_at)}. ${formatPlural(turns.length, "prompt")} included.`,
         "",
         turns
           .map((turn, index) => turnSection(turn, index + 1, time))

@@ -12,13 +12,10 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { type ChangeEvent, type FormEvent, useId, useState } from "react";
 import { errorDetail } from "@/lib/utils";
+import { formatPlural } from "@/lib/formatters";
 
 // Mirrors the server's file limit (ADR-0052).
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
-
-function plural(count: number, noun: string) {
-  return `${count} ${noun}${count === 1 ? "" : "s"}`;
-}
 
 function Preview({ summary }: { summary: SettingsImportSummary }) {
   return (
@@ -38,8 +35,8 @@ function Preview({ summary }: { summary: SettingsImportSummary }) {
             {summary.providers.map((provider) => (
               <li key={provider.name} className="wrap-anywhere">
                 {provider.action === "add" ? "Add" : "Update"} {provider.name} (
-                {plural(provider.models_added, "new model")},{" "}
-                {plural(provider.models_updated, "updated model")})
+                {formatPlural(provider.models_added, "new model")},{" "}
+                {formatPlural(provider.models_updated, "updated model")})
                 {provider.action === "update" && ", replacing its API key"}
               </li>
             ))}

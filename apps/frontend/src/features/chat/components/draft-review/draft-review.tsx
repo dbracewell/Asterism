@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { MessageSquareTextIcon } from "lucide-react";
 import { useId, useState } from "react";
+import { formatPlural } from "@/lib/formatters";
 
 /**
  * Opens the learner's draft with the feedback's comments pinned to the
@@ -56,7 +57,7 @@ export function DraftReviewButton({
         <MessageSquareTextIcon />
         Review draft with comments
         <span className="text-muted-foreground">
-          · {summary.total} {summary.total === 1 ? "comment" : "comments"}
+          · {formatPlural(summary.total, "comment")}
           {summary.resolved > 0 && `, ${summary.resolved} resolved`}
         </span>
       </Button>

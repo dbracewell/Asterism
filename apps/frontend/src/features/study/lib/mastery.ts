@@ -1,4 +1,5 @@
 import type { StudyTopicMastery, StudyTrendPoint } from "@/lib/client";
+import { formatPercent } from "@/lib/formatters";
 
 type MasteryLevel = StudyTopicMastery["level"];
 
@@ -9,7 +10,7 @@ export const LEVEL_LABELS: Record<MasteryLevel, string> = {
   mastered: "Mastered",
 };
 
-export const percent = (score: number) => `${Math.round(score * 100)}%`;
+export const percent = formatPercent;
 
 /** A sentence describing the weekly trend, for screen readers and tooltips. */
 export function trendSummary(trend: readonly StudyTrendPoint[]): string {

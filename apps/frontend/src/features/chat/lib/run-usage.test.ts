@@ -3,12 +3,7 @@ import { record } from "@/test/delegation-records";
 import { defaultAboutProvenance } from "@/test/about";
 import { standardLearningMode } from "@/test/learning-modes";
 import { describe, expect, it } from "vitest";
-import {
-  formatCost,
-  runUsage,
-  turnStepsEndingAt,
-  usageSummary,
-} from "./run-usage";
+import { runUsage, turnStepsEndingAt, usageSummary } from "./run-usage";
 
 const PRICE = { input_per_million: 2, output_per_million: 10 };
 
@@ -154,17 +149,6 @@ describe("run usage", () => {
     ]);
     expect(usage.cost).toBe(0);
     expect(usageSummary(usage)).toBe("1,000 in · 100 out · ~$0.00");
-  });
-
-  it("formats small and ordinary amounts", () => {
-    expect(formatCost(0.004213)).toBe("$0.0042");
-    expect(formatCost(0.5)).toBe("$0.50");
-    expect(formatCost(1.2749)).toBe("$1.27");
-    expect(formatCost(12)).toBe("$12.00");
-  });
-
-  it("never shows a tiny cost in exponent form", () => {
-    expect(formatCost(0.00000042)).toBe("$0.00000042");
   });
 });
 

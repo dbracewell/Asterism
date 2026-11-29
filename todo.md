@@ -176,7 +176,7 @@ Source: [frontend cleanup audit](docs/reviews/2026-11-29-frontend-cleanup-audit.
 
 ### [EPIC-132](docs/epics/EPIC-132-SHARED-FRONTEND-FORMATTING.md): Shared frontend formatting and limits
 
-- [ ] US-132.1: Numbers, costs, sizes and plurals
+- [x] US-132.1: Numbers, costs, sizes and plurals
 - [ ] US-132.2: Dates and labels
 - [ ] US-132.3: Validation limits from the generated schemas
 

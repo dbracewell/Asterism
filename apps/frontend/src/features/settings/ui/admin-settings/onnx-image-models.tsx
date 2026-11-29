@@ -29,9 +29,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { errorMessage } from "@/lib/utils";
-
-const gb = (value: number) =>
-  `${value >= 10 ? Math.round(value) : Math.round(value * 10) / 10} GB`;
+import { formatGigabytes } from "@/lib/formatters";
 
 const busy = (model: OnnxModel) =>
   model.download.status === "downloading" ||
@@ -104,7 +102,7 @@ export function OnnxImageModels() {
     >
       <dl className="text-sm">
         <dt className="text-muted-foreground">Server memory</dt>
-        <dd data-testid="server-memory">{gb(memory_gb)}</dd>
+        <dd data-testid="server-memory">{formatGigabytes(memory_gb)}</dd>
       </dl>
       {!recommended_id && (
         <p role="note" className="text-muted-foreground text-sm">
@@ -145,8 +143,8 @@ export function OnnxImageModels() {
                 {model.description}
               </p>
               <p className="text-sm">
-                {gb(model.download_gb)} download · {gb(model.memory_gb)} memory
-                ·{" "}
+                {formatGigabytes(model.download_gb)} download ·{" "}
+                {formatGigabytes(model.memory_gb)} memory ·{" "}
                 <a
                   href={model.license_url}
                   target="_blank"
@@ -177,7 +175,7 @@ export function OnnxImageModels() {
                   <p className="text-muted-foreground text-xs">
                     {model.download.status === "verifying"
                       ? "Checking the files…"
-                      : `${gb(model.download.bytes_downloaded / 1e9)} of ${gb(model.download.total_bytes / 1e9)}`}
+                      : `${formatGigabytes(model.download.bytes_downloaded / 1e9)} of ${formatGigabytes(model.download.total_bytes / 1e9)}`}
                   </p>
                 </div>
               )}

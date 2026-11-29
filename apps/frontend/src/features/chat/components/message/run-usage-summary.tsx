@@ -9,17 +9,16 @@ import {
 import {
   AgentUsage,
   costLabel,
-  formatCost,
-  formatTokens,
   runUsage,
   usageSummary,
 } from "@/features/chat/lib/run-usage";
 import type { Message } from "@/lib/client";
 import { cn } from "@/lib/utils";
 import React from "react";
+import { formatPreciseCost, formatTokenFlow } from "@/lib/formatters";
 
 const tokens = (row: { inputTokens: number; outputTokens: number }) =>
-  `${formatTokens(row.inputTokens)} in · ${formatTokens(row.outputTokens)} out`;
+  formatTokenFlow(row.inputTokens, row.outputTokens);
 
 function AgentRow({ agent }: { agent: AgentUsage }) {
   const cost = costLabel(agent);
@@ -53,7 +52,7 @@ function AgentRow({ agent }: { agent: AgentUsage }) {
               <span>Step {index + 1}</span>
               <span className="ml-auto">
                 {tokens(step)}
-                {step.cost != null ? ` · ~${formatCost(step.cost)}` : ""}
+                {step.cost != null ? ` · ~${formatPreciseCost(step.cost)}` : ""}
               </span>
             </li>
           ))}

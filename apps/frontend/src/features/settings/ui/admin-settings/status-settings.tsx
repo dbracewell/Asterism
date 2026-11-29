@@ -12,7 +12,7 @@ import {
   healthReadyOptions,
   statusGetOptions,
 } from "@/lib/client/@tanstack/react-query.gen";
-import { formatFileSize } from "@/lib/formatters";
+import { formatBytes } from "@/lib/formatters";
 import { formatFullTimestamp } from "@/lib/relative-time";
 
 const REFRESH_MS = 15_000;
@@ -184,16 +184,16 @@ function StatusSections({
           <Fact label="Asterism data">
             {storage.used_bytes == null
               ? "Measuring…"
-              : formatFileSize(storage.used_bytes, 1)}
+              : formatBytes(storage.used_bytes)}
           </Fact>
           <Fact label="Free on disk">
             <span className={lowSpace ? "text-destructive" : undefined}>
-              {formatFileSize(storage.free_bytes, 1)} of{" "}
-              {formatFileSize(storage.total_bytes, 1)}
+              {formatBytes(storage.free_bytes)} of{" "}
+              {formatBytes(storage.total_bytes)}
             </span>
           </Fact>
           <Fact label="Not ready below">
-            {formatFileSize(storage.min_free_bytes, 1)}
+            {formatBytes(storage.min_free_bytes)}
           </Fact>
         </dl>
       </SettingsSection>
@@ -215,7 +215,7 @@ function StatusSections({
               zone,
             )}
             : {status.last_backup.archive} (
-            {formatFileSize(status.last_backup.size_bytes, 1)})
+            {formatBytes(status.last_backup.size_bytes)})
             {backupAge != null &&
               backupAge > 2 * DAY &&
               ". That is more than two days ago."}

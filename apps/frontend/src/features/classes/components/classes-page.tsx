@@ -27,6 +27,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useState } from "react";
 import { HelpHeading } from "@/features/help/components/help-heading";
 import { errorDetail } from "@/lib/utils";
+import { formatPlural } from "@/lib/formatters";
 
 function JoinClass({ initialCode }: { initialCode: string }) {
   const id = useId();
@@ -227,8 +228,7 @@ function TaughtClasses() {
             </CardTitle>
           </CardHeader>
           <CardContent className="text-muted-foreground text-sm">
-            {item.member_count}{" "}
-            {item.member_count === 1 ? "student" : "students"}
+            {formatPlural(item.member_count ?? 0, "student")}
           </CardContent>
         </Card>
       ))}

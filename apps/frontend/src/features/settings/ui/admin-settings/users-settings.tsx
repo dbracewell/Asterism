@@ -26,6 +26,7 @@ import { errorDetail } from "@/lib/utils";
 import { UserContext } from "@/features/auth/components/user-context";
 import { userDeletionRequestDismissMutation } from "@/lib/client/@tanstack/react-query.gen";
 import { UserAccountActions } from "./user-account-actions";
+import { formatPlural } from "@/lib/formatters";
 
 const PAGE_SIZE = 50;
 
@@ -224,8 +225,7 @@ export function UsersSettings() {
               Previous users
             </Button>
             <span className="text-muted-foreground text-sm">
-              Page {page} · {users.data.total}{" "}
-              {users.data.total === 1 ? "user" : "users"}
+              Page {page} · {formatPlural(users.data.total, "user")}
             </span>
             <Button
               type="button"

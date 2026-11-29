@@ -51,6 +51,7 @@ import {
   SkipLink,
 } from "./provider-setup-shared";
 import { savedApiKey } from "./provider-connect-step";
+import { formatNumber, formatPlural } from "@/lib/formatters";
 
 const PAGE_SIZE = 20;
 
@@ -285,9 +286,9 @@ export function ModelStep({
           ) : (
             <>
               <p className="text-meta text-muted-foreground" aria-live="polite">
-                {total.toLocaleString()} {total === 1 ? "model" : "models"}
+                {formatPlural(total, "model")}
                 {" · "}
-                {enabled.length.toLocaleString()} enabled
+                {formatNumber(enabled.length)} enabled
               </p>
               {enabled.length > 0 && (
                 <FieldDescription>

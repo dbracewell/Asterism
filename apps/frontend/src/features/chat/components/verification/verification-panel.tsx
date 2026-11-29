@@ -24,7 +24,7 @@ import type {
   MessageVerification,
   VerifiedClaim,
 } from "@/lib/client";
-import { formatPlural } from "@/lib/formatters";
+import { formatPlural, formatTokenFlow } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import {
   ChevronDownIcon,
@@ -91,7 +91,7 @@ export function usageSummary({ usage }: MessageVerification) {
     formatPlural(model_calls, "model call"),
     formatPlural(searches, "search", "searches"),
     input_tokens + output_tokens > 0 &&
-      `${input_tokens.toLocaleString()} in / ${output_tokens.toLocaleString()} out tokens`,
+      `${formatTokenFlow(input_tokens, output_tokens)} tokens`,
     formatDuration(duration_ms),
   ]
     .filter(Boolean)

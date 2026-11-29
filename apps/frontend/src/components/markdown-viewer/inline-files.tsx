@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { createContext, useContext, useEffect, useState } from "react";
+import { formatBytes, formatPlural } from "@/lib/formatters";
 
 /**
  * Server-resolved file references (ADR-0039) and claim citations (ADR-0040) for
@@ -100,13 +101,7 @@ const inert =
   "text-muted-foreground bg-muted rounded-control inline-flex max-w-full items-center gap-1 px-1.5 py-0.5 align-baseline text-[0.9em]";
 
 const sizeLabel = (size?: number | null) =>
-  size == null
-    ? ""
-    : size < 1024
-      ? `${size} B`
-      : size < 1024 * 1024
-        ? `${(size / 1024).toFixed(1)} KB`
-        : `${(size / (1024 * 1024)).toFixed(1)} MB`;
+  size == null ? "" : formatBytes(size);
 
 const isInlineImage = (file: InlineFileReference) =>
   !!file.mime_type && INLINE_IMAGE_TYPES.has(file.mime_type);
@@ -144,16 +139,13 @@ export const fileType = (file: InlineFileReference) =>
     ? { label: "Image", Icon: ImageIcon }
     : { label: file.mime_type || "File", Icon: FileIcon });
 
-const plural = (count: number, noun: string) =>
-  `${count} ${noun}${count === 1 ? "" : "s"}`;
-
 export const countLabel = (preview?: FilePreview) =>
   preview?.slide_count != null
-    ? plural(preview.slide_count, "slide")
+    ? formatPlural(preview.slide_count, "slide")
     : preview?.page_count != null
-      ? plural(preview.page_count, "page")
+      ? formatPlural(preview.page_count, "page")
       : preview?.sheet_count != null
-        ? plural(preview.sheet_count, "sheet")
+        ? formatPlural(preview.sheet_count, "sheet")
         : "";
 
 export function InlineFile({

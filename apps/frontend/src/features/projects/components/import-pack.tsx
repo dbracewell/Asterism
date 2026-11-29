@@ -36,6 +36,7 @@ import { useRouter } from "next/navigation";
 import { type ChangeEvent, type ReactNode, useId, useState } from "react";
 import { HelpTopic } from "@/features/help/components/help-topic";
 import { errorDetail } from "@/lib/utils";
+import { formatNumber, formatPlural } from "@/lib/formatters";
 
 // Mirrors the pack format limit (ADR-0051).
 const MAX_PACK_BYTES = 1_048_576;
@@ -62,7 +63,7 @@ function requirementText(agent: PackSubAgentReview) {
     tools && "tools",
     vision && "vision",
     min_context_window &&
-      `${min_context_window.toLocaleString()} token context window`,
+      `${formatNumber(min_context_window)} token context window`,
   ].filter(Boolean);
   return needs.length ? `Needs ${needs.join(", ")}` : "No model requirements";
 }
@@ -650,7 +651,7 @@ function PackReviewForm({
         >
           {importPack.isPending
             ? "Importing..."
-            : `Import ${count} ${count === 1 ? "item" : "items"}`}
+            : `Import ${formatPlural(count, "item")}`}
         </Button>
       </div>
     </div>

@@ -1,21 +1,5 @@
 /** Display helpers for usage and budgets (US-86.3). */
 
-const tokenFormat = new Intl.NumberFormat("en-US");
-
-export function formatTokens(tokens: number): string {
-  return `${tokenFormat.format(tokens)} ${tokens === 1 ? "token" : "tokens"}`;
-}
-
-/** Estimated US dollars; small non-zero amounts read as "< $0.01". */
-export function formatCost(usd: number | null | undefined): string {
-  if (usd == null) return "—";
-  if (usd > 0 && usd < 0.01) return "< $0.01";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(usd);
-}
-
 /** A reset moment (Unix seconds) in the instance usage timezone, named. */
 export function formatResetTime(seconds: number, timeZone: string): string {
   return new Intl.DateTimeFormat(undefined, {

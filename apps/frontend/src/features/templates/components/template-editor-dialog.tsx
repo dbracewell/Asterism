@@ -52,6 +52,7 @@ import {
 import { TemplateBuilder } from "./template-builder";
 import { TemplateFieldEditor } from "./template-field-editor";
 import { errorDetail } from "@/lib/utils";
+import { formatNumber } from "@/lib/formatters";
 
 export type EditorTarget =
   | { type: "new" }
@@ -505,8 +506,8 @@ function LoadedTemplateEditor({
                   Write {"{{key}}"} where a field&apos;s value goes, and{" "}
                   {"\\{{"} for a literal {"{{"}. Wrap text in{" "}
                   {"{{#key}}…{{/key}}"} to drop it when an optional field is
-                  left empty. {bytes.toLocaleString()} /{" "}
-                  {LIMITS.documentBytes.toLocaleString()} UTF-8 bytes.
+                  left empty. {formatNumber(bytes)} /{" "}
+                  {formatNumber(LIMITS.documentBytes)} UTF-8 bytes.
                 </FieldDescription>
                 {draft.fields.length > 0 && (
                   <div

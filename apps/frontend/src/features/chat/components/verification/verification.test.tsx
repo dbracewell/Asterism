@@ -193,7 +193,7 @@ describe("VerificationPanel", () => {
 
   it("summarizes usage", () => {
     expect(usageSummary(verification)).toBe(
-      "2 of 14 claims checked · 3 model calls · 3 searches · 1,200 in / 80 out tokens · 4.2 s",
+      "2 of 14 claims checked · 3 model calls · 3 searches · 1,200 in · 80 out tokens · 4.2 s",
     );
   });
 });
