@@ -51,6 +51,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { errorMessage } from "@/lib/utils";
 import { InlineError } from "@/components/inline-error";
+import { withMember } from "@/lib/arrays";
 
 const SETTING_KEY = "image_generator_provider";
 const LOCAL_GENERATOR = "Diffusers";
@@ -385,9 +386,7 @@ function PolicySection() {
                 id={`image-group-${group.id}`}
                 checked={chosen.has(group.id)}
                 onCheckedChange={(checked) => {
-                  const next = new Set(chosen);
-                  if (checked) next.add(group.id);
-                  else next.delete(group.id);
+                  const next = withMember(chosen, group.id, checked === true);
                   change({ ...current, group_ids: [...next].sort() });
                 }}
               />

@@ -23,6 +23,7 @@ import {
 } from "@/lib/client/@tanstack/react-query.gen";
 import { errorDetail } from "@/lib/utils";
 import { InlineError } from "@/components/inline-error";
+import { studyItemHref } from "@/features/study/lib/routes";
 
 /** The agent's study draft tools (EPIC-98). Results carry the draft id, never its text. */
 export const STUDY_TOOLS = new Set(["propose_deck", "propose_quiz"]);
@@ -43,10 +44,7 @@ export function studyProposalIds(results: ToolResult[] | null | undefined) {
 /** Where a saved draft lives in the project's Study area. */
 export function savedHref(proposal: StudyProposal): string | null {
   if (!proposal.saved_id) return null;
-  const base = `/projects/${proposal.project_id}/study`;
-  return proposal.kind === "deck"
-    ? `${base}/${proposal.saved_id}`
-    : `${base}/quizzes/${proposal.saved_id}`;
+  return studyItemHref(proposal.project_id, proposal.kind, proposal.saved_id);
 }
 
 /** A card for each deck or quiz a reply drafted: Save to Study, Edit or Dismiss. */

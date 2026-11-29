@@ -34,7 +34,10 @@ import {
 import { skillDetailOptions, skillMutationInvalidates } from "../queries";
 import { SkillDescribePanel } from "./skill-describe-panel";
 import { SkillFailure } from "./skill-status";
-import { formatNumber } from "@/lib/formatters";
+import { formatByteUsage, formatNumber, utf8Length } from "@/lib/formatters";
+
+// The backend's encoded-size limit (skills/documents.py MAX_DOCUMENT_BYTES).
+const SKILL_MAX_BYTES = 65_536;
 
 export const SKILL_TEMPLATE =
   "---\nname: my-skill\ndescription: Describe when this skill should be used.\n---\n\n# Instructions\nDescribe the steps the agent should follow.\n";
@@ -220,7 +223,7 @@ function LoadedSkillEditor({
       setReloadPending(false);
     }
   };
-  const bytes = new TextEncoder().encode(content).length;
+  const bytes = utf8Length(content);
   return (
     <Dialog
       open
@@ -294,7 +297,7 @@ function LoadedSkillEditor({
                   refreshing ||
                   changed ||
                   !content.trim() ||
-                  bytes > 65536
+                  bytes > SKILL_MAX_BYTES
                 )
                   return;
                 try {
@@ -333,7 +336,7 @@ function LoadedSkillEditor({
                       onChange={(event) => setContent(event.target.value)}
                     />
                     <FieldDescription>
-                      {formatNumber(bytes)} / 65,536 UTF-8 bytes. The server
+                      {formatByteUsage(bytes, SKILL_MAX_BYTES)}. The server
                       validates frontmatter when saving.
                     </FieldDescription>
                   </Field>
@@ -356,8 +359,11 @@ function LoadedSkillEditor({
                   onSent={() => setMode("describe")}
                 />
               )}
-              {bytes > 65536 && (
-                <p role="alert">Skill source exceeds the 65,536-byte limit.</p>
+              {bytes > SKILL_MAX_BYTES && (
+                <p role="alert">
+                  Skill source exceeds the {formatNumber(SKILL_MAX_BYTES)}-byte
+                  limit.
+                </p>
               )}
               {error && (
                 <SkillFailure
@@ -414,7 +420,7 @@ function LoadedSkillEditor({
                     refreshing ||
                     changed ||
                     !content.trim() ||
-                    bytes > 65536
+                    bytes > SKILL_MAX_BYTES
                   }
                 >
                   {pending ? "Saving…" : "Save skill"}

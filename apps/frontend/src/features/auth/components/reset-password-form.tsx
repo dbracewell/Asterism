@@ -17,7 +17,7 @@ import {
   AuthHeading,
   authCardClassName,
 } from "@/features/auth/components/setup-steps";
-import { ResetPasswordSchema } from "@/features/auth/schemas";
+import { PASSWORD_HINT, ResetPasswordSchema } from "@/features/auth/schemas";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
@@ -111,10 +111,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
               onChange={(event) => setPassword(event.target.value)}
               disabled={loading}
             />
-            <FieldDescription>
-              8 to 32 characters, with upper and lower case letters, a digit and
-              one of !@#$%^&amp;*.
-            </FieldDescription>
+            <FieldDescription>{PASSWORD_HINT}</FieldDescription>
           </Field>
           <Field>
             <FieldLabel htmlFor="reset-confirm">

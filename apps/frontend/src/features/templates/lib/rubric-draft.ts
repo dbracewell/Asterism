@@ -1,5 +1,5 @@
 import type { RubricDocument } from "@/lib/client";
-import { formatNumber } from "@/lib/formatters";
+import { formatNumber, utf8Length } from "@/lib/formatters";
 import { zRubricCriterion, zRubricDocument } from "@/lib/client/zod.gen";
 import { elementOf, schemaMax, schemaMin } from "@/lib/schema-limits";
 
@@ -96,7 +96,7 @@ export const rubricSignature = (draft: RubricDraft) =>
   JSON.stringify(rubricToDocument(draft));
 
 export const rubricBytes = (draft: RubricDraft) =>
-  new TextEncoder().encode(rubricSignature(draft)).length;
+  utf8Length(rubricSignature(draft));
 
 export function addLevel(draft: RubricDraft): RubricDraft {
   return {

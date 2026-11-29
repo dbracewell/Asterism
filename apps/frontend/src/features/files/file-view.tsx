@@ -24,8 +24,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-
-const fileHref = (filename: string) => `/files/${encodeURIComponent(filename)}`;
+import { projectHref } from "@/features/projects/routes";
+import { fileHref } from "@/features/files/routes";
 
 export function FileView({ filename }: { filename: string }) {
   const path = { filename };
@@ -185,7 +185,7 @@ export function FileView({ filename }: { filename: string }) {
             <ul className="divide-y">
               {file.projects.map((base) => (
                 <li key={base.id} className="py-2">
-                  <Link className="underline" href={`/projects/${base.id}`}>
+                  <Link className="underline" href={projectHref(base.id)}>
                     {base.name}
                   </Link>
                 </li>

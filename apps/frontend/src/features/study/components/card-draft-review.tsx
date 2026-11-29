@@ -42,6 +42,7 @@ import { errorDetail } from "@/lib/utils";
 import { zStudyCardDraftRequest } from "@/lib/client/zod.gen";
 import { schemaMax } from "@/lib/schema-limits";
 import { InlineError } from "@/components/inline-error";
+import { deckHref as deckPath } from "@/features/study/lib/routes";
 
 export const MAX_DRAFT_CARDS = schemaMax(zStudyCardDraftRequest.shape.count);
 
@@ -79,7 +80,7 @@ export function CardDraftReview({
     }),
     retry: false,
   });
-  const deckHref = `/projects/${projectId}/study/${deckId}`;
+  const deckHref = deckPath(projectId, deckId);
   return (
     <PageLayout>
       <Link

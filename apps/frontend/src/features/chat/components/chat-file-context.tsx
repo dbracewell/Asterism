@@ -29,6 +29,7 @@ import { QueryError } from "@/components/query-error";
 import { KnowledgeStatus } from "@/components/file-manager/knowledge-status";
 import { useConfirmationDialog } from "@/components/confirmation-dialog";
 import { Pager } from "@/components/pager";
+import { fileHref } from "@/features/files/routes";
 
 /** The scoped source page; with `passage`, it opens on that cited chunk (US-90.4). */
 export const scopedFileHref = (
@@ -361,7 +362,7 @@ function DraftProjectFiles({ projectId }: { projectId: string | null }) {
             <div key={file.id}>
               <Link
                 className="break-all underline"
-                href={`/files/${encodeURIComponent(file.filename)}`}
+                href={fileHref(file.filename)}
               >
                 {file.original_name}
               </Link>

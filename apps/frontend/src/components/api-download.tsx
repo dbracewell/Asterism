@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { useState } from "react";
+import { toBlob } from "@/hooks/use-displayable-image-url";
 
 export const APIDownload = ({
   filename,
@@ -36,7 +37,7 @@ export const APIDownload = ({
             })
           : await api.fileGetOne({ path: { filename } });
       if (!data) throw new Error("File is unavailable");
-      saveBlob(data instanceof Blob ? data : new Blob([data]), filename);
+      saveBlob(toBlob(data), filename);
     } catch (fetchError) {
       console.error("Failed to fetch file", fetchError);
       setError(true);

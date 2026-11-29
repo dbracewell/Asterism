@@ -34,6 +34,7 @@ import { formatDate, fromSeconds } from "@/lib/relative-time";
 import { useTimeZone } from "@/features/auth/components/user-context";
 import { Pager, useClampedPage } from "@/components/pager";
 import { InlineError } from "@/components/inline-error";
+import { projectHref } from "@/features/projects/routes";
 
 const PAGE_SIZE = 25;
 
@@ -53,7 +54,7 @@ export function StudyDeckPage({
   const [editing, setEditing] = useState(false);
   const remove = useMutation({
     ...studyDeckDeleteMutation({ client }),
-    onSuccess: () => router.push(`/projects/${projectId}`),
+    onSuccess: () => router.push(projectHref(projectId)),
   });
   const { confirm, dialog } = useConfirmationDialog({
     title: `Delete ${deck.data?.name ?? "deck"}?`,
@@ -65,7 +66,7 @@ export function StudyDeckPage({
   return (
     <PageLayout>
       <Link
-        href={`/projects/${projectId}?tab=study`}
+        href={projectHref(projectId, "study")}
         className="text-muted-foreground text-sm hover:underline"
       >
         Back to project

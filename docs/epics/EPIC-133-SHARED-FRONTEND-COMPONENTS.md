@@ -1,6 +1,6 @@
 # EPIC-133: Shared frontend components and hooks
 
-Status: in progress (US-133.1 and US-133.2 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+Status: in progress (US-133.1 to US-133.3 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
 (2026-11-29), section 3 items 1 to 3 and 8.
 
 ## Objective
@@ -53,16 +53,31 @@ in a form field and stays an `InlineError`. Six bare skeletons are wrapped in
 
 ### US-133.3: Small shared pieces
 
-- [ ] One `useObjectUrl(data, mime)` hook for the two image hooks and the
+- [x] One `useObjectUrl(data, mime)` hook for the two image hooks and the
       download blob conversion.
-- [ ] A `useCopyToClipboard()` hook from `CopyButton`, used by the class and
+- [x] A `useCopyToClipboard()` hook from `CopyButton`, used by the class and
       invite copy buttons (resetting "Copied", handling a refused clipboard).
-- [ ] `ConfirmationDialog` in the class delete, canvas discard and skill
+- [x] `ConfirmationDialog` in the class delete, canvas discard and skill
       composer (replacing `window.confirm`).
-- [ ] Study and project route helpers (`projectHref`, deck/quiz links) used by
+- [x] Study and project route helpers (`projectHref`, deck/quiz links) used by
       the hand-built routes; one `fileHref`; one citation preview and tooltip;
       one Set toggle in `lib/arrays.ts`; one UTF-8 byte counter; shared memory
       fields; one password hint.
+
+Outcome (2026-11-29): `hooks/use-displayable-image-url.ts` (with `toBlob`)
+serves both image previews and the download; `hooks/use-copy-to-clipboard.ts`
+backs `CopyButton` and the class and invite copy buttons, with a refused
+clipboard reported and `reset()`; class delete, canvas discard and the skill
+reload use `useConfirmationDialog`. `features/projects/routes.ts`
+(`projectHref`, moved out of the workspace component), `features/study/lib/routes.ts`
+(`deckHref`, `quizHref`, `studyItemHref`) and `features/files/routes.ts`
+(`fileHref`) replace 34 hand-built project, deck and quiz links and four file
+links; deeper study paths (take, review, attempts) stay literal.
+`CitationTooltipContent` and `previewText` serve both citation kinds;
+`withMember` replaces seven Set toggles; `utf8Length` and `formatByteUsage`
+the byte counters (the skill limit is a named constant: the backend checks
+encoded size, not the schema's character bound); `MemoryFields` and
+`memoryDraft` both memory forms; `PASSWORD_HINT` both password fields.
 
 ### US-133.4: Merge the near-clone screens
 

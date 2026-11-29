@@ -1,6 +1,6 @@
 import type { TemplateDocument } from "@/lib/client";
 import { placeholderKeys, splitBody, type TemplateField } from "./assemble";
-import { formatNumber } from "@/lib/formatters";
+import { formatNumber, utf8Length } from "@/lib/formatters";
 import {
   zExamplesField,
   zLongTextField,
@@ -159,7 +159,7 @@ export function draftSignature(draft: TemplateDraft) {
 }
 
 export function documentBytes(draft: TemplateDraft) {
-  return new TextEncoder().encode(draftSignature(draft)).length;
+  return utf8Length(draftSignature(draft));
 }
 
 export function blankDraft(): TemplateDraft {

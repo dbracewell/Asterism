@@ -1,16 +1,6 @@
 "use client";
 import MarkdownViewer from "@/components/markdown-viewer";
 import { InlineFilesProvider } from "@/components/markdown-viewer/inline-files";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,6 +37,7 @@ import { CanvasDownloads } from "./canvas-downloads";
 import { HtmlPreview } from "./html-preview";
 import { InlineError } from "@/components/inline-error";
 import { LoadingState } from "@/components/loading-skeletons";
+import { useConfirmationDialog } from "@/components/confirmation-dialog";
 
 const CanvasEditor = dynamic(() => import("./canvas-editor"), {
   ssr: false,
@@ -174,7 +165,6 @@ function VersionView({
   });
   const [draft, setDraft] = React.useState<string | null>(null);
   const [selection, setSelection] = React.useState("");
-  const [confirmClose, setConfirmClose] = React.useState(false);
   const isLatest = viewing === latest;
   const editable = isLatest && !!canvas?.canEdit;
   const dirty = draft != null && draft !== version.data?.content;
@@ -184,7 +174,16 @@ function VersionView({
     history.versions.find((entry) => entry.number === viewing)?.title ??
     "Canvas";
 
-  const close = () => (dirty ? setConfirmClose(true) : canvas?.close());
+  const discard = useConfirmationDialog({
+    title: "Discard your changes?",
+    description: `Your edits to ${title} haven't been saved as a version.`,
+    confirmText: "Discard and close",
+    cancelText: "Keep editing",
+    confirmVariant: "destructive",
+  });
+  const close = async () => {
+    if (!dirty || (await discard.confirm())) canvas?.close();
+  };
 
   return (
     <section
@@ -336,22 +335,7 @@ function VersionView({
           </>
         )}
       </footer>
-      <AlertDialog open={confirmClose} onOpenChange={setConfirmClose}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Discard your changes?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Your edits to {title} haven&apos;t been saved as a version.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
-            <AlertDialogAction onClick={() => canvas?.close()}>
-              Discard and close
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {discard.dialog}
     </section>
   );
 }

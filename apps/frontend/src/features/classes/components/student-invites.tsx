@@ -27,6 +27,7 @@ import { formatDate, fromSeconds } from "@/lib/relative-time";
 import { zClassInviteCreate } from "@/lib/client/zod.gen";
 import { elementOf, schemaMax } from "@/lib/schema-limits";
 import { InlineError } from "@/components/inline-error";
+import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 
 export const MAX_INVITES = schemaMax(zClassInviteCreate.shape.labels);
 export const MAX_LABEL_LENGTH = schemaMax(
@@ -73,11 +74,9 @@ export function parseLabels(text: string): {
 }
 
 function NewLinks({ created }: { created: CreatedClassInvite[] }) {
-  const [copied, setCopied] = useState<string | null>(null);
-  const copy = async (key: string, text: string) => {
-    await navigator.clipboard.writeText(text);
-    setCopied(key);
-  };
+  const { copy, copied, failed } = useCopyToClipboard();
+  const copyLabel = (key: string, done: string, ready: string) =>
+    copied === key ? done : failed === key ? "Couldn't copy" : ready;
   return (
     <div
       aria-label="New invite links"
@@ -104,9 +103,9 @@ function NewLinks({ created }: { created: CreatedClassInvite[] }) {
               variant="outline"
               size="sm"
               aria-label={`Copy link for ${invite.label}`}
-              onClick={() => copy(invite.id, inviteLink(invite.token))}
+              onClick={() => void copy(inviteLink(invite.token), invite.id)}
             >
-              {copied === invite.id ? "Copied" : "Copy"}
+              {copyLabel(invite.id, "Copied", "Copy")}
             </Button>
           </li>
         ))}
@@ -117,15 +116,15 @@ function NewLinks({ created }: { created: CreatedClassInvite[] }) {
           variant="outline"
           className="w-fit"
           onClick={() =>
-            copy(
-              "all",
+            void copy(
               created
                 .map((invite) => `${invite.label}\t${inviteLink(invite.token)}`)
                 .join("\n"),
+              "all",
             )
           }
         >
-          {copied === "all" ? "All links copied" : "Copy all links"}
+          {copyLabel("all", "All links copied", "Copy all links")}
         </Button>
       )}
     </div>

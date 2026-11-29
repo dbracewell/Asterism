@@ -12,6 +12,7 @@ import { useState } from "react";
 import { percentLabel, questionCountLabel } from "../lib/quiz";
 import { HelpHeading } from "@/features/help/components/help-heading";
 import { Pager, useClampedPage } from "@/components/pager";
+import { quizHref } from "@/features/study/lib/routes";
 
 const PAGE_SIZE = 20;
 
@@ -67,7 +68,7 @@ export function ProjectStudyQuizzes({ projectId }: { projectId: string }) {
                   className="flex items-baseline justify-between gap-3 py-3"
                 >
                   <Link
-                    href={`/projects/${projectId}/study/quizzes/${quiz.id}`}
+                    href={quizHref(projectId, quiz.id)}
                     className="min-w-0 truncate hover:underline"
                   >
                     {quiz.title}

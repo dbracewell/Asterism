@@ -29,6 +29,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { InlineError } from "@/components/inline-error";
+import { withMember } from "@/lib/arrays";
 
 const MAX_CHATS = 50;
 
@@ -130,12 +131,8 @@ function ChooseChats({
     }),
     retry: false,
   });
-  const toggle = (id: string, on: boolean) => {
-    const next = new Set(selected);
-    if (on) next.add(id);
-    else next.delete(id);
-    onChange(next);
-  };
+  const toggle = (id: string, on: boolean) =>
+    onChange(withMember(selected, id, on));
   return (
     <>
       <DialogHeader>
@@ -216,12 +213,8 @@ function ChooseTurns({
     turns.map((turn) => turn.message_id).filter((id) => !excluded.has(id)),
   );
   const markdown = renderAiUseLog(log, included);
-  const toggle = (id: string, on: boolean) => {
-    const next = new Set(excluded);
-    if (on) next.delete(id);
-    else next.add(id);
-    onChange(next);
-  };
+  const toggle = (id: string, on: boolean) =>
+    onChange(withMember(excluded, id, !on));
   const download = () =>
     saveBlob(
       new Blob([markdown], { type: "text/markdown;charset=utf-8" }),

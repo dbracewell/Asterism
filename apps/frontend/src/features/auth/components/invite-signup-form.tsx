@@ -18,6 +18,7 @@ import {
 } from "@/features/auth/components/setup-steps";
 import { signUpWithInvite } from "@/features/auth/server/actions";
 import { cn } from "@/lib/utils";
+import { PASSWORD_HINT } from "@/features/auth/schemas";
 
 type InviteSignupFormProps = {
   token: string;
@@ -126,10 +127,7 @@ export function InviteSignupForm({
               onChange={(event) => setPassword(event.target.value)}
               disabled={loading}
             />
-            <FieldDescription>
-              8 to 32 characters, with upper and lower case letters, a digit and
-              one of !@#$%^&amp;*.
-            </FieldDescription>
+            <FieldDescription>{PASSWORD_HINT}</FieldDescription>
           </Field>
           <Field>
             <Button type="submit" className="w-full" disabled={loading}>

@@ -36,6 +36,7 @@ import { questionCountLabel } from "../lib/quiz";
 import { TopicRow } from "./topic-row";
 import { UnclearItemForm } from "./unclear-item-form";
 import { InlineError } from "@/components/inline-error";
+import { studyItemHref } from "@/features/study/lib/routes";
 
 /** The section's anchor, so other pages can link to it. */
 export const PROGRESS_ANCHOR = "progress";
@@ -53,9 +54,11 @@ const OUTCOME_LABELS: Record<StudyWeakSpot["outcome"], string> = {
 };
 
 export function weakSpotHref(projectId: string, spot: StudyWeakSpot) {
-  return spot.source_kind === "card"
-    ? `/projects/${projectId}/study/${spot.container_id}`
-    : `/projects/${projectId}/study/quizzes/${spot.container_id}`;
+  return studyItemHref(
+    projectId,
+    spot.source_kind === "card" ? "deck" : "quiz",
+    spot.container_id,
+  );
 }
 
 /**

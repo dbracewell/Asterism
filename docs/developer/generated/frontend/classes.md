@@ -2,7 +2,7 @@
 
 # Frontend feature: classes
 
-Code: [`apps/frontend/src/features/classes/`](../../../../apps/frontend/src/features/classes). Shared folders it imports: `components`, `lib`. Part of: [Classes and courses](../features.md#classes-and-courses). Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/classes/`](../../../../apps/frontend/src/features/classes). Shared folders it imports: `components`, `lib`, `hooks`. Part of: [Classes and courses](../features.md#classes-and-courses). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
@@ -10,6 +10,7 @@ Code: [`apps/frontend/src/features/classes/`](../../../../apps/frontend/src/feat
 - [availability](availability.md)
 - [chat](chat.md)
 - [help](help.md)
+- [projects](projects.md)
 
 **Used by:**
 

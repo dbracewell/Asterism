@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -293,7 +299,6 @@ it("preserves pending drafts across branches and keeps them private to the owner
   expect(queryChip("review")).not.toBeInTheDocument();
 });
 it("stale accepted revisions preserve pending text until explicit reload", async () => {
-  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
   const view = setup({ activeSkills: state });
   const user = userEvent.setup();
   await user.type(screen.getByLabelText("Message"), "Keep my text");
@@ -304,10 +309,14 @@ it("stale accepted revisions preserve pending text until explicit reload", async
   await user.click(
     screen.getByRole("button", { name: "Reload current skills" }),
   );
-  expect(confirm).toHaveBeenCalled();
+  const dialog = await screen.findByRole("alertdialog", {
+    name: "Reload current skills?",
+  });
+  await user.click(
+    within(dialog).getByRole("button", { name: "Reload skills" }),
+  );
   expect(screen.getByLabelText("Message")).toHaveValue("Keep my text");
   expect(await findChip("review")).toBeVisible();
-  confirm.mockRestore();
 });
 it("lookup failures preserve the original text and never silently activate cached data", async () => {
   eligible.mockRejectedValue(new Error("Lookup failed"));

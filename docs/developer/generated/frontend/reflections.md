@@ -8,6 +8,7 @@ Code: [`apps/frontend/src/features/reflections/`](../../../../apps/frontend/src/
 
 - [auth](auth.md)
 - [help](help.md)
+- [projects](projects.md)
 
 **Used by:**
 

@@ -8,6 +8,7 @@ Code: [`apps/frontend/src/features/study/`](../../../../apps/frontend/src/featur
 
 - [auth](auth.md)
 - [help](help.md)
+- [projects](projects.md)
 
 **Used by:**
 
@@ -64,6 +65,7 @@ Tests are left out.
 - [`lib/intervals.ts`](../../../../apps/frontend/src/features/study/lib/intervals.ts)
 - [`lib/mastery.ts`](../../../../apps/frontend/src/features/study/lib/mastery.ts)
 - [`lib/quiz.ts`](../../../../apps/frontend/src/features/study/lib/quiz.ts)
+- [`lib/routes.ts`](../../../../apps/frontend/src/features/study/lib/routes.ts)
 - [`lib/tags.ts`](../../../../apps/frontend/src/features/study/lib/tags.ts)
 
 ## API calls

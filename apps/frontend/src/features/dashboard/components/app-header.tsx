@@ -28,6 +28,7 @@ import { CpuIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
+import { projectHref } from "@/features/projects/routes";
 
 export type HeaderRoute =
   | { kind: "chat"; chatId: string; file: boolean }
@@ -199,7 +200,7 @@ function workspaceCrumb(projectId: string | null): Crumb {
   return projectId
     ? {
         label: <ProjectName projectId={projectId} />,
-        href: `/projects/${projectId}`,
+        href: projectHref(projectId),
       }
     : { label: "General", href: "/general" };
 }

@@ -40,6 +40,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { formatPlural } from "@/lib/formatters";
+import { withMember } from "@/lib/arrays";
 
 export const NavChatSessions = ({
   defaultIsOpen,
@@ -149,12 +150,7 @@ function ScopedNavChatSessions({
       ),
   });
   const toggleSelection = (chatId: string, checked: boolean) => {
-    setSelectedIds((previous) => {
-      const next = new Set(previous);
-      if (checked) next.add(chatId);
-      else next.delete(chatId);
-      return next;
-    });
+    setSelectedIds((previous) => withMember(previous, chatId, checked));
   };
 
   if (workspace.pending)

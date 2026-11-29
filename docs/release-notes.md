@@ -99,6 +99,11 @@ Unreleased into its version and date.
   instead of a bare "Next".
 - Screen readers now announce loading for comparisons, run diffs, the canvas
   and its editor, and a class's course, which showed silent placeholders.
+- Reloading active skills in the composer asks in an in-app dialog instead of
+  the browser's own prompt, and deleting a class asks with a destructive
+  button. Copying a class join link or invite links says "Couldn't copy" when
+  the browser refuses, and "Copied" clears after a moment. Saving a memory
+  the agent proposed explains what Sensitive means, as the memory editor does.
 - Thumbnails of uploaded and generated images no longer enlarge an image that
   is already smaller than 128 px; it keeps its own size. Existing thumbnails
   don't change.

@@ -16,11 +16,17 @@ Code: [`apps/frontend/src/features/projects/`](../../../../apps/frontend/src/fea
 
 **Used by:**
 
+- [chat](chat.md)
+- [classes](classes.md)
 - [dashboard](dashboard.md)
+- [files](files.md)
+- [reflections](reflections.md)
+- [study](study.md)
 
 **Routes whose page imports it:**
 
 - `/general`
+- `/`
 - `/projects/[projectId]`
 - `/projects`
 - `/team-packs`
@@ -32,6 +38,7 @@ Tests are left out.
 ### Top level
 
 - [`project-accent.tsx`](../../../../apps/frontend/src/features/projects/project-accent.tsx)
+- [`routes.ts`](../../../../apps/frontend/src/features/projects/routes.ts)
 
 ### `components/`
 

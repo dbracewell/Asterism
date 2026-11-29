@@ -3,17 +3,6 @@
 import { ListSkeleton } from "@/components/loading-skeletons";
 import { PageHeader, PageLayout } from "@/components/page-layout";
 import { QueryError } from "@/components/query-error";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ClassInsights } from "@/features/classes/components/class-insights";
@@ -33,22 +22,21 @@ import {
 } from "@/lib/client/@tanstack/react-query.gen";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { HelpHeading } from "@/features/help/components/help-heading";
 import { errorDetail } from "@/lib/utils";
 import { InlineError } from "@/components/inline-error";
+import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
+import { useConfirmationDialog } from "@/components/confirmation-dialog";
 
 function Invite({ item }: { item: TaughtClass }) {
   const switchId = useId();
-  const [copied, setCopied] = useState(false);
+  const { copy, copied, failed, reset } = useCopyToClipboard();
   const rotate = useMutation(classJoinCodeRotateMutation({ client }));
   const update = useMutation(classUpdateMutation({ client }));
   const path = { class_id: item.id };
-  const copyLink = async () => {
-    const link = `${window.location.origin}/classes?join=${item.join_code}`;
-    await navigator.clipboard.writeText(link);
-    setCopied(true);
-  };
+  const copyLink = () =>
+    copy(`${window.location.origin}/classes?join=${item.join_code}`);
   return (
     <section aria-label="Join with a code" className="grid gap-3">
       <HelpHeading help="concept.class-code" className="text-lg font-medium">
@@ -65,14 +53,14 @@ function Invite({ item }: { item: TaughtClass }) {
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" variant="outline" onClick={copyLink}>
-          {copied ? "Link copied" : "Copy join link"}
+          {copied ? "Link copied" : failed ? "Couldn't copy" : "Copy join link"}
         </Button>
         <Button
           type="button"
           variant="outline"
           disabled={rotate.isPending}
           onClick={() => {
-            setCopied(false);
+            reset();
             rotate.mutate({ path });
           }}
         >
@@ -193,31 +181,27 @@ function DeleteClass({ item }: { item: TaughtClass }) {
     ...classDeleteMutation({ client }),
     onSuccess: () => router.push("/classes"),
   });
+  const { confirm, dialog } = useConfirmationDialog({
+    title: `Delete ${item.name}?`,
+    description:
+      "Students lose this class, and its code stops working. Their own chats and files are not affected. This can't be undone.",
+    confirmText: "Delete class",
+    confirmVariant: "destructive",
+  });
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button type="button" variant="destructive" className="w-fit">
-          Delete class
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete {item.name}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Students lose this class, and its code stops working. Their own
-            chats and files are not affected. This can&apos;t be undone.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={() => remove.mutate({ path: { class_id: item.id } })}
-          >
-            Delete class
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <>
+      <Button
+        type="button"
+        variant="destructive"
+        className="w-fit"
+        onClick={async () => {
+          if (await confirm()) remove.mutate({ path: { class_id: item.id } });
+        }}
+      >
+        Delete class
+      </Button>
+      {dialog}
+    </>
   );
 }
 

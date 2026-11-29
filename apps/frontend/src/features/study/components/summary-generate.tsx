@@ -29,6 +29,7 @@ import {
 import { PendingStatus } from "./pending-status";
 import { errorDetail } from "@/lib/utils";
 import { InlineError } from "@/components/inline-error";
+import { projectHref } from "@/features/projects/routes";
 
 type Depth = StudySummaryRequest["depth"];
 
@@ -71,7 +72,7 @@ export function SummaryGenerate({ projectId }: { projectId: string }) {
   return (
     <PageLayout>
       <Link
-        href={`/projects/${projectId}?tab=study`}
+        href={projectHref(projectId, "study")}
         className="text-muted-foreground text-sm hover:underline"
       >
         Back to project

@@ -1,14 +1,10 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { client } from "@/lib/api";
 import type { ToolResult } from "@/lib/client";
 import { chatFileGetInfoOptions } from "@/lib/client/@tanstack/react-query.gen";
-import { formatPlural } from "@/lib/formatters";
+import { formatPlural, previewText } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { FileTextIcon, LoaderCircleIcon, RotateCwIcon } from "lucide-react";
@@ -16,6 +12,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
 import { scopedFileHref } from "./chat-file-context";
+import { CitationTooltipContent } from "@/components/citation-tooltip";
 
 const hitSchema = z.object({
   file_id: z.uuid(),
@@ -56,11 +53,7 @@ export function citedSources(results: ToolResult[]): CitedSource[] {
 }
 
 export function previewExcerpt(excerpt: string | undefined): string | null {
-  const text = excerpt?.replace(/\s+/g, " ").trim();
-  if (!text) return null;
-  return text.length > PREVIEW_LENGTH
-    ? `${text.slice(0, PREVIEW_LENGTH - 1)}…`
-    : text;
+  return previewText(excerpt, PREVIEW_LENGTH);
 }
 
 const scopeLabel = (hit: Hit) =>
@@ -201,22 +194,17 @@ function SourceChip({
           <span className="max-w-48 truncate">{name}</span>
         </Link>
       </TooltipTrigger>
-      <TooltipContent
-        side="top"
-        className="max-w-sm flex-col items-start gap-1 text-left"
-      >
-        <span className="font-medium [overflow-wrap:anywhere]">{name}</span>
-        {excerpt && (
-          <span className="[overflow-wrap:anywhere] whitespace-normal opacity-90">
-            “{excerpt}”
-          </span>
-        )}
-        <span className="opacity-75">
-          {scopeLabel(hit)} · generation {hit.artifact_generation} ·{" "}
-          {hit.match_kind}
-          {passages > 1 && ` · ${formatPlural(passages, "passage")}`}
-        </span>
-      </TooltipContent>
+      <CitationTooltipContent
+        name={name}
+        excerpt={excerpt}
+        details={
+          <>
+            {scopeLabel(hit)} · generation {hit.artifact_generation} ·{" "}
+            {hit.match_kind}
+            {passages > 1 && ` · ${formatPlural(passages, "passage")}`}
+          </>
+        }
+      />
     </Tooltip>
   );
 }
