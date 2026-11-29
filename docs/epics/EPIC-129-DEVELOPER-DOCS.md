@@ -35,17 +35,17 @@ other.
 
 ### US-129.1: Generator, check and the module map
 
-- [ ] `scripts/developer-docs/` generators and `pnpm docs:generate`, writing
+- [x] `scripts/developer-docs/` generators and `pnpm docs:generate`, writing
       `docs/developer/generated/`. Output is deterministic (sorted, no dates).
-- [ ] `pnpm docs:check` regenerates in memory and fails, naming the stale file
+- [x] `pnpm docs:check` regenerates in memory and fails, naming the stale file
       and the command to run, when a generated page differs.
-- [ ] Backend module map: the layers (`core`, `db`, `common`, `domains`,
+- [x] Backend module map: the layers (`core`, `db`, `common`, `domains`,
       `backup`) and a domain dependency graph built with
       `tests/import_graph.py`, plus one page per domain listing its modules
       with the first line of each module docstring and its domain neighbours.
-- [ ] Frontend module map: `app/` routes, `features/`, `components/`, `lib/`,
+- [x] Frontend module map: `app/` routes, `features/`, `components/`, `lib/`,
       and which features import which.
-- [ ] `docs/developer/README.md`: what's here, how to read it (for people and
+- [x] `docs/developer/README.md`: what's here, how to read it (for people and
       AI agents), and how to regenerate.
 
 ### US-129.2: Data model
