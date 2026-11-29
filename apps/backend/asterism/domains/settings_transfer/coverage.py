@@ -78,10 +78,6 @@ COVERAGE: tuple[SettingCoverage, ...] = (
 )
 
 
-def coverage_for(store: str) -> SettingCoverage | None:
-    return next((entry for entry in COVERAGE if entry.store == store), None)
-
-
 def summary() -> "SettingsCoverage":
     """The registry as the Export pane shows it: sections in, and what is left out and why."""
     from .schemas import CoverageExclusion, SettingsCoverage

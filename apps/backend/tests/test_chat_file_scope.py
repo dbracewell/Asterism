@@ -265,7 +265,7 @@ async def test_reopen_and_runtime_assembly_recheck_persisted_branch_and_deleted_
 
     from asterism.domains.chat.orchestrator import ChatOrchestrator
     from asterism.domains.chat.service import get_one
-    from asterism.domains.llm.schemas import text_content
+    from llm_text import text_content
 
     client, sessions, tmp_path = project_api
     monkeypatch.setattr(config, "storage_root", tmp_path)

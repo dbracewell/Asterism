@@ -480,7 +480,7 @@ async def test_cancelled_send_releases_guard_and_retains_retryable_draft(project
 async def test_reopen_regenerate_and_revocation_use_current_memberships(project_api, monkeypatch):
     from asterism.domains.chat.orchestrator import ChatOrchestrator
     from asterism.domains.chat.service import get_one
-    from asterism.domains.llm.schemas import text_content
+    from llm_text import text_content
 
     client, sessions, tmp_path = project_api
     monkeypatch.setattr(config, "storage_root", tmp_path)
