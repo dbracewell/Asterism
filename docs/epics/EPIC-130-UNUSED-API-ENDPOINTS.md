@@ -1,6 +1,6 @@
 # EPIC-130: Unused API endpoints
 
-Status: complete pending confirmation (US-130.1 and US-130.2 done). Source: the generated
+Status: complete (2026-11-29; PRs #230 and #231). Source: the generated
 [API map](../developer/generated/api.md) (EPIC-129), which lists 17 operations
 that no frontend code names through the generated client.
 

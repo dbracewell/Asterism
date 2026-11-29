@@ -132,3 +132,12 @@ EPIC-129 is complete: every story was confirmed and merged on 2026-11-28 through
   - [x] Sequence diagram of the chat screen: sending a message, the socket stream and query updates.
   - [x] Every architecture guide links its developer pages and back; the architecture README and `docs/architecture/CONTRIBUTING.md` say where code-level detail goes and how to regenerate.
   - [x] `CLAUDE.md` points AI agents at `docs/developer/` before they explore the code.
+
+## Unused API endpoints
+
+EPIC-130 is complete: both stories were confirmed and merged on 2026-11-29 through pull requests #230 (US-130.1, superseding #229) and #231 (US-130.2). Eleven unused routes were removed, the file manager gained a Cancel processing button for the knowledge cancel route, and `docs/developer/api-callers.yml` records the five operations reached without the generated client; `pnpm docs:check` fails on any other operation with no caller.
+
+### [EPIC-130: Unused API endpoints](../epics/EPIC-130-UNUSED-API-ENDPOINTS.md)
+
+- [x] US-130.1: Remove the dead routes (12 candidates, each re-checked; update guides, client and developer docs)
+- [x] US-130.2: Record the other callers (`api-callers.yml`) and make `docs:check` fail on an unexplained unused operation
