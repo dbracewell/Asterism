@@ -247,3 +247,7 @@ criteria (name, optional description and one descriptor per level).
 `lib/rubric-draft.ts` mirrors the server rules; the server stays authoritative.
 A save or delete with a stale revision shows the 409 message and offers
 **Reload current rubric**.
+
+## Where the code lives
+
+**Code map:** [Prompt templates and rubrics](../developer/generated/features.md#prompt-templates-and-rubrics) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.

@@ -273,6 +273,10 @@ Visual and contrast coverage across themes is described in the
 
 ## Where the code lives
 
+**Code map:** [Help and the user guide](../developer/generated/features.md#help-and-the-user-guide), [App shell](../developer/generated/features.md#app-shell) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
+**Walkthrough:** [how the frontend is built](../developer/frontend.md) and [the chat screen](../developer/frontend-chat.md).
+
 1. [`src/app/`](../../apps/frontend/src/app/): routes and layouts.
 2. [`src/features/`](../../apps/frontend/src/features/): one folder per product area.
 3. [`src/lib/client/`](../../apps/frontend/src/lib/client/): the generated API client.

@@ -144,6 +144,10 @@ without returning keys or values.
 
 ## Where the code lives
 
+**Code map:** [Settings and availability](../developer/generated/features.md#settings-and-availability), [Guided setup](../developer/generated/features.md#guided-setup), [Settings export and import](../developer/generated/features.md#settings-export-and-import), [Status and operations](../developer/generated/features.md#status-and-operations) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
+**Walkthrough:** [the backend lifecycle and background work](../developer/backend-lifecycle.md).
+
 1. [`common/log.py`](../../apps/backend/asterism/common/log.py): the log handler,
    formats and token redaction.
 2. [`core/request_id.py`](../../apps/backend/asterism/core/request_id.py): the

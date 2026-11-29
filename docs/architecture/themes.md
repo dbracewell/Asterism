@@ -145,6 +145,8 @@ ones ([`syntax-theme.ts`](../../apps/frontend/src/components/markdown-viewer/syn
 
 ## Where the code lives
 
+**Code map:** [Themes](../developer/generated/features.md#themes) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
 1. [`features/theme/`](../../apps/frontend/src/features/theme/): bundled themes,
    schemas, contrast helpers and the provider.
 2. [`src/app/layout.tsx`](../../apps/frontend/src/app/layout.tsx): applying the theme

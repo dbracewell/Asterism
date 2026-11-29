@@ -286,3 +286,7 @@ practice as "Flagged as unclear" until it is recalled. The flag is not a
 review, so it changes neither scheduling nor mastery. Each project reflection
 with unclear text links to the panel with **Practice in Progress**
 (`/projects/{id}?tab=study#progress`).
+
+## Where the code lives
+
+**Code map:** [Study tools](../developer/generated/features.md#study-tools) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.

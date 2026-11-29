@@ -215,6 +215,10 @@ configuration ([ADR-0019](../adr/0019-single-process-runtime-and-storage-seams.m
 
 ## Where the code lives
 
+**Code map:** [App shell](../developer/generated/features.md#app-shell) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
+**Walkthrough:** [how a domain is built](../developer/backend-domains.md), [the backend lifecycle](../developer/backend-lifecycle.md) and [how the frontend is built](../developer/frontend.md).
+
 1. [`docker/nginx.conf`](../../docker/nginx.conf): which paths go where, and the
    rate limits.
 2. [`asterism/main.py`](../../apps/backend/asterism/main.py): the FastAPI app, its

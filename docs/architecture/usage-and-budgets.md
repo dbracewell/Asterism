@@ -134,6 +134,8 @@ however many people used Asterism, and no query lists more than one page of ids.
 
 ## Where the code lives
 
+**Code map:** [Usage and budgets](../developer/generated/features.md#usage-and-budgets) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
 1. [`usage/service.py`](../../apps/backend/asterism/domains/usage/service.py):
    recording, windows and `require_within_budget`.
 2. [`usage/schemas.py`](../../apps/backend/asterism/domains/usage/schemas.py):

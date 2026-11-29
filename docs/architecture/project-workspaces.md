@@ -367,3 +367,7 @@ learner's own messages. **Reflect on this session** in the chat menu opens the
 dialog; the project and General pages list reflections with editing and
 deletion. Agents never read reflections automatically. See
 [ADR-0048](../adr/0048-session-reflections.md).
+
+## Where the code lives
+
+**Code map:** [Projects](../developer/generated/features.md#projects), [Reflections](../developer/generated/features.md#reflections) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.

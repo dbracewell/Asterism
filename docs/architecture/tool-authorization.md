@@ -181,6 +181,10 @@ writing a component and registering it, not a new tool.
 
 ## Where the code lives
 
+**Code map:** [Tools and components](../developer/generated/features.md#tools-and-components) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
+**Walkthrough:** [tools](../developer/backend-abstractions.md#tools) and [a sub-agent call](../developer/backend-flows.md#a-sub-agent-call).
+
 1. [`chat/tool_policy.py`](../../apps/backend/asterism/domains/chat/tool_policy.py):
    the effective tool set and the internal-tool checks.
 2. [`tools/catalog.py`](../../apps/backend/asterism/domains/tools/catalog.py): which

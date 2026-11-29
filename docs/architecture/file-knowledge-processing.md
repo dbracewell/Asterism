@@ -274,6 +274,10 @@ neither imports the other.
 
 ## Where the code lives
 
+**Code map:** [Files and knowledge](../developer/generated/features.md#files-and-knowledge) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
+**Walkthrough:** [a file upload, through to search](../developer/backend-flows.md#a-file-upload-through-to-search).
+
 1. [`files/service.py`](../../apps/backend/asterism/domains/files/service.py):
    upload and delete;
    [`files/knowledge_processing.py`](../../apps/backend/asterism/domains/files/knowledge_processing.py):

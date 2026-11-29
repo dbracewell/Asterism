@@ -118,3 +118,7 @@ Migrations only go forward, so the way back from a failed upgrade is a restore.
 
 Restoring onto other hardware is the same: start from an empty `storage` volume,
 copy the archive into the `backups` volume, set the same secrets, and run `restore`.
+
+## Where the code lives
+
+**Code map:** [Data export and backup](../developer/generated/features.md#data-export-and-backup) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.

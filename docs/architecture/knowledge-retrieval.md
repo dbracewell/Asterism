@@ -118,6 +118,10 @@ whatever they quoted.
 
 ## Where the code lives
 
+**Code map:** [Files and knowledge](../developer/generated/features.md#files-and-knowledge) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
+**Walkthrough:** [a file upload, through to search](../developer/backend-flows.md#a-file-upload-through-to-search).
+
 1. [`retrieval/service.py`](../../apps/backend/asterism/domains/retrieval/service.py):
    search, checks and limits.
 2. [`chat/retrieval.py`](../../apps/backend/asterism/domains/chat/retrieval.py): builds

@@ -218,6 +218,8 @@ and rerun its fixtures.
 
 ## Where the code lives
 
+**Code map:** [Learning modes](../developer/generated/features.md#learning-modes) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
 1. [`learning/catalog.py`](../../apps/backend/asterism/domains/learning/catalog.py):
    the modes, their instructions, hint levels and feedback formats.
 2. [`chat/learning_modes.py`](../../apps/backend/asterism/domains/chat/learning_modes.py):

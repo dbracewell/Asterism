@@ -160,6 +160,8 @@ reading and downloading keep working.
 
 ## Where the code lives
 
+**Code map:** [Canvas](../developer/generated/features.md#canvas) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
 1. [`canvas/models.py`](../../apps/backend/asterism/domains/canvas/models.py): items and
    versions.
 2. [`canvas/branches.py`](../../apps/backend/asterism/domains/canvas/branches.py): the

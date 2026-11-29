@@ -415,6 +415,11 @@ Keep documentation updated when behavior changes:
 
 Do NOT read entire files or scan broad directories at the start of a session. Explore code in stages to minimize context usage:
 
+0. **Read the developer docs first ([docs/developer/README.md](docs/developer/README.md))**:
+   - The [feature map](docs/developer/generated/features.md) names, for each feature, its architecture guides, ADRs, backend domains, frontend features and the files to read first.
+   - Each backend domain and frontend feature has a generated page (under `docs/developer/generated/`) listing its modules, dependencies, tables and API routes; the hand-written `backend-*.md` and `frontend*.md` pages draw the main classes and call paths.
+   - After a change that adds, moves or removes modules, cross-domain imports, tables or routes, run `pnpm docs:generate`; `pnpm docs:check` fails while they are stale.
+
 1. **Map Structure First (`ast-grep outline`)**:
    - Before reading any source file, get a cheap structural table of contents:
      `ast-grep outline <file-or-dir>`

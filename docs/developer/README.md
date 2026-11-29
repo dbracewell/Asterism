@@ -53,6 +53,14 @@ paths:
   every background job and its limits, shutdown, and the per-request
   dependencies.
 
+### How the frontend works
+
+- [How the frontend is built](frontend.md): a feature folder, server state
+  through the generated client and TanStack Query, sign-in and the backend
+  token, the proxy, and server events.
+- [The chat screen](frontend-chat.md): the component tree, and a sequence
+  diagram of sending a message and streaming the reply.
+
 ## How to read these pages
 
 - **Arrows point from importer to imported.** `chat --> llm` means code in the

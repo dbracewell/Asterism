@@ -281,6 +281,10 @@ All paths are under `/api/py`.
 
 ## Where the code lives
 
+**Code map:** [Chat and streaming](../developer/generated/features.md#chat-and-streaming) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
+**Walkthrough:** [a chat turn on the backend](../developer/backend-flows.md#a-chat-turn) and [the chat screen](../developer/frontend-chat.md).
+
 1. [`chat/sending.py`](../../apps/backend/asterism/domains/chat/sending.py):
    accepting a message, receipts and drafts.
 2. [`chat/router.py`](../../apps/backend/asterism/domains/chat/router.py): the

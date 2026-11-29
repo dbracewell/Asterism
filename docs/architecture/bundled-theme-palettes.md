@@ -96,3 +96,7 @@ The [2026-10-19 select-readability follow-up](../reviews/us-33.1-select-readabil
 adds the real chat model picker inside its animated primary-colored panel. Select
 triggers explicitly own both background and foreground, so the selected value cannot
 inherit an incompatible primary foreground from the surrounding panel.
+
+## Where the code lives
+
+**Code map:** [Themes](../developer/generated/features.md#themes) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.

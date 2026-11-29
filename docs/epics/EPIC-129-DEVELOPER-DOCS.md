@@ -1,6 +1,6 @@
 # EPIC-129: Developer docs
 
-Status: proposed (2026-11-28). Source: user request (2026-11-28).
+Status: complete pending confirmation (US-129.1 through US-129.6 done). Source: user request (2026-11-28).
 
 ## Objective
 
@@ -95,13 +95,13 @@ other.
 
 ### US-129.6: Frontend code walkthroughs and cross-links
 
-- [ ] How a frontend feature is laid out, how server state flows (Hey API
+- [x] How a frontend feature is laid out, how server state flows (Hey API
       client → TanStack Query hooks → components, the shared mutation cache),
       auth and the server/client split, with diagrams.
-- [ ] Sequence diagram of the chat screen: sending a message, the socket
+- [x] Sequence diagram of the chat screen: sending a message, the socket
       stream and query updates.
-- [ ] Every architecture guide links its developer pages and back; the
+- [x] Every architecture guide links its developer pages and back; the
       architecture README and `docs/architecture/CONTRIBUTING.md` say where
       code-level detail goes and how to regenerate.
-- [ ] `CLAUDE.md` points AI agents at `docs/developer/` before they explore
+- [x] `CLAUDE.md` points AI agents at `docs/developer/` before they explore
       the code.

@@ -130,3 +130,7 @@ persistence, UID `10001` and read-only bundled assets; it does not rebuild or te
 the whole application image. It removes only its own test image and volume. The
 [2026-10-18 verification](../reviews/us-31.2-verification-2026-10-18.md) records
 the repository, editor, browser and container results when this design was adopted.
+
+## Where the code lives
+
+**Code map:** [Themes](../developer/generated/features.md#themes) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.

@@ -711,8 +711,15 @@ def load_features() -> list[dict]:
         if not re.fullmatch(r"[A-Za-z0-9 ]+", feature["name"]):
             problems.append(f"{where} a name may hold only letters, digits and spaces")
         for guide in feature.get("guides", []):
-            if not (GUIDES / f"{guide}.md").exists():
+            path = GUIDES / f"{guide}.md"
+            if not path.exists():
                 problems.append(f"{where} no architecture guide docs/architecture/{guide}.md")
+            elif f"../developer/generated/features.md#{slug(feature['name'])}" not in path.read_text(encoding="utf-8"):
+                problems.append(
+                    f"{where} docs/architecture/{guide}.md doesn't link back to it "
+                    f"(../developer/generated/features.md#{slug(feature['name'])}); add it to the guide's "
+                    "'Where the code lives' section"
+                )
         for number in feature.get("adrs", []):
             if adr_file(str(number)) is None:
                 problems.append(f"{where} no single ADR docs/adr/{number}-*.md")
@@ -794,7 +801,8 @@ def feature_map(pages: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
 # --- code references in hand-written pages -----------------------------------
 
 DEVELOPER = REPO / "docs" / "developer"
-CODE_LINK = re.compile(r"\[`([A-Za-z_][\w.]*)(?:\(\))?`\]\(([^)#\s]+\.(?:py|tsx?))(?:#[^)]*)?\)")
+# [`name`](path.py): a target may hold balanced parentheses, as in app/(main)/page.tsx.
+CODE_LINK = re.compile(r"\[`([A-Za-z_][\w.]*)(?:\(\))?`\]\(((?:[^()\s#]|\([^()\s]*\))+\.(?:py|tsx?))(?:#[^)]*)?\)")
 
 
 def python_names(path: Path) -> tuple[set[str], dict[str, set[str]]]:

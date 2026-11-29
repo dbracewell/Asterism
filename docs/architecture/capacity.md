@@ -119,3 +119,7 @@ Results go to `.capacity/<time>/`: `summary.md` (the tables above), `summary.jso
 samples) and `container.log`. All options are listed in the
 [scripts README](../../scripts/README.md#capacity-checkmjs). The run uses port 3900
 and needs about 2 GB of free Docker disk space.
+
+## Where the code lives
+
+**Code map:** [Chat and streaming](../developer/generated/features.md#chat-and-streaming), [Status and operations](../developer/generated/features.md#status-and-operations) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.

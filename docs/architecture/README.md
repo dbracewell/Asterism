@@ -15,6 +15,12 @@ If you want to use Asterism rather than change it, read the user guide in
 [deployment guide](../deployment.md); to set up a development environment, read the
 [development guide](../development.md).
 
+These guides explain what each part does and the rules it keeps. To see the code
+itself, read the [developer docs](../developer/README.md): a feature map from each
+feature to its guides, ADRs and code, generated maps of every backend domain,
+frontend feature, table and route, and class and sequence diagrams of the main
+paths. Each guide's "Where the code lives" section links to its entry there.
+
 ## Where to start
 
 Read these five guides in order. Together they cover the path of one chat
@@ -109,6 +115,9 @@ them.
 - Frontend routes: [`apps/frontend/src/app/`](../../apps/frontend/src/app/), with
   features under [`src/features/`](../../apps/frontend/src/features/).
 - Frontend chat connection: [`useChatWebSocket`](../../apps/frontend/src/features/chat/hooks/use-chat-websocket.tsx).
+- Everything else: the [feature map](../developer/generated/features.md), and the
+  [backend](../developer/generated/backend.md) and
+  [frontend](../developer/generated/frontend.md) module maps.
 
 ## Decisions and history
 
