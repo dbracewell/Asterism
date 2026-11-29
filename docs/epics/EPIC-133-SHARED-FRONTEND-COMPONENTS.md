@@ -1,6 +1,6 @@
 # EPIC-133: Shared frontend components and hooks
 
-Status: in progress (US-133.1 to US-133.3 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+Status: complete pending confirmation (US-133.1 to US-133.4 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
 (2026-11-29), section 3 items 1 to 3 and 8.
 
 ## Objective
@@ -81,10 +81,24 @@ encoded size, not the schema's character bound); `MemoryFields` and
 
 ### US-133.4: Merge the near-clone screens
 
-- [ ] Templates and rubrics settings share one catalog-and-library section and
+- [x] Templates and rubrics settings share one catalog-and-library section and
       one editor loading/saving hook; the form bodies stay separate.
-- [ ] ONNX and local image models share one catalog component with a slot for
+- [x] ONNX and local image models share one catalog component with a slot for
       the device picker and licence text.
-- [ ] The three study generate pages share one page shell.
-- [ ] Lint, typecheck, unit tests and the full isolated E2E suite pass;
+- [x] The three study generate pages share one page shell.
+- [x] Lint, typecheck, unit tests and the full isolated E2E suite pass;
       `pnpm docs:generate` for moved modules.
+
+Outcome (2026-11-29): `templates/components/library-settings.tsx`
+(`LibrarySettings`, `LibraryRows`, `LibraryRow`) holds the catalog, the
+person's searchable paged library, and the empty and error states; the
+templates and rubrics screens pass their wording, queries and editor. The two
+editor dialogs stay separate: their outer loader is alike, but their save logic
+differs (only the template editor adopts a newer cached revision while
+pristine, and reload state is tracked differently), and one hook would need a
+flag for each (CLAUDE.md §6.8). `admin-settings/image-model-row.tsx`
+(`ImageModelRow`, `LicenseDialog`, `isDownloading`) serves both image model
+catalogs; each keeps its header, hardware panel, detail line and select body.
+`study/components/study-generate-page.tsx` is the guide, summary and quiz
+pages' shell; each keeps its request, its draft and, for guide and summary,
+the Replace confirmation.

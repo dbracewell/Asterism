@@ -53,6 +53,7 @@ Tests are left out.
 - [`components/save-note.tsx`](../../../../apps/frontend/src/features/study/components/save-note.tsx)
 - [`components/source-fields.tsx`](../../../../apps/frontend/src/features/study/components/source-fields.tsx)
 - [`components/study-deck-page.tsx`](../../../../apps/frontend/src/features/study/components/study-deck-page.tsx)
+- [`components/study-generate-page.tsx`](../../../../apps/frontend/src/features/study/components/study-generate-page.tsx)
 - [`components/study-proposal-card.tsx`](../../../../apps/frontend/src/features/study/components/study-proposal-card.tsx)
 - [`components/summary-generate.tsx`](../../../../apps/frontend/src/features/study/components/summary-generate.tsx)
 - [`components/tags.tsx`](../../../../apps/frontend/src/features/study/components/tags.tsx)

@@ -2,7 +2,6 @@
 
 import { useConfirmationDialog } from "@/components/confirmation-dialog";
 import MarkdownViewer from "@/components/markdown-viewer";
-import { PageHeader, PageLayout } from "@/components/page-layout";
 import { Button } from "@/components/ui/button";
 import {
   FieldDescription,
@@ -16,7 +15,6 @@ import { client } from "@/lib/api";
 import type { StudySummaryDraft, StudySummaryRequest } from "@/lib/client";
 import { studySummaryGenerateMutation } from "@/lib/client/@tanstack/react-query.gen";
 import { useMutation } from "@tanstack/react-query";
-import Link from "next/link";
 import { useState } from "react";
 import { CardCitations } from "./card-citations";
 import { SaveNote } from "./save-note";
@@ -26,10 +24,8 @@ import {
   useSourceFiles,
   useStudyModel,
 } from "./source-fields";
-import { PendingStatus } from "./pending-status";
-import { errorDetail } from "@/lib/utils";
 import { InlineError } from "@/components/inline-error";
-import { projectHref } from "@/features/projects/routes";
+import { StudyGeneratePage } from "./study-generate-page";
 
 type Depth = StudySummaryRequest["depth"];
 
@@ -70,40 +66,38 @@ export function SummaryGenerate({ projectId }: { projectId: string }) {
     confirmText: "Summarize again",
   });
   return (
-    <PageLayout>
-      <Link
-        href={projectHref(projectId, "study")}
-        className="text-muted-foreground text-sm hover:underline"
-      >
-        Back to project
-      </Link>
-      <PageHeader
+    <>
+      <StudyGeneratePage
+        projectId={projectId}
         title="Summarize files"
         description="Summarize this project's files at the depth you need. Each section cites its source; nothing is saved until you save it as a note."
-      />
-      <SummaryForm
-        projectId={projectId}
+        form={
+          <SummaryForm
+            projectId={projectId}
+            pending={generate.isPending}
+            onSubmit={async (body) => {
+              if (draft && draft.sections.length > 0 && !(await confirm()))
+                return;
+              generate.mutate({ path: { project_id: projectId }, body });
+            }}
+          />
+        }
         pending={generate.isPending}
-        onSubmit={async (body) => {
-          if (draft && draft.sections.length > 0 && !(await confirm())) return;
-          generate.mutate({ path: { project_id: projectId }, body });
-        }}
+        pendingMessage="Summarizing. This can take a minute or two."
+        error={generate.error}
+        errorMessage="Could not summarize. Try again."
+        result={
+          draft && (
+            <SummaryDraftView
+              key={version}
+              projectId={projectId}
+              draft={draft}
+            />
+          )
+        }
       />
-      {generate.isPending && (
-        <PendingStatus>
-          Summarizing. This can take a minute or two.
-        </PendingStatus>
-      )}
-      {generate.error && (
-        <InlineError>
-          {errorDetail(generate.error, "Could not summarize. Try again.")}
-        </InlineError>
-      )}
-      {draft && !generate.isPending && (
-        <SummaryDraftView key={version} projectId={projectId} draft={draft} />
-      )}
       {dialog}
-    </PageLayout>
+    </>
   );
 }
 

@@ -29,6 +29,7 @@ Tests are left out.
 
 ### `components/`
 
+- [`components/library-settings.tsx`](../../../../apps/frontend/src/features/templates/components/library-settings.tsx)
 - [`components/prompt-coach.tsx`](../../../../apps/frontend/src/features/templates/components/prompt-coach.tsx)
 - [`components/rubric-editor-dialog.tsx`](../../../../apps/frontend/src/features/templates/components/rubric-editor-dialog.tsx)
 - [`components/rubrics-settings.tsx`](../../../../apps/frontend/src/features/templates/components/rubrics-settings.tsx)
