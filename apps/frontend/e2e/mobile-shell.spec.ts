@@ -329,8 +329,12 @@ for (const width of [320, 390]) {
     const message = page.getByLabel("Message", { exact: true });
     await expect(message).toBeAttached();
     await page.mouse.move(width / 2, 220);
-    await page.mouse.wheel(0, 10000);
-    await expect(message).toBeInViewport({ ratio: 1 });
+    // Content can still grow above the composer after a scroll, so scroll
+    // again until it stays in view.
+    await expect(async () => {
+      await page.mouse.wheel(0, 10000);
+      await expect(message).toBeInViewport({ ratio: 1, timeout: 1000 });
+    }).toPass();
     const title = page
       .locator('[data-slot="sidebar-inset"] > header')
       .getByText("New chat", { exact: true });

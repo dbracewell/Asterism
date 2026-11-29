@@ -227,11 +227,14 @@ test("takes a quiz with the keyboard and submits the answers", async ({
 
   const first = page.getByRole("radiogroup", { name: /Where is most/ });
   await first.getByRole("radio", { name: /Nucleus/ }).click();
-  // Radix checks on arrow focus only while the key is held, as a real key press is.
-  await page.keyboard.press("ArrowDown", { delay: 50 });
-  await expect(
-    first.getByRole("radio", { name: /Mitochondria/ }),
-  ).toBeChecked();
+  // Radix moves focus after a timeout and checks the newly focused radio only
+  // while the arrow key is still held, so hold it until focus has moved; a
+  // fixed delay could release it first on a busy machine.
+  const mitochondria = first.getByRole("radio", { name: /Mitochondria/ });
+  await page.keyboard.down("ArrowDown");
+  await expect(mitochondria).toBeFocused();
+  await page.keyboard.up("ArrowDown");
+  await expect(mitochondria).toBeChecked();
   await page
     .getByRole("textbox", { name: "Your answer to question 3" })
     .fill("It gives energy");
