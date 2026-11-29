@@ -437,3 +437,9 @@ missing or stale vector in the background and drops vectors without a memory, so
 restored backup or a memory saved while the embedding model was down catches up.
 Namespace/key types define the isolation boundary; they do not authorize reads. See [memory limits](context-isolation.md) and
 [chat transport](chat-and-websocket.md).
+
+## Where the code lives
+
+**Code map:** [Agents and orchestration](../developer/generated/features.md#agents-and-orchestration) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
+**Walkthrough:** [a chat turn](../developer/backend-flows.md#a-chat-turn) and [a sub-agent call](../developer/backend-flows.md#a-sub-agent-call).

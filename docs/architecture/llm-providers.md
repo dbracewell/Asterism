@@ -184,3 +184,9 @@ harness mocks backend discovery deterministically and covers OpenAI, Generic
 OpenAI manual fallback, save/reload, and discovery failure without external
 credentials. Live-provider behavior still depends on provider availability,
 credentials, and compatibility with the OpenAI protocol.
+
+## Where the code lives
+
+**Code map:** [Models and providers](../developer/generated/features.md#models-and-providers) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
+**Walkthrough:** [the LLM client](../developer/backend-abstractions.md#the-llm-client).

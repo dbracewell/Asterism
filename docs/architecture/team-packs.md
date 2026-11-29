@@ -183,6 +183,8 @@ enforced pipeline.
 
 ## Where the code lives
 
+**Code map:** [Team packs](../developer/generated/features.md#team-packs) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
 1. [`packs/documents.py`](../../apps/backend/asterism/domains/packs/documents.py): the
    format and `parse_pack`.
 2. [`packs/export.py`](../../apps/backend/asterism/domains/packs/export.py): export.

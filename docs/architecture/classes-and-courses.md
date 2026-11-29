@@ -211,6 +211,8 @@ text tells students exactly what is shared.
 
 ## Where the code lives
 
+**Code map:** [Classes and courses](../developer/generated/features.md#classes-and-courses) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
 1. [`classes/service.py`](../../apps/backend/asterism/domains/classes/service.py) and
    [`classes/educators.py`](../../apps/backend/asterism/domains/classes/educators.py):
    classes, membership and educator access.

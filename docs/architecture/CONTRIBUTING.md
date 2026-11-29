@@ -16,14 +16,15 @@ that way, the rules it must never break, and where its code lives.
 
 Some things belong elsewhere:
 
-| Content                                                                  | Where it goes                                                                                                                           |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Why a decision was made, and the alternatives considered                 | An [ADR](../adr/). The guide gives one sentence and a link.                                                                             |
-| Which story added a behavior, and when                                   | The epic and the [archive](../archive/). Guides do not mention stories.                                                                 |
-| Test runs, verification results, benchmark numbers from a particular day | [`docs/reviews/`](../reviews/). A guide may link to the latest one.                                                                     |
-| Planned work                                                             | [`todo.md`](../../todo.md) and the epics. A guide may say "not implemented" in one line when a reader would otherwise assume it exists. |
-| How to install and run the app                                           | [`docs/deployment.md`](../deployment.md) and the README.                                                                                |
-| How to use the app                                                       | The user guide in `docs/guide/`.                                                                                                        |
+| Content                                                                    | Where it goes                                                                                                                           |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Why a decision was made, and the alternatives considered                   | An [ADR](../adr/). The guide gives one sentence and a link.                                                                             |
+| Which story added a behavior, and when                                     | The epic and the [archive](../archive/). Guides do not mention stories.                                                                 |
+| Test runs, verification results, benchmark numbers from a particular day   | [`docs/reviews/`](../reviews/). A guide may link to the latest one.                                                                     |
+| Planned work                                                               | [`todo.md`](../../todo.md) and the epics. A guide may say "not implemented" in one line when a reader would otherwise assume it exists. |
+| How to install and run the app                                             | [`docs/deployment.md`](../deployment.md) and the README.                                                                                |
+| How to use the app                                                         | The user guide in `docs/guide/`.                                                                                                        |
+| Module lists, class and sequence diagrams, which code implements a feature | The [developer docs](../developer/README.md). A guide links its entry in the feature map instead of repeating it.                       |
 
 ## The layout of a guide
 
@@ -44,9 +45,12 @@ nothing to say; do not add filler to it.
    grant a capability. State each as a plain rule.
 5. **Limits and failures.** Bounds (sizes, counts, timeouts), what happens when
    they are hit, and how errors reach the user.
-6. **Where the code lives.** A short list of the files to read first, in the
-   order a newcomer should read them, each linked, with a phrase saying what it
-   holds.
+6. **Where the code lives.** It opens with a **Code map** line linking the
+   guide's features in the [feature map](../developer/generated/features.md),
+   which `pnpm docs:check` requires for every guide that
+   [`features.yml`](../developer/features.yml) names. Then a short list of the
+   files to read first, in the order a newcomer should read them, each linked,
+   with a phrase saying what it holds.
 7. **Related decisions and guides.** ADRs and other guides, one line each.
 
 Reference material that a reader looks up rather than reads, such as a list of
@@ -117,7 +121,9 @@ but it cannot check a name in backticks, so search for it before you write it.
 - **Check every claim against the code or a test,** not against an older guide or
   an ADR. ADRs record decisions; the code may have moved on.
 - **Run `pnpm docs:check`** before you open the pull request. It checks relative
-  links, anchors and images across `README.md` and `docs/`, and CI runs it too.
+  links, anchors and images across `README.md` and `docs/`, parses every Mermaid
+  diagram, and checks that the generated developer docs are current. CI runs it
+  too; if it reports stale developer docs, run `pnpm docs:generate`.
 - **Add a new guide to the [index](README.md)** in the right place in the reading
   order and the "if you want to know" table.
 

@@ -256,6 +256,12 @@ both the stored ceiling and the live checks. A new provider (of files, embedding
 vectors or models) implements the existing interface rather than reading project or
 chat membership itself.
 
+## Where the code lives
+
+**Code map:** [Agents and orchestration](../developer/generated/features.md#agents-and-orchestration) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
+**Walkthrough:** [preparing a chat turn](../developer/backend-flows.md#a-chat-turn).
+
 ## Related
 
 - [Agent runtime](agent-runtime.md): the loop that uses this context

@@ -354,6 +354,10 @@ checks it on every request.
 
 ## Where the code lives
 
+**Code map:** [Accounts and groups](../developer/generated/features.md#accounts-and-groups) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
+**Walkthrough:** [sign-in, the backend token and the proxy](../developer/frontend.md#sign-in-the-backend-token-and-the-proxy) and [every request](../developer/backend-lifecycle.md#every-request).
+
 1. [`src/lib/auth-core.ts`](../../apps/frontend/src/lib/auth-core.ts): the Better
    Auth configuration, sign-up rules and disabled routes.
 2. [`core/security.py`](../../apps/backend/asterism/core/security.py): token

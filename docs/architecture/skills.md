@@ -321,3 +321,7 @@ acknowledgement clears only the submitted draft. Existing sends read the
 server's accepted branch state before resuming generation, so allocated revisions
 are never guessed. Completion clears the busy state even when an intermediate
 status event was missed. Shared mutation-cache invalidation remains in use.
+
+## Where the code lives
+
+**Code map:** [Skills](../developer/generated/features.md#skills) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.

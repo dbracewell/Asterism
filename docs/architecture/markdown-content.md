@@ -205,3 +205,7 @@ the gates run when the policy was adopted and their limits. Wrapping and scrolli
 rich content are layout rules, described in
 [frontend](frontend.md#layout-and-scrolling-rules); they work within this policy and
 need no HTML.
+
+## Where the code lives
+
+**Code map:** [Chat and streaming](../developer/generated/features.md#chat-and-streaming) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.

@@ -104,3 +104,7 @@ The About you revision is captured in execution provenance and the recorded laye
 is inherited by children. About you text cannot grant file, tool, delegation or
 memory access. Edits preserve accepted inputs; only regeneration picks up the
 current text. See [About you](../adr/0066-about-you.md).
+
+## Where the code lives
+
+**Code map:** [Agents and orchestration](../developer/generated/features.md#agents-and-orchestration), [Long term memory](../developer/generated/features.md#long-term-memory) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.

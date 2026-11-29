@@ -370,6 +370,10 @@ minutes, signed with `SYSTEM_KEY`, so the browser can stream it straight to disk
 
 ## Where the code lives
 
+**Code map:** [Data export and backup](../developer/generated/features.md#data-export-and-backup) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
+**Walkthrough:** [the storage interfaces](../developer/backend-abstractions.md#storage) and [how a domain is built](../developer/backend-domains.md).
+
 1. [`db/database.py`](../../apps/backend/asterism/db/database.py): the session
    manager and SQLite settings.
 2. [`db/columns.py`](../../apps/backend/asterism/db/columns.py): typed JSON columns.

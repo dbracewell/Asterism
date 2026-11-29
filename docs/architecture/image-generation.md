@@ -177,6 +177,8 @@ encrypted file, but not the group limits, because group IDs differ between insta
 
 ## Where the code lives
 
+**Code map:** [Image generation](../developer/generated/features.md#image-generation) in the [developer docs](../developer/README.md) lists the modules, tables, routes and files to read first behind this guide.
+
 1. [`image_generation/service.py`](../../apps/backend/asterism/domains/image_generation/service.py):
    the request pipeline.
 2. [`image_generation/safety.py`](../../apps/backend/asterism/domains/image_generation/safety.py):
