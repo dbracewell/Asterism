@@ -10,12 +10,12 @@ Auth database and that its signing key works.
 
 import asyncio
 import json
-import os
 import shutil
 import sqlite3
 import time
 from pathlib import Path
 
+from asterism.common.file_utils import calculate_directory_size
 from asterism.common.log import log_settings
 from asterism.core import config
 from asterism.core.build_info import app_commit, app_version
@@ -109,17 +109,6 @@ async def _run_readiness() -> Readiness:
     return result
 
 
-def _directory_size(root: Path) -> int:
-    total = 0
-    for directory, _, files in os.walk(root):
-        for name in files:
-            try:
-                total += os.lstat(os.path.join(directory, name)).st_size
-            except OSError:
-                continue
-    return total
-
-
 async def _storage_used() -> int | None:
     """The storage root's size, measured in the background at most every five minutes."""
     global _storage_size, _measuring
@@ -130,7 +119,7 @@ async def _storage_used() -> int | None:
 
         async def measure() -> int:
             global _storage_size
-            size = await asyncio.to_thread(_directory_size, config.storage_root)
+            size = await asyncio.to_thread(calculate_directory_size, config.storage_root)
             _storage_size = (time.monotonic(), size)
             return size
 

@@ -19,6 +19,7 @@ from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 from urllib.parse import quote
 
+from asterism.common.file_utils import safe_file_name
 from asterism.core.exceptions import BadDataException
 
 from .schemas import CanvasKind
@@ -68,9 +69,7 @@ class ExportedFile:
 
 def file_stem(title: str) -> str:
     """A filename stem from a title: no separators, control characters or leading dots."""
-    stem = re.sub(r'[\x00-\x1f\x7f/\\:*?"<>|]+', " ", title)
-    stem = " ".join(stem.split()).lstrip(".").strip()[:100].rstrip(". ")
-    return stem or "canvas"
+    return safe_file_name(title, "canvas", max_length=100)
 
 
 def content_disposition(filename: str) -> str:

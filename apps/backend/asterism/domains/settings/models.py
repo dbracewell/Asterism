@@ -28,6 +28,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from asterism.common.enums import enum_values
 from asterism.db.base_model import Base
 from asterism.db.columns import jsonb_type
 from asterism.db.mixins import TimestampMixin, UuidPrimaryKeyMixin
@@ -35,11 +36,6 @@ from asterism.db.mixins import TimestampMixin, UuidPrimaryKeyMixin
 from .pricing import ModelPricing, pricing_from_columns
 from .provider_types import ModelCapabilitySource, ProviderType
 from .secrets import EncryptedText
-
-
-def _enum_values(enum_type):
-    """Return the stored string values of a StrEnum (used to name CHECK constraints)."""
-    return [member.value for member in enum_type]
 
 
 class ProviderModel(Base, UuidPrimaryKeyMixin, TimestampMixin):
@@ -76,7 +72,7 @@ class ProviderModel(Base, UuidPrimaryKeyMixin, TimestampMixin):
     provider_type: Mapped[ProviderType] = mapped_column(
         Enum(
             ProviderType,
-            values_callable=_enum_values,
+            values_callable=enum_values,
             native_enum=False,
             create_constraint=True,
             validate_strings=True,
@@ -176,7 +172,7 @@ class LLMModel(Base, UuidPrimaryKeyMixin):
     tools_source: Mapped[ModelCapabilitySource] = mapped_column(
         Enum(
             ModelCapabilitySource,
-            values_callable=_enum_values,
+            values_callable=enum_values,
             native_enum=False,
             create_constraint=True,
             validate_strings=True,
@@ -189,7 +185,7 @@ class LLMModel(Base, UuidPrimaryKeyMixin):
     context_window_source: Mapped[ModelCapabilitySource] = mapped_column(
         Enum(
             ModelCapabilitySource,
-            values_callable=_enum_values,
+            values_callable=enum_values,
             native_enum=False,
             create_constraint=True,
             validate_strings=True,
@@ -202,7 +198,7 @@ class LLMModel(Base, UuidPrimaryKeyMixin):
     vision_source: Mapped[ModelCapabilitySource] = mapped_column(
         Enum(
             ModelCapabilitySource,
-            values_callable=_enum_values,
+            values_callable=enum_values,
             native_enum=False,
             create_constraint=True,
             validate_strings=True,

@@ -9,7 +9,6 @@ and model output are untrusted and never logged.
 """
 
 import asyncio
-import json
 import re
 import time
 import uuid
@@ -19,6 +18,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from asterism.common.json_text import outermost_json_object
 from asterism.common.log import get_logger
 from asterism.core.exceptions import BadDataException
 from asterism.domains.projects.scope import project_member_files, read_project_context
@@ -67,13 +67,10 @@ def numbered_sources(excerpt: SourceExcerpt) -> str:
 
 def json_object(raw: str) -> Any:
     """The outermost JSON object in a model reply, tolerating prose or fences around it."""
-    start, end = raw.find("{"), raw.rfind("}")
-    if start < 0 or end <= start:
+    data = outermost_json_object(raw)
+    if data is None:
         raise DraftFailed(UNREADABLE_REPLY)
-    try:
-        return json.loads(raw[start : end + 1])
-    except json.JSONDecodeError as error:
-        raise DraftFailed(UNREADABLE_REPLY) from error
+    return data
 
 
 def source_citation(excerpt: SourceExcerpt, label: Any, file_name: str | None) -> StudyCitation:

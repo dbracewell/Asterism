@@ -5,6 +5,7 @@ from enum import StrEnum
 from sqlalchemy import CheckConstraint, Enum, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
+from asterism.common.enums import enum_values
 from asterism.db.base_model import Base
 from asterism.db.mixins import TimestampMixin
 from asterism.domains.settings.secrets import EncryptedText
@@ -39,7 +40,7 @@ class ChatGPTConnectionModel(Base, TimestampMixin):
     status: Mapped[ChatGPTConnectionStatus] = mapped_column(
         Enum(
             ChatGPTConnectionStatus,
-            values_callable=lambda members: [member.value for member in members],
+            values_callable=enum_values,
             native_enum=False,
             create_constraint=True,
             validate_strings=True,

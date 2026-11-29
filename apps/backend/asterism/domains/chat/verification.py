@@ -10,7 +10,6 @@ untrusted and never logged.
 """
 
 import asyncio
-import json
 import re
 import time
 import uuid
@@ -19,6 +18,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from asterism.common.json_text import outermost_json_object
 from asterism.common.log import get_logger
 from asterism.core.exceptions import BadDataException, CodedException, NotFoundException
 from asterism.domains.agent.execution_scope import ExecutionScope, FileProvenance, ModelIdentity
@@ -116,13 +116,10 @@ def plain_answer(content: str) -> str:
 
 def json_object(raw: str) -> Any:
     """The outermost JSON object in a reply, tolerating prose or fences around it."""
-    start, end = raw.find("{"), raw.rfind("}")
-    if start < 0 or end <= start:
+    data = outermost_json_object(raw)
+    if data is None:
         raise UnreadableReply
-    try:
-        return json.loads(raw[start : end + 1])
-    except json.JSONDecodeError as error:
-        raise UnreadableReply from error
+    return data
 
 
 def _text(value: Any, max_chars: int) -> str | None:

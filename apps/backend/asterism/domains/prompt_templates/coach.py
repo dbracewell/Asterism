@@ -9,11 +9,11 @@ ordinary composer text, so it grants no tools, files, MCP or delegation.
 
 from __future__ import annotations
 
-import json
 import uuid
 from typing import Any
 
 import asterism.domains.settings.service as settings_service
+from asterism.common.json_text import outermost_json_object
 from asterism.common.log import get_logger
 from asterism.core.exceptions import CodedException, ForbiddenException
 from asterism.domains.chat.title_model import TitleModel, resolve_title_model
@@ -96,13 +96,10 @@ def create_review_messages(prompt: str) -> list[LLMMessage]:
 
 
 def _json_object(raw: str) -> Any:
-    start, end = raw.find("{"), raw.rfind("}")
-    if start < 0 or end <= start:
+    data = outermost_json_object(raw)
+    if data is None:
         raise CoachFailed("The prompt coach returned an unreadable review; try again")
-    try:
-        return json.loads(raw[start : end + 1])
-    except json.JSONDecodeError as error:
-        raise CoachFailed("The prompt coach returned an unreadable review; try again") from error
+    return data
 
 
 def _suggestion(item: Any, prompt: str) -> PromptSuggestion | None:

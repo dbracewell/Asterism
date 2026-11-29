@@ -16,7 +16,6 @@ Layout, inside one top folder:
 
 import asyncio
 import json
-import re
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -25,6 +24,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from asterism.common.file_utils import safe_file_name
 from asterism.common.log import get_logger
 from asterism.domains.canvas import service as canvas_service
 from asterism.domains.canvas.branches import active_branch as canvas_branch
@@ -74,9 +74,7 @@ by id.
 
 def safe_name(text: str, fallback: str) -> str:
     """A single path segment: no separators, control characters or leading dots."""
-    name = re.sub(r'[\x00-\x1f\x7f/\\:*?"<>|]+', " ", text)
-    name = " ".join(name.split()).lstrip(".").strip()[:80].rstrip(". ")
-    return name or fallback
+    return safe_file_name(text, fallback, max_length=80)
 
 
 def utc(timestamp: int | None) -> str:
