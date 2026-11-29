@@ -7,16 +7,6 @@ import { useId, useState } from "react";
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { client } from "@/lib/api";
 import type { MemoryCategory, MemoryProposal, ToolResult } from "@/lib/client";
 import {
@@ -26,13 +16,9 @@ import {
   memoryProposalSaveMutation,
 } from "@/lib/client/@tanstack/react-query.gen";
 import { errorDetail } from "@/lib/utils";
-import {
-  CATEGORY_LABELS,
-  MEMORY_MAX_CHARS,
-  memoryHref,
-  memoryInvalidates,
-} from "../lib";
+import { CATEGORY_LABELS, memoryHref, memoryInvalidates } from "../lib";
 import { InlineError } from "@/components/inline-error";
+import { memoryDraft, MemoryFields } from "./memory-fields";
 
 /** The agent's memory tool (US-93.4). Its result carries the proposal id, never the text. */
 export const PROPOSE_MEMORY = "propose_memory";
@@ -110,9 +96,11 @@ function ProposalBody({
     meta,
   });
   const isUser = proposal.kind === "user";
-  const accessibility = isUser && category === "accessibility";
-  const trimmed = text.trim();
-  const tooLong = trimmed.length > MEMORY_MAX_CHARS;
+  const { trimmed, tooLong, accessibility } = memoryDraft(
+    text,
+    category,
+    isUser,
+  );
   const busy = save.isPending || dismiss.isPending;
   const destination = destinationLabel(proposal);
 
@@ -175,50 +163,18 @@ function ProposalBody({
             if (trimmed && !tooLong) submit();
           }}
         >
-          <div className="grid gap-1">
-            <Label htmlFor={`${id}-text`}>Memory</Label>
-            <Textarea
-              id={`${id}-text`}
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              aria-describedby={`${id}-count`}
-              aria-invalid={tooLong}
-              rows={3}
-              required
-            />
-            <p id={`${id}-count`} className="text-muted-foreground text-xs">
-              {trimmed.length} / {MEMORY_MAX_CHARS} characters
-            </p>
-          </div>
-          {isUser && (
-            <div className="grid gap-1">
-              <Label htmlFor={`${id}-category`}>Category</Label>
-              <Select
-                value={category}
-                onValueChange={(value) => setCategory(value as MemoryCategory)}
-              >
-                <SelectTrigger id={`${id}-category`} className="w-56">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id={`${id}-sensitive`}
-              checked={accessibility || sensitive}
-              disabled={accessibility}
-              onCheckedChange={(checked) => setSensitive(checked === true)}
-            />
-            <Label htmlFor={`${id}-sensitive`}>Sensitive</Label>
-          </div>
+          <MemoryFields
+            id={id}
+            text={text}
+            onTextChange={setText}
+            category={category}
+            onCategoryChange={setCategory}
+            sensitive={sensitive}
+            onSensitiveChange={setSensitive}
+            isUser={isUser}
+            rows={3}
+            className="gap-3"
+          />
           <div className="flex flex-wrap gap-2">
             <Button
               type="submit"

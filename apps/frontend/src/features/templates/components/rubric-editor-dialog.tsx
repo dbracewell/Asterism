@@ -51,7 +51,7 @@ import {
   rubricMutationInvalidates,
 } from "../queries";
 import { errorDetail } from "@/lib/utils";
-import { formatNumber } from "@/lib/formatters";
+import { formatByteUsage } from "@/lib/formatters";
 
 export type RubricEditorTarget =
   | { type: "new" }
@@ -570,8 +570,8 @@ function LoadedRubricEditor({
               Add criterion
             </Button>
             <FieldDescription>
-              {formatNumber(rubricBytes(draft))} /{" "}
-              {formatNumber(RUBRIC_LIMITS.documentBytes)} UTF-8 bytes.
+              {formatByteUsage(rubricBytes(draft), RUBRIC_LIMITS.documentBytes)}
+              .
             </FieldDescription>
           </section>
           {error && (

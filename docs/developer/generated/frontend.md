@@ -33,7 +33,7 @@ Each product screen, with the features its page imports directly. 27 more pages 
 | `/general` | [`(main)/general/page.tsx`](../../../apps/frontend/src/app/(main)/general/page.tsx) | [projects](frontend/projects.md), [reflections](frontend/reflections.md) |
 | `/help/guide/[[...slug]]` | [`(main)/help/guide/[[...slug]]/page.tsx`](../../../apps/frontend/src/app/(main)/help/guide/[[...slug]]/page.tsx) | [guide](frontend/guide.md) |
 | `/help` | [`(main)/help/page.tsx`](../../../apps/frontend/src/app/(main)/help/page.tsx) | [help](frontend/help.md) |
-| `/` | [`(main)/page.tsx`](../../../apps/frontend/src/app/(main)/page.tsx) | [auth](frontend/auth.md), [chat](frontend/chat.md), [help](frontend/help.md), [skills](frontend/skills.md) |
+| `/` | [`(main)/page.tsx`](../../../apps/frontend/src/app/(main)/page.tsx) | [auth](frontend/auth.md), [chat](frontend/chat.md), [help](frontend/help.md), [projects](frontend/projects.md), [skills](frontend/skills.md) |
 | `/projects/[projectId]` | [`(main)/projects/[projectId]/page.tsx`](../../../apps/frontend/src/app/(main)/projects/[projectId]/page.tsx) | [projects](frontend/projects.md) |
 | `/projects/[projectId]/study/[deckId]/drafts` | [`(main)/projects/[projectId]/study/[deckId]/drafts/page.tsx`](../../../apps/frontend/src/app/(main)/projects/[projectId]/study/[deckId]/drafts/page.tsx) | [study](frontend/study.md) |
 | `/projects/[projectId]/study/[deckId]` | [`(main)/projects/[projectId]/study/[deckId]/page.tsx`](../../../apps/frontend/src/app/(main)/projects/[projectId]/study/[deckId]/page.tsx) | [study](frontend/study.md) |
@@ -64,8 +64,10 @@ flowchart LR
   f_chat[chat] --> f_availability[availability]
   f_chat[chat] --> f_canvas[canvas]
   f_chat[chat] --> f_chatgpt[chatgpt]
+  f_chat[chat] --> f_files[files]
   f_chat[chat] --> f_help[help]
   f_chat[chat] --> f_memory[memory]
+  f_chat[chat] --> f_projects[projects]
   f_chat[chat] --> f_skills[skills]
   f_chat[chat] --> f_sse[sse]
   f_chat[chat] --> f_study[study]
@@ -76,6 +78,7 @@ flowchart LR
   f_classes[classes] --> f_availability[availability]
   f_classes[classes] --> f_chat[chat]
   f_classes[classes] --> f_help[help]
+  f_classes[classes] --> f_projects[projects]
   f_dashboard[dashboard] --> f_auth[auth]
   f_dashboard[dashboard] --> f_chat[chat]
   f_dashboard[dashboard] --> f_help[help]
@@ -83,6 +86,7 @@ flowchart LR
   f_dashboard[dashboard] --> f_reflections[reflections]
   f_dashboard[dashboard] --> f_sse[sse]
   f_dashboard[dashboard] --> f_theme[theme]
+  f_files[files] --> f_projects[projects]
   f_help[help] --> f_auth[auth]
   f_help[help] --> f_availability[availability]
   f_help[help] --> f_guide[guide]
@@ -100,6 +104,7 @@ flowchart LR
   f_projects[projects] --> f_study[study]
   f_reflections[reflections] --> f_auth[auth]
   f_reflections[reflections] --> f_help[help]
+  f_reflections[reflections] --> f_projects[projects]
   f_settings[settings] --> f_auth[auth]
   f_settings[settings] --> f_availability[availability]
   f_settings[settings] --> f_chatgpt[chatgpt]
@@ -121,6 +126,7 @@ flowchart LR
   f_skills[skills] --> f_settings[settings]
   f_study[study] --> f_auth[auth]
   f_study[study] --> f_help[help]
+  f_study[study] --> f_projects[projects]
   f_templates[templates] --> f_auth[auth]
   f_templates[templates] --> f_help[help]
   f_templates[templates] --> f_settings[settings]
@@ -131,21 +137,21 @@ flowchart LR
 | [auth](frontend/auth.md) | [setup](frontend/setup.md) | [availability](frontend/availability.md), [chat](frontend/chat.md), [chatgpt](frontend/chatgpt.md), [classes](frontend/classes.md), [dashboard](frontend/dashboard.md), [help](frontend/help.md), [memory](frontend/memory.md), [reflections](frontend/reflections.md), [settings](frontend/settings.md), [setup](frontend/setup.md), [skills](frontend/skills.md), [study](frontend/study.md), [templates](frontend/templates.md) |
 | [availability](frontend/availability.md) | [auth](frontend/auth.md) | [chat](frontend/chat.md), [classes](frontend/classes.md), [help](frontend/help.md), [memory](frontend/memory.md), [projects](frontend/projects.md), [settings](frontend/settings.md), [skills](frontend/skills.md) |
 | [canvas](frontend/canvas.md) | [chat](frontend/chat.md), [theme](frontend/theme.md) | [chat](frontend/chat.md) |
-| [chat](frontend/chat.md) | [auth](frontend/auth.md), [availability](frontend/availability.md), [canvas](frontend/canvas.md), [chatgpt](frontend/chatgpt.md), [help](frontend/help.md), [memory](frontend/memory.md), [skills](frontend/skills.md), [sse](frontend/sse.md), [study](frontend/study.md), [templates](frontend/templates.md) | [canvas](frontend/canvas.md), [classes](frontend/classes.md), [dashboard](frontend/dashboard.md), [projects](frontend/projects.md), [skills](frontend/skills.md) |
+| [chat](frontend/chat.md) | [auth](frontend/auth.md), [availability](frontend/availability.md), [canvas](frontend/canvas.md), [chatgpt](frontend/chatgpt.md), [files](frontend/files.md), [help](frontend/help.md), [memory](frontend/memory.md), [projects](frontend/projects.md), [skills](frontend/skills.md), [sse](frontend/sse.md), [study](frontend/study.md), [templates](frontend/templates.md) | [canvas](frontend/canvas.md), [classes](frontend/classes.md), [dashboard](frontend/dashboard.md), [projects](frontend/projects.md), [skills](frontend/skills.md) |
 | [chatgpt](frontend/chatgpt.md) | [auth](frontend/auth.md), [settings](frontend/settings.md) | [chat](frontend/chat.md), [settings](frontend/settings.md) |
-| [classes](frontend/classes.md) | [auth](frontend/auth.md), [availability](frontend/availability.md), [chat](frontend/chat.md), [help](frontend/help.md) | — |
+| [classes](frontend/classes.md) | [auth](frontend/auth.md), [availability](frontend/availability.md), [chat](frontend/chat.md), [help](frontend/help.md), [projects](frontend/projects.md) | — |
 | [dashboard](frontend/dashboard.md) | [auth](frontend/auth.md), [chat](frontend/chat.md), [help](frontend/help.md), [projects](frontend/projects.md), [reflections](frontend/reflections.md), [sse](frontend/sse.md), [theme](frontend/theme.md) | [projects](frontend/projects.md) |
-| [files](frontend/files.md) | — | — |
+| [files](frontend/files.md) | [projects](frontend/projects.md) | [chat](frontend/chat.md) |
 | [guide](frontend/guide.md) | — | [help](frontend/help.md), [setup](frontend/setup.md) |
 | [help](frontend/help.md) | [auth](frontend/auth.md), [availability](frontend/availability.md), [guide](frontend/guide.md), [settings](frontend/settings.md) | [chat](frontend/chat.md), [classes](frontend/classes.md), [dashboard](frontend/dashboard.md), [memory](frontend/memory.md), [projects](frontend/projects.md), [reflections](frontend/reflections.md), [settings](frontend/settings.md), [setup](frontend/setup.md), [skills](frontend/skills.md), [study](frontend/study.md), [templates](frontend/templates.md) |
 | [memory](frontend/memory.md) | [auth](frontend/auth.md), [availability](frontend/availability.md), [help](frontend/help.md), [settings](frontend/settings.md) | [chat](frontend/chat.md), [projects](frontend/projects.md), [settings](frontend/settings.md) |
-| [projects](frontend/projects.md) | [availability](frontend/availability.md), [chat](frontend/chat.md), [dashboard](frontend/dashboard.md), [help](frontend/help.md), [memory](frontend/memory.md), [reflections](frontend/reflections.md), [study](frontend/study.md) | [dashboard](frontend/dashboard.md) |
-| [reflections](frontend/reflections.md) | [auth](frontend/auth.md), [help](frontend/help.md) | [dashboard](frontend/dashboard.md), [projects](frontend/projects.md) |
+| [projects](frontend/projects.md) | [availability](frontend/availability.md), [chat](frontend/chat.md), [dashboard](frontend/dashboard.md), [help](frontend/help.md), [memory](frontend/memory.md), [reflections](frontend/reflections.md), [study](frontend/study.md) | [chat](frontend/chat.md), [classes](frontend/classes.md), [dashboard](frontend/dashboard.md), [files](frontend/files.md), [reflections](frontend/reflections.md), [study](frontend/study.md) |
+| [reflections](frontend/reflections.md) | [auth](frontend/auth.md), [help](frontend/help.md), [projects](frontend/projects.md) | [dashboard](frontend/dashboard.md), [projects](frontend/projects.md) |
 | [settings](frontend/settings.md) | [auth](frontend/auth.md), [availability](frontend/availability.md), [chatgpt](frontend/chatgpt.md), [help](frontend/help.md), [memory](frontend/memory.md), [setup](frontend/setup.md), [skills](frontend/skills.md), [templates](frontend/templates.md), [theme](frontend/theme.md), [usage](frontend/usage.md) | [chatgpt](frontend/chatgpt.md), [help](frontend/help.md), [memory](frontend/memory.md), [setup](frontend/setup.md), [skills](frontend/skills.md), [templates](frontend/templates.md) |
 | [setup](frontend/setup.md) | [auth](frontend/auth.md), [guide](frontend/guide.md), [help](frontend/help.md), [settings](frontend/settings.md) | [auth](frontend/auth.md), [settings](frontend/settings.md) |
 | [skills](frontend/skills.md) | [auth](frontend/auth.md), [availability](frontend/availability.md), [chat](frontend/chat.md), [help](frontend/help.md), [settings](frontend/settings.md) | [chat](frontend/chat.md), [settings](frontend/settings.md) |
 | [sse](frontend/sse.md) | — | [chat](frontend/chat.md), [dashboard](frontend/dashboard.md) |
-| [study](frontend/study.md) | [auth](frontend/auth.md), [help](frontend/help.md) | [chat](frontend/chat.md), [projects](frontend/projects.md) |
+| [study](frontend/study.md) | [auth](frontend/auth.md), [help](frontend/help.md), [projects](frontend/projects.md) | [chat](frontend/chat.md), [projects](frontend/projects.md) |
 | [templates](frontend/templates.md) | [auth](frontend/auth.md), [help](frontend/help.md), [settings](frontend/settings.md) | [chat](frontend/chat.md), [settings](frontend/settings.md) |
 | [theme](frontend/theme.md) | — | [canvas](frontend/canvas.md), [dashboard](frontend/dashboard.md), [settings](frontend/settings.md) |
 | [usage](frontend/usage.md) | — | [settings](frontend/settings.md) |

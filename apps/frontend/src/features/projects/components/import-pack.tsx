@@ -38,6 +38,7 @@ import { errorDetail } from "@/lib/utils";
 import { formatNumber, formatPlural } from "@/lib/formatters";
 import { modelProviderLabel } from "@/components/settings/model-identity";
 import { InlineError } from "@/components/inline-error";
+import { projectHref } from "@/features/projects/routes";
 
 // Mirrors the pack format limit (ADR-0051).
 const MAX_PACK_BYTES = 1_048_576;
@@ -770,7 +771,7 @@ export function ImportPack() {
   };
 
   const finish = (result: PackImportResult) => {
-    if (result.project_id) router.push(`/projects/${result.project_id}`);
+    if (result.project_id) router.push(projectHref(result.project_id));
     else setImported(result);
   };
 

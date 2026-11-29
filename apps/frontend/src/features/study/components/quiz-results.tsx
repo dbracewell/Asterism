@@ -22,6 +22,7 @@ import { CardCitations } from "./card-citations";
 import { formatDateTime, fromSeconds } from "@/lib/relative-time";
 import { useTimeZone } from "@/features/auth/components/user-context";
 import { InlineError } from "@/components/inline-error";
+import { quizHref as quizPath } from "@/features/study/lib/routes";
 
 export function QuizResults({
   projectId,
@@ -40,7 +41,7 @@ export function QuizResults({
     }),
     retry: false,
   });
-  const quizHref = `/projects/${projectId}/study/quizzes/${quizId}`;
+  const quizHref = quizPath(projectId, quizId);
   return (
     <PageLayout>
       <Link

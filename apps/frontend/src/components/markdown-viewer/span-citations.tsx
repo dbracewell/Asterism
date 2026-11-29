@@ -11,19 +11,16 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useContext } from "react";
 import { InlineFilesContext } from "./inline-files";
+import { previewText } from "@/lib/formatters";
+import { CitationTooltipContent } from "@/components/citation-tooltip";
 
 const PREVIEW_LENGTH = 400;
 
 const marker =
   "rounded-chip ml-0.5 inline-flex h-4 min-w-4 items-center justify-center px-1 align-super font-mono text-[0.625rem] leading-none font-medium tabular-nums no-underline";
 
-const preview = (excerpt?: string | null) => {
-  const text = excerpt?.replace(/\s+/g, " ").trim();
-  if (!text) return null;
-  return text.length > PREVIEW_LENGTH
-    ? `${text.slice(0, PREVIEW_LENGTH - 1)}…`
-    : text;
-};
+const preview = (excerpt?: string | null) =>
+  previewText(excerpt, PREVIEW_LENGTH);
 
 /**
  * A claim with its citation markers (ADR-0040). The keys in the text grant
@@ -99,20 +96,11 @@ function CitationMarker({
           {number}
         </Link>
       </TooltipTrigger>
-      <TooltipContent
-        side="top"
-        className="max-w-sm flex-col items-start gap-1 text-left"
-      >
-        <span className="font-medium [overflow-wrap:anywhere]">{name}</span>
-        {excerpt && (
-          <span className="[overflow-wrap:anywhere] whitespace-normal opacity-90">
-            “{excerpt}”
-          </span>
-        )}
-        <span className="opacity-75">
-          generation {citation.artifact_generation} · {citation.match_kind}
-        </span>
-      </TooltipContent>
+      <CitationTooltipContent
+        name={name}
+        excerpt={excerpt}
+        details={`generation ${citation.artifact_generation} · ${citation.match_kind}`}
+      />
     </Tooltip>
   );
 }

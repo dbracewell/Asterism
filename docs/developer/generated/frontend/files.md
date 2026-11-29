@@ -6,11 +6,11 @@ Code: [`apps/frontend/src/features/files/`](../../../../apps/frontend/src/featur
 
 **Depends on:**
 
-None.
+- [projects](projects.md)
 
 **Used by:**
 
-None.
+- [chat](chat.md)
 
 **Routes whose page imports it:**
 
@@ -23,6 +23,7 @@ Tests are left out.
 ### Top level
 
 - [`file-view.tsx`](../../../../apps/frontend/src/features/files/file-view.tsx)
+- [`routes.ts`](../../../../apps/frontend/src/features/files/routes.ts)
 
 ## API calls
 

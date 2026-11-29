@@ -94,3 +94,21 @@ export function formatList(
 ): string {
   return new Intl.ListFormat(APP_LOCALE, { type }).format(items);
 }
+
+/** Text on one line, cut to `max` characters; null when nothing is left. */
+export function previewText(
+  text: string | null | undefined,
+  max: number,
+): string | null {
+  const line = text?.replace(/\s+/g, " ").trim();
+  return line ? truncate(line, max) : null;
+}
+
+const utf8 = new TextEncoder();
+
+/** The text's size in UTF-8 bytes, as the backend counts document limits. */
+export const utf8Length = (text: string) => utf8.encode(text).length;
+
+/** "1,234 / 65,536 UTF-8 bytes". */
+export const formatByteUsage = (used: number, limit: number) =>
+  `${formatNumber(used)} / ${formatNumber(limit)} UTF-8 bytes`;

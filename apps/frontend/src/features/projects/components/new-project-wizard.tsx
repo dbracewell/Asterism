@@ -31,6 +31,7 @@ import {
   ProjectNameField,
 } from "./project-fields";
 import { errorDetail } from "@/lib/utils";
+import { projectHref } from "@/features/projects/routes";
 
 type StartingPointId = "study" | "documents" | "agents" | "blank";
 
@@ -159,7 +160,7 @@ function Wizard({
     onSettled: () => onBusy(false),
     onSuccess: (project) => {
       onClose();
-      router.push(`/projects/${project.id}`);
+      router.push(projectHref(project.id));
     },
   });
   const areas = value.areas ?? ALL_AREAS;

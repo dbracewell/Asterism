@@ -17,6 +17,7 @@ import { DeckFormDialog } from "./deck-form-dialog";
 import { HelpHeading } from "@/features/help/components/help-heading";
 import { formatPlural } from "@/lib/formatters";
 import { Pager, useClampedPage } from "@/components/pager";
+import { deckHref } from "@/features/study/lib/routes";
 
 const PAGE_SIZE = 20;
 
@@ -98,7 +99,7 @@ export function ProjectStudyDecks({ projectId }: { projectId: string }) {
                   className="flex items-baseline justify-between gap-3 py-3"
                 >
                   <Link
-                    href={`/projects/${projectId}/study/${deck.id}`}
+                    href={deckHref(projectId, deck.id)}
                     className="min-w-0 truncate hover:underline"
                   >
                     {deck.name}
@@ -137,9 +138,7 @@ export function ProjectStudyDecks({ projectId }: { projectId: string }) {
         projectId={projectId}
         open={creating}
         onOpenChange={setCreating}
-        onSaved={(deck) =>
-          router.push(`/projects/${projectId}/study/${deck.id}`)
-        }
+        onSaved={(deck) => router.push(deckHref(projectId, deck.id))}
       />
     </section>
   );

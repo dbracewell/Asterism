@@ -35,6 +35,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
+import { projectHref } from "@/features/projects/routes";
 
 export default function AppPage() {
   const user = useUser();
@@ -105,7 +106,7 @@ export default function AppPage() {
                 New chat in{" "}
                 <Link
                   className="text-foreground font-medium underline-offset-4 hover:underline"
-                  href={`/projects/${project.data.id}`}
+                  href={projectHref(project.data.id)}
                 >
                   {project.data.name}
                 </Link>

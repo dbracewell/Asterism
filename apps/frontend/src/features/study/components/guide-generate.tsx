@@ -26,14 +26,18 @@ import { StudyModelField, useStudyModel } from "./source-fields";
 import { PendingStatus } from "./pending-status";
 import { errorDetail } from "@/lib/utils";
 import { InlineError } from "@/components/inline-error";
+import { projectHref } from "@/features/projects/routes";
+import { studyItemHref } from "@/features/study/lib/routes";
 
 // Checked by a backend validator (study/schemas.py MAX_GUIDE_DAYS), not the schema.
 export const MAX_GUIDE_DAYS = 60;
 
 export function guideLinkHref(projectId: string, link: StudyGuideLink) {
-  return link.kind === "quiz"
-    ? `/projects/${projectId}/study/quizzes/${link.id}`
-    : `/projects/${projectId}/study/${link.id}`;
+  return studyItemHref(
+    projectId,
+    link.kind === "quiz" ? "quiz" : "deck",
+    link.id,
+  );
 }
 
 export function GuideGenerate({ projectId }: { projectId: string }) {
@@ -56,7 +60,7 @@ export function GuideGenerate({ projectId }: { projectId: string }) {
   return (
     <PageLayout>
       <Link
-        href={`/projects/${projectId}?tab=study`}
+        href={projectHref(projectId, "study")}
         className="text-muted-foreground text-sm hover:underline"
       >
         Back to project

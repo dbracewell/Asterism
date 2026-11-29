@@ -45,3 +45,7 @@ export const ResetPasswordSchema = z
     message: "The passwords don't match",
     path: ["confirm"],
   });
+
+/** The password rule as people read it, next to every new-password field. */
+export const PASSWORD_HINT =
+  "8 to 32 characters, with upper and lower case letters, a digit and one of !@#$%^&*.";

@@ -16,6 +16,7 @@ import { ProjectAccentDot } from "@/features/projects/project-accent";
 import { NewProjectWizard } from "./new-project-wizard";
 import { Pager, useClampedPage } from "@/components/pager";
 import { formatPlural } from "@/lib/formatters";
+import { projectHref } from "@/features/projects/routes";
 
 const PROJECT_PAGE_SIZE = 20;
 
@@ -103,7 +104,7 @@ export function ProjectList() {
                 <li key={project.id} className="py-4">
                   <Link
                     className="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline"
-                    href={`/projects/${project.id}`}
+                    href={projectHref(project.id)}
                   >
                     <ProjectAccentDot accent={project.accent} />
                     {project.name}

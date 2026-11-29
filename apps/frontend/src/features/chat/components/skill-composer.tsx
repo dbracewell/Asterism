@@ -52,6 +52,7 @@ import { COMPOSER_CHIP } from "../lib/composer-chip";
 import { parseSkillCommands, slashSearch } from "../lib/skill-commands";
 import { isScaffoldingLevel } from "@/features/templates/lib/levels";
 import { InlineError } from "@/components/inline-error";
+import { useConfirmationDialog } from "@/components/confirmation-dialog";
 
 export type SkillComposerControl = {
   prompt: string;
@@ -122,6 +123,14 @@ export function SkillComposer({
   onOpenTemplate?: (selection: TemplateSelection | null) => void;
   children: (control: SkillComposerControl) => ReactNode;
 }) {
+  const { confirm: confirmReload, dialog: reloadDialog } =
+    useConfirmationDialog({
+      title: "Reload current skills?",
+      description:
+        "Pending skill changes are discarded. Your message will be kept.",
+      confirmText: "Reload skills",
+      confirmVariant: "destructive",
+    });
   const revision = state?.revision ?? 0;
   const baseSkills = state?.skills ?? [];
   const storageKey = `asterism:skill-composer:1:${owner}:${scope}`;
@@ -488,6 +497,7 @@ export function SkillComposer({
           {current.refresh.length > 0 ? " Refresh pending." : ""}
         </p>
       )}
+      {reloadDialog}
       {stale && (
         <InlineError className="text-xs">
           Active skills changed. Your draft is retained.{" "}
@@ -495,12 +505,8 @@ export function SkillComposer({
             type="button"
             size="sm"
             variant="ghost"
-            onClick={() => {
-              if (
-                window.confirm(
-                  "Discard pending skill changes and reload current skills? Your message will be kept.",
-                )
-              )
+            onClick={async () => {
+              if (await confirmReload())
                 update({
                   ...current,
                   revision,

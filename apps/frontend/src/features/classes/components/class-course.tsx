@@ -21,6 +21,7 @@ import Link from "next/link";
 import { errorDetail } from "@/lib/utils";
 import { InlineError } from "@/components/inline-error";
 import { LoadingState } from "@/components/loading-skeletons";
+import { projectHref } from "@/features/projects/routes";
 
 const CHANGE_VERB: Record<CourseChange["kind"], string> = {
   added: "Added",
@@ -138,8 +139,11 @@ export function ClassCourse({
     );
   }
   const current = offer.current;
+  const projectLink = current?.project_id
+    ? projectHref(current.project_id)
+    : null;
   const upToDate =
-    current?.version_number === offer.version_number && current.project_id;
+    current?.version_number === offer.version_number && projectLink;
   const blocked = offer.sub_agents.some((agent) => agent.model_name === null);
   const action = !current
     ? "Add course"
@@ -156,9 +160,7 @@ export function ClassCourse({
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
           <p>You have the latest course (version {offer.version_number}).</p>
           <Button asChild variant="outline">
-            <Link href={`/projects/${current.project_id}`}>
-              Open course project
-            </Link>
+            <Link href={upToDate}>Open course project</Link>
           </Button>
         </div>
       ) : (
@@ -205,11 +207,9 @@ export function ClassCourse({
             >
               {action}
             </Button>
-            {current?.project_id && (
+            {projectLink && (
               <Button asChild variant="outline">
-                <Link href={`/projects/${current.project_id}`}>
-                  Open course project
-                </Link>
+                <Link href={projectLink}>Open course project</Link>
               </Button>
             )}
           </div>

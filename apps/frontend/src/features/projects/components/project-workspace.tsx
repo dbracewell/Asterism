@@ -63,13 +63,6 @@ export function projectTab(value: string | null): ProjectTab {
   return PROJECT_TABS.find((tab) => tab.value === value)?.value ?? "overview";
 }
 
-/** A link to one tab of a project; Overview has no `tab` parameter. */
-export function projectHref(projectId: string, tab: ProjectTab = "overview") {
-  return tab === "overview"
-    ? `/projects/${projectId}`
-    : `/projects/${projectId}?tab=${tab}`;
-}
-
 /**
  * The active tab lives in the URL, so links and the Back button work (US-65.1).
  * Native pushState updates the URL and useSearchParams without a server

@@ -32,6 +32,7 @@ Tests are left out.
 ### `components/`
 
 - [`components/memory-editor-dialog.tsx`](../../../../apps/frontend/src/features/memory/components/memory-editor-dialog.tsx)
+- [`components/memory-fields.tsx`](../../../../apps/frontend/src/features/memory/components/memory-fields.tsx)
 - [`components/memory-list.tsx`](../../../../apps/frontend/src/features/memory/components/memory-list.tsx)
 - [`components/memory-proposal-card.tsx`](../../../../apps/frontend/src/features/memory/components/memory-proposal-card.tsx)
 - [`components/memory-sections.tsx`](../../../../apps/frontend/src/features/memory/components/memory-sections.tsx)

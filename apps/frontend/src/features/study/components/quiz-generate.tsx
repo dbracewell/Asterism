@@ -36,6 +36,8 @@ import {
 import { PendingStatus } from "./pending-status";
 import { errorDetail } from "@/lib/utils";
 import { InlineError } from "@/components/inline-error";
+import { projectHref } from "@/features/projects/routes";
+import { quizHref as quizPath } from "@/features/study/lib/routes";
 
 type StudyQuestionKind = StudyQuizGenerateRequest["kinds"][number];
 
@@ -53,7 +55,7 @@ export function QuizGenerate({ projectId }: { projectId: string }) {
   return (
     <PageLayout>
       <Link
-        href={`/projects/${projectId}?tab=study`}
+        href={projectHref(projectId, "study")}
         className="text-muted-foreground text-sm hover:underline"
       >
         Back to project
@@ -212,7 +214,7 @@ function GenerationResult({
   result: StudyQuizGeneration;
 }) {
   const { quiz } = result;
-  const quizHref = quiz && `/projects/${projectId}/study/quizzes/${quiz.id}`;
+  const quizHref = quiz && quizPath(projectId, quiz.id);
   return (
     <section aria-label="Generation result" className="flex flex-col gap-4">
       {quiz && quizHref ? (

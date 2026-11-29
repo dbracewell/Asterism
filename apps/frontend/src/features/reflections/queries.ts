@@ -6,6 +6,7 @@ import {
   reflectionGetManyQueryKey,
 } from "@/lib/client/@tanstack/react-query.gen";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { projectHref } from "@/features/projects/routes";
 
 export const REFLECTION_PAGE_SIZE = 10;
 
@@ -56,7 +57,7 @@ export function useReflectionsShown(chat: ChatInfo): boolean {
 
 /** Where a chat's reflections are listed. */
 export function reflectionsHref(projectId: string | null): string {
-  return projectId ? `/projects/${projectId}?tab=reflections` : "/general";
+  return projectId ? projectHref(projectId, "reflections") : "/general";
 }
 
 /** How to write a reflection, for empty lists (US-111.2). */

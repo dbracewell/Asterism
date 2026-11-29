@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useDeferredValue, useEffect, useState } from "react";
 import { Pager } from "@/components/pager";
 import { formatPlural } from "@/lib/formatters";
+import { projectHref } from "@/features/projects/routes";
 
 const PAGE_SIZE = 20;
 
@@ -109,7 +110,7 @@ export const ChatSearch = () => {
           </Link>
         ) : (
           <Link
-            href={`/projects/${result.id}`}
+            href={projectHref(result.id)}
             className="hover:bg-muted/50 rounded-surface border p-3"
             key={`${result.kind}-${result.id}`}
           >

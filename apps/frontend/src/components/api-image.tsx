@@ -1,6 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
 
-import { displayableImage } from "@/lib/displayable-image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,7 +21,8 @@ import { useQuery, UseQueryResult } from "@tanstack/react-query";
 import { UserFile, ErrorDetail } from "@/lib/client";
 
 import { Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useDisplayableImageUrl } from "@/hooks/use-displayable-image-url";
 
 type ImageProps = {
   filename: string;
@@ -117,24 +117,7 @@ function useFullImageUrl({
     retry: false,
   });
   const { data, isFetching } = isChatFile ? chatQuery : libraryQuery;
-  const [url, setUrl] = useState<string | null>(null);
-  // SVGs are cleaned before they get an object URL (US-116.2).
-  useEffect(() => {
-    if (!data) return;
-    let active = true;
-    let objectUrl: string | null = null;
-    const blob = data instanceof Blob ? data : new Blob([data as BlobPart]);
-    void displayableImage(blob, blob.type).then((image) => {
-      if (!active || !image) return;
-      objectUrl = URL.createObjectURL(image);
-      setUrl(objectUrl);
-    });
-    return () => {
-      active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      setUrl(null);
-    };
-  }, [data]);
+  const { url } = useDisplayableImageUrl(data);
   return { url, isFetching };
 }
 

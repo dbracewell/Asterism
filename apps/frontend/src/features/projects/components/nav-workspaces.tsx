@@ -24,6 +24,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useWorkspaceScope } from "../hooks/use-workspace-scope";
+import { projectHref } from "@/features/projects/routes";
 const PAGE_SIZE = 5;
 
 export function NavWorkspaces({
@@ -72,7 +73,7 @@ export function NavWorkspaces({
             <>
               <SidebarMenuSub>
                 {projects.data?.projects.map((project) => {
-                  const href = `/projects/${project.id}`;
+                  const href = projectHref(project.id);
                   const inScope = scope.projectId === project.id;
                   return (
                     <SidebarMenuSubItem key={project.id}>

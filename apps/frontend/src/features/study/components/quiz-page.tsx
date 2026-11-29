@@ -44,6 +44,7 @@ import { formatDateTime, fromSeconds } from "@/lib/relative-time";
 import { useTimeZone } from "@/features/auth/components/user-context";
 import { Pager, useClampedPage } from "@/components/pager";
 import { InlineError } from "@/components/inline-error";
+import { projectHref } from "@/features/projects/routes";
 
 const PAGE_SIZE = 20;
 
@@ -77,7 +78,7 @@ export function QuizPage({
   const [renaming, setRenaming] = useState(false);
   const remove = useMutation({
     ...studyQuizDeleteMutation({ client }),
-    onSuccess: () => router.push(`/projects/${projectId}`),
+    onSuccess: () => router.push(projectHref(projectId)),
   });
   const { confirm, dialog } = useConfirmationDialog({
     title: `Delete ${quiz.data?.title ?? "quiz"}?`,
@@ -89,7 +90,7 @@ export function QuizPage({
   return (
     <PageLayout>
       <Link
-        href={`/projects/${projectId}?tab=study`}
+        href={projectHref(projectId, "study")}
         className="text-muted-foreground text-sm hover:underline"
       >
         Back to project

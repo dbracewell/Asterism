@@ -36,6 +36,7 @@ import { useTimeZone } from "@/features/auth/components/user-context";
 import { zStudyNoteCreate } from "@/lib/client/zod.gen";
 import { schemaMax } from "@/lib/schema-limits";
 import { InlineError } from "@/components/inline-error";
+import { projectHref } from "@/features/projects/routes";
 
 export const NOTE_BODY_MAX = schemaMax(zStudyNoteCreate.shape.body);
 
@@ -62,7 +63,7 @@ export function NotePage({
   const [editing, setEditing] = useState(false);
   const remove = useMutation({
     ...studyNoteDeleteMutation({ client }),
-    onSuccess: () => router.push(`/projects/${projectId}`),
+    onSuccess: () => router.push(projectHref(projectId)),
   });
   const { confirm, dialog } = useConfirmationDialog({
     title: `Delete ${note.data?.title ?? "note"}?`,
@@ -73,7 +74,7 @@ export function NotePage({
   return (
     <PageLayout>
       <Link
-        href={`/projects/${projectId}?tab=study`}
+        href={projectHref(projectId, "study")}
         className="text-muted-foreground text-sm hover:underline"
       >
         Back to project

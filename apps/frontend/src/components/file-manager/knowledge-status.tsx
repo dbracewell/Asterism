@@ -20,6 +20,7 @@ import type { FileKnowledgeArtifact, FileProjectSummary } from "@/lib/client";
 import { extractionStatus, hasActiveExtraction } from "@/lib/knowledge";
 import { CircleStop, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
+import { projectHref } from "@/features/projects/routes";
 
 type BadgeVariant = "secondary" | "destructive" | "outline";
 
@@ -120,7 +121,7 @@ export function KnowledgeStatus({
       )}
       {projects.map((project) => (
         <Badge variant="outline" key={project.id} asChild>
-          <Link href={`/projects/${project.id}`}>{project.name}</Link>
+          <Link href={projectHref(project.id)}>{project.name}</Link>
         </Badge>
       ))}
     </div>

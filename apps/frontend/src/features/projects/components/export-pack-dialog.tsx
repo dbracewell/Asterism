@@ -30,6 +30,7 @@ import { useId, useState } from "react";
 import { HelpTopic } from "@/features/help/components/help-topic";
 import { errorDetail } from "@/lib/utils";
 import { InlineError } from "@/components/inline-error";
+import { withMember } from "@/lib/arrays";
 
 const PAGE = { page: 1, page_size: 100 };
 // Mirrors the pack format limits (ADR-0051).
@@ -279,12 +280,8 @@ function PickList({
   disabled: boolean;
 }) {
   const prefix = useId();
-  const toggle = (id: string, on: boolean) => {
-    const next = new Set(selected);
-    if (on) next.add(id);
-    else next.delete(id);
-    onChange(next);
-  };
+  const toggle = (id: string, on: boolean) =>
+    onChange(withMember(selected, id, on));
   return (
     <section aria-label={title} className="flex flex-col gap-1">
       <h3 className="text-sm font-medium">{title}</h3>

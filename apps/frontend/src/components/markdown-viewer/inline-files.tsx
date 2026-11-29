@@ -1,7 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- bytes come from a local blob URL */
 
-import { displayableImage } from "@/lib/displayable-image";
 import { APIDownload } from "@/components/api-download";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,8 +32,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext } from "react";
 import { formatBytes, formatPlural } from "@/lib/formatters";
+import { useDisplayableImageUrl } from "@/hooks/use-displayable-image-url";
+import { fileHref } from "@/features/files/routes";
 
 /**
  * Server-resolved file references (ADR-0039) and claim citations (ADR-0040) for
@@ -201,33 +202,11 @@ function useImageUrl(
     staleTime: Infinity,
     retry: false,
   });
-  const [url, setUrl] = useState<string | null>(null);
-  const [undrawable, setUndrawable] = useState(false);
-  // Object URL lifecycle only; the bytes themselves are loaded by the query.
-  // SVGs are cleaned first (US-116.2).
-  useEffect(() => {
-    if (!data || !file.mime_type) return;
-    let active = true;
-    let objectUrl: string | null = null;
-    void displayableImage(
-      data instanceof Blob ? data : new Blob([data as BlobPart]),
-      file.mime_type,
-    ).then((image) => {
-      if (!active) return;
-      if (!image) {
-        setUndrawable(true);
-        return;
-      }
-      objectUrl = URL.createObjectURL(image);
-      setUrl(objectUrl);
-    });
-    return () => {
-      active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      setUrl(null);
-      setUndrawable(false);
-    };
-  }, [data, file.mime_type]);
+  // Without a type there is nothing to draw; the effect waits for one.
+  const { url, undrawable } = useDisplayableImageUrl(
+    file.mime_type ? data : undefined,
+    file.mime_type,
+  );
   return { url, isError: isError || undrawable };
 }
 
@@ -510,9 +489,7 @@ function Lightbox({
         />
         {file.filename && (
           <Button variant="link" asChild className="h-auto p-0 font-normal">
-            <Link href={`/files/${encodeURIComponent(file.filename)}`}>
-              Open in Files
-            </Link>
+            <Link href={fileHref(file.filename)}>Open in Files</Link>
           </Button>
         )}
         {again && (

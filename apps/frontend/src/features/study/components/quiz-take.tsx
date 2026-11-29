@@ -35,6 +35,7 @@ import { StudyModelField, useStudyModel } from "./source-fields";
 import { PendingStatus } from "./pending-status";
 import { errorDetail } from "@/lib/utils";
 import { InlineError } from "@/components/inline-error";
+import { quizHref as quizPath } from "@/features/study/lib/routes";
 
 type Answer = { choice?: number; text?: string };
 
@@ -70,7 +71,7 @@ export function QuizTake({
     // A background refetch must never disturb answers in progress.
     refetchOnWindowFocus: false,
   });
-  const quizHref = `/projects/${projectId}/study/quizzes/${quizId}`;
+  const quizHref = quizPath(projectId, quizId);
   return (
     <PageLayout>
       <Link

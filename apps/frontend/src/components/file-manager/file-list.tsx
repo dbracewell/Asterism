@@ -13,6 +13,7 @@ import { formatBytes } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { ExternalLink, FileIcon } from "lucide-react";
 import Link from "next/link";
+import { fileHref } from "@/features/files/routes";
 
 export const FileList = () => {
   const {
@@ -173,7 +174,7 @@ export const FileList = () => {
                     {mode === "normal" && (
                       <div className="flex items-center gap-1">
                         <Link
-                          href={`/files/${encodeURIComponent(file.filename)}`}
+                          href={fileHref(file.filename)}
                           aria-label={`Open ${file.original_name}`}
                           className={buttonVariants({
                             variant: "ghost",

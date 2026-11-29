@@ -30,6 +30,7 @@ import { describeInterval, formatInterval } from "../lib/intervals";
 import { CardCitations } from "./card-citations";
 import { errorDetail } from "@/lib/utils";
 import { formatPlural } from "@/lib/formatters";
+import { deckHref as deckPath } from "@/features/study/lib/routes";
 
 type StudyRating = keyof StudyReviewPreview;
 
@@ -73,7 +74,7 @@ export function ReviewSession({
     gcTime: 0,
     refetchOnWindowFocus: false,
   });
-  const deckHref = `/projects/${projectId}/study/${deckId}`;
+  const deckHref = deckPath(projectId, deckId);
   // Only an explicit "review more" starts a new session; background refetches never do.
   const [round, setRound] = useState(0);
   return (
