@@ -13,6 +13,8 @@ import time
 import uuid
 from typing import Any
 
+from cachetools import TTLCache
+
 from asterism.domains.components.registry import component_registry
 from asterism.domains.components.schemas import ComponentTestResult
 
@@ -24,8 +26,8 @@ from .workflow import DEFAULT_WORKFLOW, fill
 
 POLL_SECONDS = 0.5
 PROBE_TTL_SECONDS = 30.0
-# Fingerprint of the settings → (checked at, error or None).
-_PROBES: dict[str, tuple[float, str | None]] = {}
+# Fingerprint of the settings → the probe's error, or None when it passed.
+_PROBES: TTLCache[str, str | None] = TTLCache(maxsize=64, ttl=PROBE_TTL_SECONDS, timer=time.monotonic)
 
 
 def clear_probes() -> None:
@@ -110,17 +112,19 @@ class ComfyUI(ImageGeneratorComponent[ComfyUIParameters]):
         if problem:
             return ImageProviderStatus(provider=self.name, ready=False, detail=problem)
         key = _fingerprint(self.settings)
-        checked = _PROBES.get(key)
-        if checked is None or time.monotonic() - checked[0] > PROBE_TTL_SECONDS:
+        # None is a cached pass, so test membership rather than the value.
+        if key in _PROBES:
+            error = _PROBES[key]
+        else:
             error = None
             try:
                 async with ComfyUIClient(self.settings) as client:
                     await client.system_stats()
             except ImageGenerationError as failure:
                 error = str(failure)
-            checked = _PROBES[key] = (time.monotonic(), error)
-        if checked[1]:
-            return ImageProviderStatus(provider=self.name, ready=False, detail=checked[1])
+            _PROBES[key] = error
+        if error:
+            return ImageProviderStatus(provider=self.name, ready=False, detail=error)
         return ImageProviderStatus(provider=self.name, ready=True, detail=f"ComfyUI at {self.settings.base_url}")
 
     async def __call__(self, request: ImageRequest, progress: ProgressCallback) -> ProviderResult:

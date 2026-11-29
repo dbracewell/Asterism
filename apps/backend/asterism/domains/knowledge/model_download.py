@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from cachetools import LRUCache
+
 from asterism.common.file_utils import calculate_directory_size
 from asterism.common.hashing import sha256_file
 from asterism.common.log import get_logger
@@ -102,7 +104,10 @@ def write_manifest(model_root: Path, model: PinnedModel) -> str:
     return sha256_file(destination)
 
 
-_manifest_cache: dict[tuple[Path, int, int, str, str, tuple[tuple[str, int, int], ...]], bool] = {}
+# Verification results by manifest and bundle fingerprint; bounded, a miss only re-verifies.
+_manifest_cache: LRUCache[tuple[Path, int, int, str, str, tuple[tuple[str, int, int], ...]], bool] = LRUCache(
+    maxsize=256
+)
 _manifest_cache_lock = threading.Lock()
 
 
@@ -207,8 +212,9 @@ def verify_manifest(model_root: Path, model: PinnedModel) -> bool:
     )
 
     with _manifest_cache_lock:
-        if cache_key in _manifest_cache:
-            return _manifest_cache[cache_key]
+        cached = _manifest_cache.get(cache_key)
+    if cached is not None:
+        return cached
 
     result = _verify_manifest_uncached(root, model)
     with _manifest_cache_lock:

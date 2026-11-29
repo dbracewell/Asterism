@@ -1,5 +1,6 @@
 """Detect what can run a diffusion pipeline here: CUDA, Apple MPS or CPU (US-76.2)."""
 
+import functools
 import os
 import platform
 from typing import Literal
@@ -115,16 +116,11 @@ def detect(preferred: Device | Literal["auto"] = "auto") -> HardwareReport:
     )
 
 
-_CACHE: dict[str, HardwareReport] = {}
-
-
+@functools.cache
 def cached_detect(preferred: Device | Literal["auto"] = "auto") -> HardwareReport:
     """Detection for hot paths (status checks each turn); the admin page detects fresh."""
-    found = _CACHE.get(preferred)
-    if found is None:
-        found = _CACHE[preferred] = detect(preferred)
-    return found
+    return detect(preferred)
 
 
 def clear_cache() -> None:
-    _CACHE.clear()
+    cached_detect.cache_clear()
