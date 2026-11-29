@@ -1,6 +1,6 @@
 # EPIC-128: Merge duplicated backend helpers
 
-Status: complete pending confirmation (US-128.1 done). Source: [backend cleanup audit](../reviews/2026-11-28-backend-cleanup-audit.md)
+Status: complete (2026-11-28). Source: [backend cleanup audit](../reviews/2026-11-28-backend-cleanup-audit.md)
 (2026-11-28), section 3.
 
 ## Objective
