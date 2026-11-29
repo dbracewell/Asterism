@@ -140,9 +140,6 @@ def __initialize_logging():
     dictConfig(logging_config(*log_settings()))
 
 
-__existing_loggers: dict[str, Logger] = {}
-
-
 def get_logger(name: str) -> Logger:
     """Return a logger under the given name, initializing logging on first use.
 
@@ -150,20 +147,13 @@ def get_logger(name: str) -> Logger:
 
     Args:
         name: Logger name; typically ``__name__`` of the calling module or a
-            dotted namespace such as ``"asterism.agents"``. Loggers are cached by name.
+            dotted namespace such as ``"asterism.agents"``.
 
     Returns:
-        The (cached) logger instance for *name*.
+        The logger for *name*; :func:`logging.getLogger` returns the same one each time.
     """
     __initialize_logging()
-    logger = __existing_loggers.get(name, None)
-    if logger:
-        return logger
-
-    logger = logging.getLogger(name)
-    __existing_loggers[name] = logger
-
-    return logger
+    return logging.getLogger(name)
 
 
 # Module-level convenience logger for code without a specific namespace.

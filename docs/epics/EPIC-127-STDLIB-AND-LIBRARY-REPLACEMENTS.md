@@ -16,20 +16,20 @@ Depends on: EPIC-126 (US-126.2 removes `collection_utils.search` and
 
 ### US-127.1: Caches
 
-- [ ] `common/log.py`: drop the `__existing_loggers` cache and rely on
+- [x] `common/log.py`: drop the `__existing_loggers` cache and rely on
       `logging.getLogger(name)`; handlers are still added once per logger.
-- [ ] `files/processor.py`: replace the `OrderedDict` LRU of verified files with
+- [x] `files/processor.py`: replace the `OrderedDict` LRU of verified files with
       `cachetools.LRUCache(maxsize=_VERIFIED_LIMIT)`.
-- [ ] `image_generation/comfyui/provider.py`: replace `_PROBES` with a
+- [x] `image_generation/comfyui/provider.py`: replace `_PROBES` with a
       `cachetools.TTLCache(ttl=PROBE_TTL_SECONDS)`. `None` (probe passed) is a
       valid cached value, so test with `key in cache`. `clear_probes` keeps
       working.
-- [ ] `image_generation/local/hardware.py`: replace `_CACHE`/`cached_detect`/
+- [x] `image_generation/local/hardware.py`: replace `_CACHE`/`cached_detect`/
       `clear_cache` with `@functools.cache` and `.cache_clear()`.
-- [ ] `knowledge/model_download.py`: bound `_manifest_cache` with
+- [x] `knowledge/model_download.py`: bound `_manifest_cache` with
       `cachetools.LRUCache`; verification stays outside
       `_manifest_cache_lock`.
-- [ ] Tests cover eviction or expiry for the caches whose behavior changes.
+- [x] Tests cover eviction or expiry for the caches whose behavior changes.
 
 ### US-127.2: Concurrency helpers
 
