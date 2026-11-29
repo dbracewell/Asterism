@@ -89,6 +89,14 @@ Unreleased into its version and date.
   export dates, and admin users, imports and reset links. Lists use a serial
   comma ("Tutor, Explain-back, or Draft feedback"), and a model reads
   "Display name (Provider)" the same way in chats, projects and settings.
+- Paged lists share one pager: "Previous …", "Page 2 of 3" and "Next …",
+  named for what they page ("Next notes", "Next results"), disabled while
+  the next page loads, and hidden when everything fits on one page. Memories,
+  projects, project chats, chat destinations and project sub-agents now go
+  back a page when deleting or moving leaves the last page empty, as other
+  lists already did. Chat search, sub-agent settings and the file manager
+  name their buttons ("Next results", "Next sub-agents", "Next files")
+  instead of a bare "Next".
 - Thumbnails of uploaded and generated images no longer enlarge an image that
   is already smaller than 128 px; it keeps its own size. Existing thumbnails
   don't change.

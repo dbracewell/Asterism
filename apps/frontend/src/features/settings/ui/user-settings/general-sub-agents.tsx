@@ -30,6 +30,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useFeature } from "@/features/availability/queries";
 import { errorDetail } from "@/lib/utils";
+import { Pager, useClampedPage } from "@/components/pager";
 
 const PAGE_SIZE = 10;
 
@@ -174,10 +175,7 @@ function PickerDialog({ close }: { close: () => void }) {
   const requestClose = async () => {
     if (!busy && (!draft || (await discard.confirm()))) close();
   };
-  const lastPage = agents.data
-    ? Math.max(1, Math.ceil(agents.data.total / PAGE_SIZE))
-    : page;
-  if (page > lastPage) setPage(lastPage);
+  useClampedPage(page, agents.data?.total, PAGE_SIZE, setPage);
   return (
     <DialogContent
       showCloseButton={false}
@@ -288,29 +286,16 @@ function PickerDialog({ close }: { close: () => void }) {
           </FieldGroup>
         </>
       )}
-      {agents.data && agents.data.total > PAGE_SIZE && (
-        <nav
-          aria-label="General chat sub-agent pages"
-          className="flex flex-wrap items-center justify-end gap-2"
-        >
-          <Button
-            variant="outline"
-            disabled={page === 1 || agents.isFetching}
-            onClick={() => setPage(page - 1)}
-          >
-            Previous sub-agents
-          </Button>
-          <span>
-            Page {page} of {lastPage}
-          </span>
-          <Button
-            variant="outline"
-            disabled={page === lastPage || agents.isFetching}
-            onClick={() => setPage(page + 1)}
-          >
-            Next sub-agents
-          </Button>
-        </nav>
+      {agents.data && (
+        <Pager
+          page={page}
+          total={agents.data.total}
+          pageSize={PAGE_SIZE}
+          onPageChange={setPage}
+          noun="sub-agents"
+          label="General chat sub-agent pages"
+          busy={agents.isFetching}
+        />
       )}
       {mutation.error && (
         <p role="alert">

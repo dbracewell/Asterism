@@ -112,7 +112,7 @@ it("lists names, emails, groups, educator requests and the first-seen date", asy
   ).not.toBeInTheDocument();
   expect(screen.getByText("Admin")).toBeInTheDocument();
   expect(screen.getAllByText(/^First seen /)).toHaveLength(4);
-  expect(screen.getByText("Page 1 · 4 users")).toBeInTheDocument();
+  expect(screen.getByText("4 users")).toBeInTheDocument();
 });
 
 it("moves a user to another group, never into Admin", async () => {
@@ -162,7 +162,9 @@ it("pages through long lists", async () => {
       page_size: 50,
     }),
   );
-  expect(await screen.findByText("Page 2 · 120 users")).toBeInTheDocument();
+  expect(
+    await screen.findByText("Page 2 of 3 · 120 users"),
+  ).toBeInTheDocument();
 });
 
 it("offers a retry when the list cannot load", async () => {

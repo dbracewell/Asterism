@@ -42,6 +42,7 @@ import {
 import { errorDetail } from "@/lib/utils";
 import { formatDateTime, fromSeconds } from "@/lib/relative-time";
 import { useTimeZone } from "@/features/auth/components/user-context";
+import { Pager, useClampedPage } from "@/components/pager";
 
 const PAGE_SIZE = 20;
 
@@ -175,11 +176,7 @@ function AttemptHistory({
     }),
     retry: false,
   });
-  // Deleting the last item on the last page leaves no pager to go back.
-  const lastPage = attempts.data
-    ? Math.max(1, Math.ceil(attempts.data.total / PAGE_SIZE))
-    : page;
-  if (page > lastPage) setPage(lastPage);
+  useClampedPage(page, attempts.data?.total, PAGE_SIZE, setPage);
   return (
     <section aria-label="Attempts" className="flex flex-col gap-3">
       <h2 className="text-heading">Attempts</h2>
@@ -227,27 +224,17 @@ function AttemptHistory({
                 );
               })}
             </ul>
-            {attempts.data.total > PAGE_SIZE && (
-              <div className="flex justify-between gap-2">
-                <Button
-                  variant="outline"
-                  disabled={page === 1 || attempts.isFetching}
-                  onClick={() => setPage(page - 1)}
-                >
-                  Newer attempts
-                </Button>
-                <Button
-                  variant="outline"
-                  disabled={
-                    page * PAGE_SIZE >= attempts.data.total ||
-                    attempts.isFetching
-                  }
-                  onClick={() => setPage(page + 1)}
-                >
-                  Older attempts
-                </Button>
-              </div>
-            )}
+            <Pager
+              page={page}
+              total={attempts.data.total}
+              pageSize={PAGE_SIZE}
+              onPageChange={setPage}
+              noun="attempts"
+              previousLabel="Newer attempts"
+              nextLabel="Older attempts"
+              label="Attempt pages"
+              busy={attempts.isFetching}
+            />
           </>
         ))}
     </section>

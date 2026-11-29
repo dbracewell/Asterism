@@ -12,6 +12,7 @@ import { useState } from "react";
 import { noteDescription } from "./note-page";
 import { HelpHeading } from "@/features/help/components/help-heading";
 import { useTimeZone } from "@/features/auth/components/user-context";
+import { Pager, useClampedPage } from "@/components/pager";
 
 const PAGE_SIZE = 20;
 
@@ -26,11 +27,7 @@ export function ProjectStudyNotes({ projectId }: { projectId: string }) {
     }),
     retry: false,
   });
-  // Deleting the last item on the last page leaves no pager to go back.
-  const lastPage = notes.data
-    ? Math.max(1, Math.ceil(notes.data.total / PAGE_SIZE))
-    : page;
-  if (page > lastPage) setPage(lastPage);
+  useClampedPage(page, notes.data?.total, PAGE_SIZE, setPage);
   const actions = (
     <div className="flex flex-wrap gap-2">
       <Button asChild variant="outline">
@@ -93,29 +90,15 @@ export function ProjectStudyNotes({ projectId }: { projectId: string }) {
                 </li>
               ))}
             </ul>
-            {notes.data.total > PAGE_SIZE && (
-              <div className="flex justify-between gap-2">
-                <Button
-                  variant="outline"
-                  disabled={page === 1 || notes.isFetching}
-                  onClick={() => setPage(page - 1)}
-                >
-                  Previous notes
-                </Button>
-                <span className="text-muted-foreground text-sm">
-                  Page {page}
-                </span>
-                <Button
-                  variant="outline"
-                  disabled={
-                    page * PAGE_SIZE >= notes.data.total || notes.isFetching
-                  }
-                  onClick={() => setPage(page + 1)}
-                >
-                  Next notes
-                </Button>
-              </div>
-            )}
+            <Pager
+              page={page}
+              total={notes.data.total}
+              pageSize={PAGE_SIZE}
+              onPageChange={setPage}
+              noun="notes"
+              label="Note pages"
+              busy={notes.isFetching}
+            />
           </>
         ))}
     </section>

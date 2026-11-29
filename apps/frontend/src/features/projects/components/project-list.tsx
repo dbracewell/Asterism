@@ -14,6 +14,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { ProjectAccentDot } from "@/features/projects/project-accent";
 import { NewProjectWizard } from "./new-project-wizard";
+import { Pager, useClampedPage } from "@/components/pager";
+import { formatPlural } from "@/lib/formatters";
+
+const PROJECT_PAGE_SIZE = 20;
 
 export function ProjectList() {
   const [query, setQuery] = useState("");
@@ -21,10 +25,11 @@ export function ProjectList() {
   const projects = useQuery({
     ...projectGetManyOptions({
       client,
-      query: { query, page, page_size: 20, sort_by: "name" },
+      query: { query, page, page_size: PROJECT_PAGE_SIZE, sort_by: "name" },
     }),
     retry: false,
   });
+  useClampedPage(page, projects.data?.total, PROJECT_PAGE_SIZE, setPage);
   return (
     <PageLayout>
       <PageHeader
@@ -111,25 +116,16 @@ export function ProjectList() {
               ))}
             </ul>
           )}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Button
-              variant="outline"
-              disabled={page === 1 || projects.isFetching}
-              onClick={() => setPage(page - 1)}
-            >
-              Previous projects
-            </Button>
-            <span className="text-muted-foreground text-sm">
-              Page {page} · {projects.data.total} projects
-            </span>
-            <Button
-              variant="outline"
-              disabled={page * 20 >= projects.data.total || projects.isFetching}
-              onClick={() => setPage(page + 1)}
-            >
-              Next projects
-            </Button>
-          </div>
+          <Pager
+            page={page}
+            total={projects.data.total}
+            pageSize={PROJECT_PAGE_SIZE}
+            onPageChange={setPage}
+            noun="projects"
+            summary={formatPlural(projects.data.total, "project")}
+            label="Project pages"
+            busy={projects.isFetching}
+          />
         </>
       )}
     </PageLayout>

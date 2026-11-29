@@ -1,7 +1,7 @@
 "use client";
 import { PAGE_SIZE, useFileManager } from "@/components/file-manager/context";
-import { Button } from "@/components/ui/button";
 import { formatPlural } from "@/lib/formatters";
+import { Pager } from "@/components/pager";
 
 export const Footer = () => {
   const { dispatch, queryParameters, totalFiles, filesLoading, filesError } =
@@ -17,37 +17,14 @@ export const Footer = () => {
         </p>
       )}
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2">
-        <p className="text-muted-foreground text-sm whitespace-nowrap">
-          Page{" "}
-          {Math.ceil(totalFiles / PAGE_SIZE) > 0 ? queryParameters.page : 0} of{" "}
-          {Math.ceil(totalFiles / PAGE_SIZE)}
-        </p>
-        {totalFiles > PAGE_SIZE && (
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={queryParameters.page === 1}
-              onClick={() =>
-                dispatch({ property: "page", value: queryParameters.page - 1 })
-              }
-            >
-              Previous
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={
-                queryParameters.page === Math.ceil(totalFiles / PAGE_SIZE)
-              }
-              onClick={() =>
-                dispatch({ property: "page", value: queryParameters.page + 1 })
-              }
-            >
-              Next
-            </Button>
-          </div>
-        )}
+        <Pager
+          page={queryParameters.page}
+          total={totalFiles}
+          pageSize={PAGE_SIZE}
+          onPageChange={(page) => dispatch({ property: "page", value: page })}
+          noun="files"
+          label="File pages"
+        />
       </div>
     </div>
   );

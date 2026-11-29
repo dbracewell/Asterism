@@ -213,9 +213,13 @@ test("file grid and actions fit a 240px pane on a desktop viewport", async ({
   await reachable(file);
   await page.keyboard.press("Space");
   await expect(file).toHaveAttribute("aria-pressed", "true");
-  await reachable(page.getByRole("button", { name: "Next", exact: true }));
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await reachable(page.getByRole("button", { name: "Previous", exact: true }));
+  await reachable(
+    page.getByRole("button", { name: "Next files", exact: true }),
+  );
+  await page.getByRole("button", { name: "Next files", exact: true }).click();
+  await reachable(
+    page.getByRole("button", { name: "Previous files", exact: true }),
+  );
   await page.screenshot({ path: info.outputPath("file-grid.png") });
   await page.getByRole("button", { name: "List view", exact: true }).click();
   await reachable(file.getByRole("link", { name: /^Open / }));

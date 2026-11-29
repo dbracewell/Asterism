@@ -2,7 +2,6 @@
 
 import { ListSkeleton } from "@/components/loading-skeletons";
 import { QueryError } from "@/components/query-error";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,
@@ -18,6 +17,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { skillsListOptions } from "../queries";
 import { useOwnerFeature } from "@/features/availability/queries";
+import { Pager, useClampedPage } from "@/components/pager";
 
 const PAGE_SIZE = 10;
 const MAX_SKILLS = 100;
@@ -57,10 +57,7 @@ export function SubAgentSkillsPicker({
   // While the admin has skills off, the picker shows only for a sub-agent that
   // already has skills, so they can be reviewed or removed (EPIC-97).
   const skillsOn = useOwnerFeature(owner, "skills").available;
-  const lastPage = skills.data
-    ? Math.max(1, Math.ceil(skills.data.total / PAGE_SIZE))
-    : page;
-  if (page > lastPage) setPage(lastPage);
+  useClampedPage(page, skills.data?.total, PAGE_SIZE, setPage);
   const locked = disabled || loading || !!error;
   if (!skillsOn && !loading && !error && selected.length === 0) return null;
   return (
@@ -159,33 +156,16 @@ export function SubAgentSkillsPicker({
           })}
         </FieldGroup>
       )}
-      {skills.data && skills.data.total > PAGE_SIZE && (
-        <nav
-          aria-label="Skill pages"
-          className="flex flex-wrap items-center justify-end gap-2"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={page === 1 || skills.isFetching}
-            onClick={() => setPage(page - 1)}
-          >
-            Previous skills
-          </Button>
-          <span className="text-sm">
-            Page {page} of {lastPage}
-          </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={page === lastPage || skills.isFetching}
-            onClick={() => setPage(page + 1)}
-          >
-            Next skills
-          </Button>
-        </nav>
+      {skills.data && (
+        <Pager
+          page={page}
+          total={skills.data.total}
+          pageSize={PAGE_SIZE}
+          onPageChange={setPage}
+          noun="skills"
+          label="Skill pages"
+          busy={skills.isFetching}
+        />
       )}
     </FieldSet>
   );

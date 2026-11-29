@@ -1,6 +1,6 @@
 # EPIC-133: Shared frontend components and hooks
 
-Status: proposed (2026-11-29). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+Status: in progress (US-133.1 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
 (2026-11-29), section 3 items 1 to 3 and 8.
 
 ## Objective
@@ -13,12 +13,23 @@ disagreed.
 
 ### US-133.1: One pager
 
-- [ ] `components/pager.tsx` (Previous, "Page N of M", Next, in a labelled
+- [x] `components/pager.tsx` (Previous, "Page N of M", Next, in a labelled
       `nav`) and a `useClampedPage(total, pageSize)` hook that moves back when
       the last page empties.
-- [ ] The about 25 hand-written pagers use them; project sub-agents stops
+- [x] The about 25 hand-written pagers use them; project sub-agents stops
       hard-coding its page size.
-- [ ] E2E specs that find pager buttons by name still pass.
+- [x] E2E specs that find pager buttons by name still pass.
+
+Outcome (2026-11-29): `components/pager.tsx` has `Pager` (with `noun`,
+optional `previousLabel`/`nextLabel` for "Newer/Older", a `label` that makes
+it a `nav` landmark, a `summary` shown after the page and on its own when one
+page holds everything, and `busy`), `lastPageOf` and `useClampedPage`. 23
+pagers use it, and the clamp now also covers memories, projects, project
+chats, chat destinations and project sub-agents. Kept as they are: the usage
+report's "Users 1–50 of N" control, the two cursor-paged model catalogs
+(providers and setup), which have no page count, and the sidebar workspace
+arrows, an icon-only compact design. The sub-agents page's "No sub-agents on
+this page" notes are gone, since the clamp makes that state unreachable.
 
 ### US-133.2: Errors and loading states
 

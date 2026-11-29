@@ -30,6 +30,7 @@ import {
 } from "./reflect-dialog";
 import { HelpHeading } from "@/features/help/components/help-heading";
 import { formatDate, fromSeconds } from "@/lib/relative-time";
+import { Pager, useClampedPage } from "@/components/pager";
 
 /** A project's (or General's) reflections (US-58.2). */
 export function ReflectionList({ projectId }: { projectId: string | null }) {
@@ -50,10 +51,7 @@ function OwnedReflectionList({
   const reflections = useQuery(
     reflectionListOptions(owner, { projectId, page }),
   );
-  const lastPage = reflections.data
-    ? Math.max(1, Math.ceil(reflections.data.total / REFLECTION_PAGE_SIZE))
-    : page;
-  if (page > lastPage) setPage(lastPage);
+  useClampedPage(page, reflections.data?.total, REFLECTION_PAGE_SIZE, setPage);
   return (
     <section aria-label="Reflections" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -85,29 +83,18 @@ function OwnedReflectionList({
           ))}
         </ul>
       )}
-      {reflections.data && reflections.data.total > REFLECTION_PAGE_SIZE && (
-        <nav
-          aria-label="Reflection pages"
-          className="flex flex-wrap items-center justify-end gap-3"
-        >
-          <Button
-            variant="outline"
-            disabled={page === 1 || reflections.isFetching}
-            onClick={() => setPage(page - 1)}
-          >
-            Newer reflections
-          </Button>
-          <span>
-            Page {page} of {lastPage}
-          </span>
-          <Button
-            variant="outline"
-            disabled={page === lastPage || reflections.isFetching}
-            onClick={() => setPage(page + 1)}
-          >
-            Older reflections
-          </Button>
-        </nav>
+      {reflections.data && (
+        <Pager
+          page={page}
+          total={reflections.data.total}
+          pageSize={REFLECTION_PAGE_SIZE}
+          onPageChange={setPage}
+          noun="reflections"
+          previousLabel="Newer reflections"
+          nextLabel="Older reflections"
+          label="Reflection pages"
+          busy={reflections.isFetching}
+        />
       )}
     </section>
   );

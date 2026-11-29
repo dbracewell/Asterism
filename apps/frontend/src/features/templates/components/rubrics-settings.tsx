@@ -24,6 +24,7 @@ import {
   type RubricEditorTarget,
 } from "./rubric-editor-dialog";
 import { TemplateRow, TemplateRows } from "./templates-settings";
+import { Pager, useClampedPage } from "@/components/pager";
 
 /** User Settings → Rubrics: bundled rubrics and the user's own (US-57.1). */
 export function RubricsSettings() {
@@ -39,10 +40,7 @@ function OwnedRubricsSettings({ owner }: { owner: string }) {
   const newButton = useRef<HTMLButtonElement>(null);
   const bundled = useQuery(bundledRubricsOptions());
   const rubrics = useQuery(rubricLibraryOptions(owner, query, page));
-  const lastPage = rubrics.data
-    ? Math.max(1, Math.ceil(rubrics.data.total / LIBRARY_PAGE_SIZE))
-    : page;
-  if (page > lastPage) setPage(lastPage);
+  useClampedPage(page, rubrics.data?.total, LIBRARY_PAGE_SIZE, setPage);
   const open = (event: MouseEvent<HTMLElement>, target: RubricEditorTarget) => {
     returnFocus.current = event.currentTarget;
     setEditing(target);
@@ -191,29 +189,16 @@ function OwnedRubricsSettings({ owner }: { owner: string }) {
             ))}
           </TemplateRows>
         )}
-        {rubrics.data && rubrics.data.total > LIBRARY_PAGE_SIZE && (
-          <nav
-            aria-label="Rubric pages"
-            className="flex flex-wrap items-center justify-end gap-3"
-          >
-            <Button
-              variant="outline"
-              disabled={page === 1 || rubrics.isFetching}
-              onClick={() => setPage(page - 1)}
-            >
-              Previous rubrics
-            </Button>
-            <span>
-              Page {page} of {lastPage}
-            </span>
-            <Button
-              variant="outline"
-              disabled={page === lastPage || rubrics.isFetching}
-              onClick={() => setPage(page + 1)}
-            >
-              Next rubrics
-            </Button>
-          </nav>
+        {rubrics.data && (
+          <Pager
+            page={page}
+            total={rubrics.data.total}
+            pageSize={LIBRARY_PAGE_SIZE}
+            onPageChange={setPage}
+            noun="rubrics"
+            label="Rubric pages"
+            busy={rubrics.isFetching}
+          />
         )}
       </SettingsSection>
       {editing && (

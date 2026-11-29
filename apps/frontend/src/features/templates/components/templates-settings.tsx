@@ -23,6 +23,7 @@ import {
   TemplateEditorDialog,
   type EditorTarget,
 } from "./template-editor-dialog";
+import { Pager, useClampedPage } from "@/components/pager";
 
 export function TemplatesSettings() {
   const user = useUser();
@@ -37,10 +38,7 @@ function OwnedTemplatesSettings({ owner }: { owner: string }) {
   const newButton = useRef<HTMLButtonElement>(null);
   const frameworks = useQuery(frameworkCatalogOptions());
   const templates = useQuery(templateLibraryOptions(owner, query, page));
-  const lastPage = templates.data
-    ? Math.max(1, Math.ceil(templates.data.total / LIBRARY_PAGE_SIZE))
-    : page;
-  if (page > lastPage) setPage(lastPage);
+  useClampedPage(page, templates.data?.total, LIBRARY_PAGE_SIZE, setPage);
   const open = (event: MouseEvent<HTMLElement>, target: EditorTarget) => {
     returnFocus.current = event.currentTarget;
     setEditing(target);
@@ -189,29 +187,16 @@ function OwnedTemplatesSettings({ owner }: { owner: string }) {
             ))}
           </TemplateRows>
         )}
-        {templates.data && templates.data.total > LIBRARY_PAGE_SIZE && (
-          <nav
-            aria-label="Template pages"
-            className="flex flex-wrap items-center justify-end gap-3"
-          >
-            <Button
-              variant="outline"
-              disabled={page === 1 || templates.isFetching}
-              onClick={() => setPage(page - 1)}
-            >
-              Previous templates
-            </Button>
-            <span>
-              Page {page} of {lastPage}
-            </span>
-            <Button
-              variant="outline"
-              disabled={page === lastPage || templates.isFetching}
-              onClick={() => setPage(page + 1)}
-            >
-              Next templates
-            </Button>
-          </nav>
+        {templates.data && (
+          <Pager
+            page={page}
+            total={templates.data.total}
+            pageSize={LIBRARY_PAGE_SIZE}
+            onPageChange={setPage}
+            noun="templates"
+            label="Template pages"
+            busy={templates.isFetching}
+          />
         )}
       </SettingsSection>
       {editing && (
