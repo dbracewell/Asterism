@@ -1,6 +1,6 @@
 # EPIC-136: Flaky E2E specs
 
-Status: complete pending confirmation (2026-11-29). Source: the full isolated
+Status: complete (2026-11-29, #249). Source: the full isolated
 E2E runs during EPIC-131 to EPIC-135, where two specs failed in about one run
 in three.
 

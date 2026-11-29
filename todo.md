@@ -174,8 +174,4 @@ Source: full isolated E2E runs (2026-11-29). [EPIC-135](docs/epics/EPIC-135-AUTH
 
 ## Flaky E2E specs (proposed 2026-11-29)
 
-Source: full isolated E2E runs (2026-11-29). Work one story at a time.
-
-### [EPIC-136](docs/epics/EPIC-136-FLAKY-E2E-SPECS.md): Flaky E2E specs
-
-- [x] US-136.1: Hold the arrow key; scroll until the composer stays in view
+Source: full isolated E2E runs (2026-11-29). [EPIC-136](docs/epics/EPIC-136-FLAKY-E2E-SPECS.md) (US-136.1) is complete and archived in the [2026-11-29 checklist](docs/archive/todo-completed-2026-11-29.md).

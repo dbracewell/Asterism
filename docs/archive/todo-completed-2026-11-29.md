@@ -48,3 +48,11 @@ EPIC-135 is complete: both stories were confirmed and merged on 2026-11-29 throu
 
 - [x] US-135.1: Open the auth database in WAL mode
 - [x] US-135.2: One Better Auth per process (fixes a US-135.1 regression)
+
+## Flaky E2E specs
+
+EPIC-136 is complete: US-136.1 was confirmed and merged on 2026-11-29 through pull request #249. The quiz keyboard spec holds the arrow key until focus moves, and the mobile composer spec scrolls until the message box stays in view; two full isolated E2E runs passed 365 of 365.
+
+### [EPIC-136: Flaky E2E specs](../epics/EPIC-136-FLAKY-E2E-SPECS.md)
+
+- [x] US-136.1: Hold the arrow key; scroll until the composer stays in view
