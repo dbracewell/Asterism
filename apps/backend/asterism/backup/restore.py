@@ -95,8 +95,7 @@ def _extract(
                 target.parent.mkdir(parents=True, exist_ok=True)
                 reader = HashingReader(source)  # pyright: ignore[reportArgumentType]
                 with target.open("xb") as file:
-                    while chunk := reader.read(_CHUNK):
-                        file.write(chunk)
+                    shutil.copyfileobj(reader, file, _CHUNK)
                 found[name] = (reader.size, reader.sha256)
     except (tarfile.TarError, EOFError, zlib.error, gzip.BadGzipFile) as error:
         raise BackupError(f"The archive is damaged or not an Asterism backup ({error})") from error

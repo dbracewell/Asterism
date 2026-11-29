@@ -17,7 +17,7 @@ from asterism.db.base_model import Base
 from asterism.db.mixins import TimestampMixin, UuidPrimaryKeyMixin
 
 
-class FileKind(str, enum.Enum):
+class FileKind(enum.StrEnum):
     """Coarse classification that decides how a source is converted and read.
 
     The kind is derived at upload time from the detected MIME type and the
@@ -39,7 +39,7 @@ class FileKind(str, enum.Enum):
     """Unknown or unsupported type; marked unsupported instead of converted."""
 
 
-class FileContentStatus(str, enum.Enum):
+class FileContentStatus(enum.StrEnum):
     """Lifecycle of the converted-content cache held by a :class:`UserFileModel`.
 
     ``PENDING`` is the initial state of every upload. The processor moves a
@@ -61,7 +61,7 @@ class FileContentStatus(str, enum.Enum):
     """Conversion failed; ``content_error`` explains why and may be retryable."""
 
 
-class FileOrigin(str, enum.Enum):
+class FileOrigin(enum.StrEnum):
     """Who created a file's bytes (ADR-0039)."""
 
     UPLOAD = "upload"
