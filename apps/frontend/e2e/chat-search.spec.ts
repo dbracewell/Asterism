@@ -62,12 +62,14 @@ test("searches projects and chats, shows membership, and paginates", async ({
   const projectChat = page.getByRole("link", { name: /Ocean notes/ });
   await expect(projectChat).toHaveAttribute("href", "/c/chat-a");
   await expect(projectChat).toContainText("Marine research");
-  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByRole("button", { name: "Next results", exact: true }).click();
   const generalChat = page.getByRole("link", { name: /More notes/ });
   await expect(generalChat).toContainText("General");
   await expect(
-    page.getByRole("button", { name: "Next", exact: true }),
+    page.getByRole("button", { name: "Next results", exact: true }),
   ).toBeDisabled();
-  await page.getByRole("button", { name: "Previous", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Previous results", exact: true })
+    .click();
   await expect(projectChat).toBeVisible();
 });

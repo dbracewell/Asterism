@@ -21,6 +21,9 @@ import { useState } from "react";
 import { CourseManagedBadge, CourseManagedNote } from "./course-managed";
 import { errorDetail } from "@/lib/utils";
 import { modelProviderLabel } from "@/components/settings/model-identity";
+import { Pager, useClampedPage } from "@/components/pager";
+
+const AGENT_PAGE_SIZE = 10;
 
 export function ProjectSubAgents({
   projectId,
@@ -39,7 +42,7 @@ export function ProjectSubAgents({
     ...projectSubAgentGetManyOptions({
       client,
       path: { project_id: projectId },
-      query: { page: selectedPage, page_size: 10 },
+      query: { page: selectedPage, page_size: AGENT_PAGE_SIZE },
     }),
     staleTime: 0,
     retry: false,
@@ -48,12 +51,24 @@ export function ProjectSubAgents({
     ...projectSubAgentCandidatesOptions({
       client,
       path: { project_id: projectId },
-      query: { page: candidatePage, page_size: 10 },
+      query: { page: candidatePage, page_size: AGENT_PAGE_SIZE },
     }),
     staleTime: 0,
     retry: false,
     enabled: !managedBy,
   });
+  useClampedPage(
+    selectedPage,
+    selected.data?.total,
+    AGENT_PAGE_SIZE,
+    setSelectedPage,
+  );
+  useClampedPage(
+    candidatePage,
+    candidates.data?.total,
+    AGENT_PAGE_SIZE,
+    setCandidatePage,
+  );
   const models = useQuery({
     ...chatModelsListOptions({ client }),
     staleTime: 0,
@@ -316,32 +331,17 @@ function AgentPages({
   busy: boolean;
   onPage: (page: number) => void;
 }) {
+  if (!data) return null;
   return (
-    <nav
-      aria-label={`${label} pages`}
-      className="flex flex-wrap items-center gap-3"
-    >
-      <Button
-        variant="outline"
-        disabled={page === 1 || busy}
-        onClick={() => onPage(page - 1)}
-      >
-        Previous {label.toLowerCase()}
-      </Button>
-      <span>
-        Page {page}
-        {data ? ` (${data.total} total)` : ""}
-      </span>
-      <Button
-        variant="outline"
-        disabled={!data || page * 10 >= data.total || busy}
-        onClick={() => onPage(page + 1)}
-      >
-        Next {label.toLowerCase()}
-      </Button>
-      {data && data.total > 0 && data.agents.length === 0 && (
-        <p>No sub-agents on this page. Return to a previous page.</p>
-      )}
-    </nav>
+    <Pager
+      page={page}
+      total={data.total}
+      pageSize={AGENT_PAGE_SIZE}
+      onPageChange={onPage}
+      noun={label.toLowerCase()}
+      label={`${label} pages`}
+      summary={`${data.total} total`}
+      busy={busy}
+    />
   );
 }

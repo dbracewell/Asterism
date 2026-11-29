@@ -2,7 +2,6 @@
 
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader, PageLayout } from "@/components/page-layout";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { client } from "@/lib/api";
@@ -11,6 +10,8 @@ import { useQuery } from "@tanstack/react-query";
 import { LayersIcon, MessageSquareIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useEffect, useState } from "react";
+import { Pager } from "@/components/pager";
+import { formatPlural } from "@/lib/formatters";
 
 const PAGE_SIZE = 20;
 
@@ -116,26 +117,17 @@ export const ChatSearch = () => {
           </Link>
         );
       })}
-      {data && data.total > PAGE_SIZE && (
-        <div className="flex items-center justify-between">
-          <p className="text-muted-foreground text-sm">{data.total} results</p>
-          <div className="flex gap-2">
-            <Button
-              disabled={page === 1}
-              onClick={() => setPage((value) => value - 1)}
-              variant="outline"
-            >
-              Previous
-            </Button>
-            <Button
-              disabled={page * PAGE_SIZE >= data.total}
-              onClick={() => setPage((value) => value + 1)}
-              variant="outline"
-            >
-              Next
-            </Button>
-          </div>
-        </div>
+      {data && (
+        <Pager
+          page={page}
+          total={data.total}
+          pageSize={PAGE_SIZE}
+          onPageChange={setPage}
+          noun="results"
+          label="Result pages"
+          summary={formatPlural(data.total, "result")}
+          busy={isFetching}
+        />
       )}
     </PageLayout>
   );

@@ -43,6 +43,9 @@ import {
 } from "@/features/settings/ui/settings-section";
 import { AgentProfileForm, MainAgentForm } from "./agent-profile-form";
 import { GeneralSubAgents } from "./general-sub-agents";
+import { Pager, useClampedPage } from "@/components/pager";
+
+const SUB_AGENT_PAGE_SIZE = 10;
 
 export const AgentsSettings = () => {
   const user = useUser();
@@ -55,9 +58,13 @@ export const AgentsSettings = () => {
   const main = useQuery({ ...mainAgentGetOptions({ client }), staleTime: 0 });
 
   const agents = useQuery({
-    ...subAgentsListOptions({ client, query: { page, page_size: 10 } }),
+    ...subAgentsListOptions({
+      client,
+      query: { page, page_size: SUB_AGENT_PAGE_SIZE },
+    }),
     staleTime: 0,
   });
+  useClampedPage(page, agents.data?.total, SUB_AGENT_PAGE_SIZE, setPage);
 
   const models = useQuery({
     ...chatModelsListOptions({ client }),
@@ -133,9 +140,6 @@ export const AgentsSettings = () => {
               help={<HelpTopic id="concept.sub-agent" />}
             />
           )}
-          {agents.data && agents.data.total > 0 && subAgents.length === 0 && (
-            <p>No sub-agents on this page. Use Previous to return.</p>
-          )}
           {models.isError && (
             <QueryError
               error={models.error}
@@ -163,34 +167,16 @@ export const AgentsSettings = () => {
               })}
             </div>
           )}
-          {agents.data && !!agents.data.total && (
-            <nav
-              aria-label="Sub-agent pages"
-              className="flex flex-wrap items-center gap-3"
-            >
-              <Button
-                variant="outline"
-                disabled={page === 1 || agents.isFetching}
-                onClick={() => setPage(page - 1)}
-              >
-                Previous
-              </Button>
-              <span>
-                Page {page} /{" "}
-                {Math.ceil(agents.data.total / agents.data.page_size)}
-              </span>
-              <Button
-                variant="outline"
-                disabled={
-                  !agents.data ||
-                  page * 10 >= agents.data.total ||
-                  agents.isFetching
-                }
-                onClick={() => setPage(page + 1)}
-              >
-                Next
-              </Button>
-            </nav>
+          {agents.data && (
+            <Pager
+              page={page}
+              total={agents.data.total}
+              pageSize={SUB_AGENT_PAGE_SIZE}
+              onPageChange={setPage}
+              noun="sub-agents"
+              label="Sub-agent pages"
+              busy={agents.isFetching}
+            />
           )}
         </SettingsSection>
       )}

@@ -29,8 +29,11 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { errorDetail } from "@/lib/utils";
+import { Pager, useClampedPage } from "@/components/pager";
 
 /** Moves a chat between General and projects, transferring its history. */
+const DESTINATION_PAGE_SIZE = 10;
+
 export function MoveChatDialog({
   info,
   open,
@@ -78,10 +81,11 @@ function MoveChatForm({
   const projects = useQuery({
     ...projectGetManyOptions({
       client,
-      query: { query, page, page_size: 10, sort_by: "name" },
+      query: { query, page, page_size: DESTINATION_PAGE_SIZE, sort_by: "name" },
     }),
     retry: false,
   });
+  useClampedPage(page, projects.data?.total, DESTINATION_PAGE_SIZE, setPage);
   const move = useMutation({
     ...chatSessionMoveMutation({ client }),
     onSuccess: onMoved,
@@ -167,29 +171,16 @@ function MoveChatForm({
       {projects.data?.projects.length === 0 && (
         <p>No matching projects. You can move this chat to General.</p>
       )}
-      <div className="flex justify-between gap-2">
-        <Button
-          variant="outline"
-          type="button"
-          disabled={page === 1 || projects.isFetching || move.isPending}
-          onClick={() => setPage(page - 1)}
-        >
-          Previous destinations
-        </Button>
-        <Button
-          variant="outline"
-          type="button"
-          disabled={
-            !projects.data ||
-            page * 10 >= projects.data.total ||
-            projects.isFetching ||
-            move.isPending
-          }
-          onClick={() => setPage(page + 1)}
-        >
-          Next destinations
-        </Button>
-      </div>
+      {projects.data && (
+        <Pager
+          page={page}
+          total={projects.data.total}
+          pageSize={DESTINATION_PAGE_SIZE}
+          onPageChange={setPage}
+          noun="destinations"
+          busy={projects.isFetching || move.isPending}
+        />
+      )}
       {move.error && (
         <p role="alert">
           {errorDetail(

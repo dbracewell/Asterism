@@ -25,6 +25,7 @@ import {
 } from "../lib";
 import { MemoryEditorDialog } from "./memory-editor-dialog";
 import { formatPlural, truncate } from "@/lib/formatters";
+import { Pager, useClampedPage } from "@/components/pager";
 
 const PAGE_SIZE = 100;
 
@@ -41,6 +42,7 @@ export function MemoryList({ scope }: { scope: Scope }) {
     ...memoryGetManyOptions({ client, query }),
     retry: false,
   });
+  useClampedPage(page, memories.data?.total, PAGE_SIZE, setPage);
   const [editing, setEditing] = useState<Memory | "new" | null>(null);
   const meta = { invalidates: memoryInvalidates() };
   const remove = useMutation({ ...memoryDeleteMutation({ client }), meta });
@@ -79,7 +81,6 @@ export function MemoryList({ scope }: { scope: Scope }) {
     );
 
   const items = memories.data.items;
-  const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const groups =
     scope.kind === "user"
       ? CATEGORY_ORDER.map((category) => ({
@@ -154,31 +155,15 @@ export function MemoryList({ scope }: { scope: Scope }) {
           </section>
         ))
       )}
-      {lastPage > 1 && (
-        <nav aria-label="Memory pages" className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => setPage(page - 1)}
-          >
-            Previous memories
-          </Button>
-          <span className="text-sm">
-            Page {page} of {lastPage}
-          </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={page >= lastPage}
-            onClick={() => setPage(page + 1)}
-          >
-            Next memories
-          </Button>
-        </nav>
-      )}
+      <Pager
+        page={page}
+        total={total}
+        pageSize={PAGE_SIZE}
+        onPageChange={setPage}
+        noun="memories"
+        label="Memory pages"
+        busy={memories.isFetching}
+      />
       {(remove.error || removeAll.error) && (
         <p role="alert" className="text-destructive text-sm">
           {errorDetail(

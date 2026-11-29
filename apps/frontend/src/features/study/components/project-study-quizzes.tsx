@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { percentLabel, questionCountLabel } from "../lib/quiz";
 import { HelpHeading } from "@/features/help/components/help-heading";
+import { Pager, useClampedPage } from "@/components/pager";
 
 const PAGE_SIZE = 20;
 
@@ -24,11 +25,7 @@ export function ProjectStudyQuizzes({ projectId }: { projectId: string }) {
     }),
     retry: false,
   });
-  // Deleting the last item on the last page leaves no pager to go back.
-  const lastPage = quizzes.data
-    ? Math.max(1, Math.ceil(quizzes.data.total / PAGE_SIZE))
-    : page;
-  if (page > lastPage) setPage(lastPage);
+  useClampedPage(page, quizzes.data?.total, PAGE_SIZE, setPage);
   const newQuiz = (
     <Button asChild variant="outline">
       <Link href={`/projects/${projectId}/study/quizzes/new`}>New quiz</Link>
@@ -94,29 +91,15 @@ export function ProjectStudyQuizzes({ projectId }: { projectId: string }) {
                 </li>
               ))}
             </ul>
-            {quizzes.data.total > PAGE_SIZE && (
-              <div className="flex justify-between gap-2">
-                <Button
-                  variant="outline"
-                  disabled={page === 1 || quizzes.isFetching}
-                  onClick={() => setPage(page - 1)}
-                >
-                  Previous quizzes
-                </Button>
-                <span className="text-muted-foreground text-sm">
-                  Page {page}
-                </span>
-                <Button
-                  variant="outline"
-                  disabled={
-                    page * PAGE_SIZE >= quizzes.data.total || quizzes.isFetching
-                  }
-                  onClick={() => setPage(page + 1)}
-                >
-                  Next quizzes
-                </Button>
-              </div>
-            )}
+            <Pager
+              page={page}
+              total={quizzes.data.total}
+              pageSize={PAGE_SIZE}
+              onPageChange={setPage}
+              noun="quizzes"
+              label="Quiz pages"
+              busy={quizzes.isFetching}
+            />
           </>
         ))}
     </section>

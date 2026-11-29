@@ -10,6 +10,7 @@ import { chatSessionGetManyOptions } from "@/lib/client/@tanstack/react-query.ge
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
+import { Pager, useClampedPage } from "@/components/pager";
 
 /**
  * A workspace's chats, newest first. With ``recent`` it shows only the first
@@ -31,6 +32,7 @@ export function WorkspaceChats({
     }),
     retry: false,
   });
+  useClampedPage(page, chats.data?.total, pageSize, setPage);
   return (
     <section
       className="flex flex-col gap-4"
@@ -102,25 +104,15 @@ export function WorkspaceChats({
               </Button>
             )
           ) : (
-            <div className="flex justify-between gap-2">
-              <Button
-                variant="outline"
-                disabled={page === 1 || chats.isFetching}
-                onClick={() => setPage(page - 1)}
-              >
-                Previous chats
-              </Button>
-              <span className="text-muted-foreground text-sm">Page {page}</span>
-              <Button
-                variant="outline"
-                disabled={
-                  page * pageSize >= chats.data.total || chats.isFetching
-                }
-                onClick={() => setPage(page + 1)}
-              >
-                Next chats
-              </Button>
-            </div>
+            <Pager
+              page={page}
+              total={chats.data.total}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              noun="chats"
+              label="Chat pages"
+              busy={chats.isFetching}
+            />
           )}
         </>
       )}

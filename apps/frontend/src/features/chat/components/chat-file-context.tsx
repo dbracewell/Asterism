@@ -28,6 +28,7 @@ import {
 import { QueryError } from "@/components/query-error";
 import { KnowledgeStatus } from "@/components/file-manager/knowledge-status";
 import { useConfirmationDialog } from "@/components/confirmation-dialog";
+import { Pager } from "@/components/pager";
 
 /** The scoped source page; with `passage`, it opens on that cited chunk (US-90.4). */
 export const scopedFileHref = (
@@ -181,29 +182,13 @@ function FileScopeGroup({
           disabled={disabled}
         />
       ))}
-      {files.length > 5 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!current}
-            onClick={() => setPage(current - 1)}
-          >
-            Previous {source} files
-          </Button>
-          <span>
-            {current + 1} / {maxPage + 1}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={current === maxPage}
-            onClick={() => setPage(current + 1)}
-          >
-            Next {source} files
-          </Button>
-        </div>
-      )}
+      <Pager
+        page={current + 1}
+        total={files.length}
+        pageSize={5}
+        onPageChange={(next) => setPage(next - 1)}
+        noun={`${source} files`}
+      />
     </section>
   );
 }
@@ -386,28 +371,13 @@ function DraftProjectFiles({ projectId }: { projectId: string | null }) {
               <KnowledgeStatus filename={file.filename} projects={[]} />
             </div>
           ))}
-          {(files.data.total ?? 0) > 5 && (
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={page === 1}
-                onClick={() => setPage(page - 1)}
-              >
-                Previous project files
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={page * 5 >= (files.data.total ?? 0)}
-                onClick={() => setPage(page + 1)}
-              >
-                Next project files
-              </Button>
-            </div>
-          )}
+          <Pager
+            page={page}
+            total={files.data.total ?? 0}
+            pageSize={5}
+            onPageChange={setPage}
+            noun="project files"
+          />
         </>
       )}
     </div>

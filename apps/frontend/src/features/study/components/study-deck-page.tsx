@@ -32,6 +32,7 @@ import { errorDetail } from "@/lib/utils";
 import { truncate } from "@/lib/formatters";
 import { formatDate, fromSeconds } from "@/lib/relative-time";
 import { useTimeZone } from "@/features/auth/components/user-context";
+import { Pager, useClampedPage } from "@/components/pager";
 
 const PAGE_SIZE = 25;
 
@@ -157,11 +158,7 @@ function DeckCards({
     }),
     retry: false,
   });
-  // Deleting the last item on the last page leaves no pager to go back.
-  const lastPage = cards.data
-    ? Math.max(1, Math.ceil(cards.data.total / PAGE_SIZE))
-    : page;
-  if (page > lastPage) setPage(lastPage);
+  useClampedPage(page, cards.data?.total, PAGE_SIZE, setPage);
   const addCard = (
     <Button variant="outline" onClick={() => setEditor({ type: "new" })}>
       Add card
@@ -207,29 +204,15 @@ function DeckCards({
                 />
               ))}
             </ul>
-            {cards.data.total > PAGE_SIZE && (
-              <div className="flex justify-between gap-2">
-                <Button
-                  variant="outline"
-                  disabled={page === 1 || cards.isFetching}
-                  onClick={() => setPage(page - 1)}
-                >
-                  Previous cards
-                </Button>
-                <span className="text-muted-foreground text-sm">
-                  Page {page}
-                </span>
-                <Button
-                  variant="outline"
-                  disabled={
-                    page * PAGE_SIZE >= cards.data.total || cards.isFetching
-                  }
-                  onClick={() => setPage(page + 1)}
-                >
-                  Next cards
-                </Button>
-              </div>
-            )}
+            <Pager
+              page={page}
+              total={cards.data.total}
+              pageSize={PAGE_SIZE}
+              onPageChange={setPage}
+              noun="cards"
+              label="Card pages"
+              busy={cards.isFetching}
+            />
           </>
         ))}
       <CardFormDialog

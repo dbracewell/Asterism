@@ -31,6 +31,7 @@ import { userDeletionRequestDismissMutation } from "@/lib/client/@tanstack/react
 import { UserAccountActions } from "./user-account-actions";
 import { formatPlural } from "@/lib/formatters";
 import { formatDate, fromSeconds } from "@/lib/relative-time";
+import { Pager } from "@/components/pager";
 
 const PAGE_SIZE = 50;
 
@@ -216,29 +217,16 @@ export function UsersSettings() {
               />
             ))}
           </ul>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={page === 1 || users.isFetching}
-              onClick={() => setPage(page - 1)}
-            >
-              Previous users
-            </Button>
-            <span className="text-muted-foreground text-sm">
-              Page {page} · {formatPlural(users.data.total, "user")}
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={
-                page * PAGE_SIZE >= users.data.total || users.isFetching
-              }
-              onClick={() => setPage(page + 1)}
-            >
-              Next users
-            </Button>
-          </div>
+          <Pager
+            page={page}
+            total={users.data.total}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+            noun="users"
+            label="User pages"
+            summary={formatPlural(users.data.total, "user")}
+            busy={users.isFetching}
+          />
         </>
       )}
     </div>

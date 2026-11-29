@@ -16,6 +16,7 @@ import { useState } from "react";
 import { DeckFormDialog } from "./deck-form-dialog";
 import { HelpHeading } from "@/features/help/components/help-heading";
 import { formatPlural } from "@/lib/formatters";
+import { Pager, useClampedPage } from "@/components/pager";
 
 const PAGE_SIZE = 20;
 
@@ -39,11 +40,7 @@ export function ProjectStudyDecks({ projectId }: { projectId: string }) {
     }),
     retry: false,
   });
-  // Deleting the last item on the last page leaves no pager to go back.
-  const lastPage = decks.data
-    ? Math.max(1, Math.ceil(decks.data.total / PAGE_SIZE))
-    : page;
-  if (page > lastPage) setPage(lastPage);
+  useClampedPage(page, decks.data?.total, PAGE_SIZE, setPage);
   const summary = useQuery({
     ...studyProjectSummaryGetOptions({
       client,
@@ -126,29 +123,15 @@ export function ProjectStudyDecks({ projectId }: { projectId: string }) {
                 </li>
               ))}
             </ul>
-            {decks.data.total > PAGE_SIZE && (
-              <div className="flex justify-between gap-2">
-                <Button
-                  variant="outline"
-                  disabled={page === 1 || decks.isFetching}
-                  onClick={() => setPage(page - 1)}
-                >
-                  Previous decks
-                </Button>
-                <span className="text-muted-foreground text-sm">
-                  Page {page}
-                </span>
-                <Button
-                  variant="outline"
-                  disabled={
-                    page * PAGE_SIZE >= decks.data.total || decks.isFetching
-                  }
-                  onClick={() => setPage(page + 1)}
-                >
-                  Next decks
-                </Button>
-              </div>
-            )}
+            <Pager
+              page={page}
+              total={decks.data.total}
+              pageSize={PAGE_SIZE}
+              onPageChange={setPage}
+              noun="decks"
+              label="Deck pages"
+              busy={decks.isFetching}
+            />
           </>
         ))}
       <DeckFormDialog

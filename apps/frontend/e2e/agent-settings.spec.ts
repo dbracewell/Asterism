@@ -231,7 +231,7 @@ test("browses pages and recovers query failures while retaining an unavailable b
     "Could not load sub-agents",
   );
   await expect(
-    page.getByRole("button", { name: "Next", exact: true }),
+    page.getByRole("button", { name: "Next sub-agents", exact: true }),
   ).toHaveCount(0);
   fail = false;
   await page
@@ -239,11 +239,15 @@ test("browses pages and recovers query failures while retaining an unavailable b
     .getByRole("button", { name: "Retry", exact: true })
     .click();
   await expect(page.getByText(modelId, { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Next sub-agents", exact: true })
+    .click();
   await expect(
     page.getByRole("button", { name: "Edit Last worker" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Previous", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Previous sub-agents", exact: true })
+    .click();
   await page.getByRole("button", { name: "Edit Unavailable worker" }).click();
   await expect(page.getByLabel("Model", { exact: true })).toHaveText(
     modelId + " (unavailable)",

@@ -111,9 +111,10 @@ test("browses Projects and General, searches, paginates, and offers scoped new c
   await expect(page.locator("main").getByText("Other work")).toBeVisible();
   await page.getByLabel("Search projects").fill("missing");
   await expect(page.getByText("No matching projects")).toBeVisible();
+  // Nothing matches, so there is one page and no pager buttons.
   await expect(
     page.getByRole("button", { name: "Previous projects" }),
-  ).toBeDisabled();
+  ).toHaveCount(0);
   await mockAvailability(page, ALL_FEATURES);
   await page.goto("/e2e/projects?view=project");
   await expect(

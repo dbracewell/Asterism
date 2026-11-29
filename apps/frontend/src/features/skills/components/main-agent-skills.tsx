@@ -27,6 +27,7 @@ import {
   skillsListOptions,
 } from "../queries";
 import { SkillAvailability, SkillFailure } from "./skill-status";
+import { Pager, useClampedPage } from "@/components/pager";
 
 export function MainAgentSkills({ owner }: { owner: string }) {
   return <OwnedMainAgentSkills key={owner} owner={owner} />;
@@ -77,10 +78,7 @@ function AssignmentDialog({
   const requestClose = async () => {
     if (!busy && (!dirty || (await discard.confirm()))) close();
   };
-  const lastPage = skills.data
-    ? Math.max(1, Math.ceil(skills.data.total / 10))
-    : page;
-  if (page > lastPage) setPage(lastPage);
+  useClampedPage(page, skills.data?.total, 10, setPage);
   return (
     <DialogContent
       showCloseButton={false}
@@ -197,29 +195,16 @@ function AssignmentDialog({
           </FieldGroup>
         </>
       )}
-      {skills.data && skills.data.total > 10 && (
-        <nav
-          aria-label="Assignment skill pages"
-          className="flex flex-wrap items-center justify-end gap-2"
-        >
-          <Button
-            variant="outline"
-            disabled={page === 1 || skills.isFetching}
-            onClick={() => setPage(page - 1)}
-          >
-            Previous skills
-          </Button>
-          <span>
-            Page {page} of {lastPage}
-          </span>
-          <Button
-            variant="outline"
-            disabled={page === lastPage || skills.isFetching}
-            onClick={() => setPage(page + 1)}
-          >
-            Next skills
-          </Button>
-        </nav>
+      {skills.data && (
+        <Pager
+          page={page}
+          total={skills.data.total}
+          pageSize={10}
+          onPageChange={setPage}
+          noun="skills"
+          label="Assignment skill pages"
+          busy={skills.isFetching}
+        />
       )}
       {mutation.error && (
         <SkillFailure

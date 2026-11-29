@@ -442,5 +442,5 @@ it("moves back a page when the last page empties", async () => {
     await screen.findByRole("link", { name: note.title }),
   ).toBeInTheDocument();
   expect(mocks.notes).toHaveBeenCalledWith(2);
-  expect(screen.getByText("Page 1")).toBeInTheDocument();
+  expect(screen.getByText("Page 1 of 2")).toBeInTheDocument();
 });

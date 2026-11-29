@@ -182,7 +182,7 @@ Source: [frontend cleanup audit](docs/reviews/2026-11-29-frontend-cleanup-audit.
 
 ### [EPIC-133](docs/epics/EPIC-133-SHARED-FRONTEND-COMPONENTS.md): Shared frontend components and hooks
 
-- [ ] US-133.1: One pager
+- [x] US-133.1: One pager
 - [ ] US-133.2: Errors and loading states
 - [ ] US-133.3: Small shared pieces
 - [ ] US-133.4: Merge the near-clone screens

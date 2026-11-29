@@ -36,6 +36,7 @@ import {
 } from "../queries";
 import { SkillAvailability, SkillFailure } from "./skill-status";
 import { SkillEditorDialog } from "./skill-editor-dialog";
+import { Pager } from "@/components/pager";
 
 const MAX_ASSIGNED = 100;
 
@@ -168,7 +169,6 @@ function OwnedSkillsSettings({ owner }: { owner: string }) {
         {!!skills.data?.total && (
           <SkillPager
             page={Math.min(page, lastPage)}
-            lastPage={lastPage}
             pageSize={pageSize}
             total={skills.data.total}
             busy={skills.isFetching}
@@ -277,7 +277,6 @@ function SkillRow({
 
 function SkillPager({
   page,
-  lastPage,
   pageSize,
   total,
   busy,
@@ -285,7 +284,6 @@ function SkillPager({
   onPageSize,
 }: {
   page: number;
-  lastPage: number;
   pageSize: number;
   total: number;
   busy: boolean;
@@ -323,29 +321,14 @@ function SkillPager({
             </SelectContent>
           </Select>
         </div>
-        {lastPage > 1 && (
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === 1 || busy}
-              onClick={() => onPage(page - 1)}
-            >
-              Previous skills
-            </Button>
-            <span className="text-sm">
-              Page {page} of {lastPage}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === lastPage || busy}
-              onClick={() => onPage(page + 1)}
-            >
-              Next skills
-            </Button>
-          </div>
-        )}
+        <Pager
+          page={page}
+          total={total}
+          pageSize={pageSize}
+          onPageChange={onPage}
+          noun="skills"
+          busy={busy}
+        />
       </div>
     </nav>
   );
