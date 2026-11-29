@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any, Callable, Coroutine
 
-import requests
+import httpx
 from pydantic import BaseModel, ConfigDict
 
 from asterism.common.log import get_logger
@@ -90,9 +90,9 @@ def post_webhook(
         user_id: The ID of the user associated with the event, if any.
 
     Raises:
-        requests.HTTPError: If the frontend responds with a non-2xx status.
+        httpx.HTTPStatusError: If the frontend responds with a non-2xx status.
     """
-    response = requests.post(
+    response = httpx.post(
         url=f"{config.frontend_internal_url}/api/stream",
         headers={"x-asterism-system-key": config.system_key},
         json={
@@ -120,8 +120,6 @@ async def post_webhook_async(
     Raises:
         httpx.HTTPStatusError: If the frontend responds with a non-2xx status.
     """
-    import httpx
-
     async with httpx.AsyncClient(timeout=5.0) as client:
         response = await client.post(
             url=f"{config.frontend_internal_url}/api/stream",
