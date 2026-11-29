@@ -162,9 +162,4 @@ Source: user request (2026-11-28). [EPIC-129](docs/epics/EPIC-129-DEVELOPER-DOCS
 
 ## Unused API endpoints (proposed 2026-11-28)
 
-Source: the generated [API map](docs/developer/generated/api.md). Suggested order: US-130.1 → 130.2. Work one story at a time.
-
-### [EPIC-130](docs/epics/EPIC-130-UNUSED-API-ENDPOINTS.md): Unused API endpoints
-
-- [x] US-130.1: Remove the dead routes (12 candidates, each re-checked; update guides, client and developer docs)
-- [x] US-130.2: Record the other callers (`api-callers.yml`) and make `docs:check` fail on an unexplained unused operation
+Source: the generated [API map](docs/developer/generated/api.md). [EPIC-130](docs/epics/EPIC-130-UNUSED-API-ENDPOINTS.md) (US-130.1 and US-130.2) is complete and archived in the [2026-11-28 checklist](docs/archive/todo-completed-2026-11-28.md).
