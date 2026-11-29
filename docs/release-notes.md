@@ -24,6 +24,13 @@ Unreleased into its version and date.
 
 ### Data
 
+- Better Auth's `users.db` now uses SQLite's WAL journal, as the backend's
+  `database.db` already does, so sign-ins, session writes and account actions
+  no longer fail with "database is locked" when several happen at once. The
+  first start after upgrading switches the file over; it keeps `users.db-wal`
+  and `users.db-shm` next to it from then on. The frontend also keeps one
+  connection to it instead of one per server bundle. Back up with the backup command,
+  not by copying `users.db` alone.
 - A migration adds `providers.service`, the OpenAI-compatible service a provider
   was set up from ([ADR-0086](adr/0086-provider-services.md)). Existing providers
   read as Custom. Settings files are now format version 3 and carry it; older

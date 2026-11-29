@@ -94,10 +94,44 @@ export const PATHS_WITHOUT_HTTP = [
   "/request-password-reset",
 ];
 
+/** How long a write waits for another connection's lock before failing. */
+export const AUTH_DB_BUSY_TIMEOUT_MS = 5000;
+
+/**
+ * Opens Better Auth's SQLite database the way the backend opens its own: WAL,
+ * so readers don't block the writer, and a busy timeout. WAL keeps `-wal` and
+ * `-shm` files next to the database; backups use SQLite's backup API.
+ */
+export function openAuthDatabase(path: string): Database.Database {
+  const database = new Database(path, { timeout: AUTH_DB_BUSY_TIMEOUT_MS });
+  database.pragma("journal_mode = WAL");
+  return database;
+}
+
+// Next loads this module once per server bundle (route handlers, and pages
+// with their server actions), so each would open its own connection. Two
+// connections in one process can conflict: a transaction that reads and then
+// writes fails at once with "database is locked" if the other committed in
+// between. Share one connection per path; Kysely queues its queries.
+const sharedDatabases = globalThis as typeof globalThis & {
+  asterismAuthDatabases?: Map<string, Database.Database>;
+};
+
+/** The process's one connection to the auth database at `path`. */
+export function sharedAuthDatabase(path: string): Database.Database {
+  const databases = (sharedDatabases.asterismAuthDatabases ??= new Map());
+  let database = databases.get(path);
+  if (!database?.open) {
+    database = openAuthDatabase(path);
+    databases.set(path, database);
+  }
+  return database;
+}
+
 function createAuth() {
   const config = getFrontendServerConfig();
   mkdirSync(dirname(config.authDbPath), { recursive: true });
-  const database = new Database(config.authDbPath);
+  const database = sharedAuthDatabase(config.authDbPath);
   // Read directly: the create hook runs inside the sign-up transaction, which
   // holds the adapter's connection, so an adapter query here would wait on it.
   const installed = () =>
