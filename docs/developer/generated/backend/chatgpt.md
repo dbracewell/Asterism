@@ -106,3 +106,19 @@ erDiagram
 | `chatgpt_authorizations` | [`ChatGPTAuthorizationModel`](../../../../apps/backend/asterism/domains/chatgpt/models.py) |
 | `chatgpt_connections` | [`ChatGPTConnectionModel`](../../../../apps/backend/asterism/domains/chatgpt/models.py) |
 | `chatgpt_host` | [`ChatGPTHostModel`](../../../../apps/backend/asterism/domains/chatgpt/models.py) |
+
+## API
+
+The 9 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/chatgpt/callback` | `callback_chatgpt_callback_get` | own check | — |
+| GET | `/chatgpt/connection` | `chatgptConnectionGet` | signed in | [chatgpt](../frontend/chatgpt.md) |
+| POST | `/chatgpt/connection/authorize` | `chatgptConnectionAuthorize` | signed in | [chatgpt](../frontend/chatgpt.md) |
+| POST | `/chatgpt/connection/disconnect` | `chatgptConnectionDisconnect` | signed in | [chatgpt](../frontend/chatgpt.md) |
+| POST | `/chatgpt/connection/models` | `chatgptPlanModelsSync` | signed in | [chatgpt](../frontend/chatgpt.md) |
+| POST | `/chatgpt/connection/notice` | `chatgptPlanNoticeDismiss` | signed in | [chatgpt](../frontend/chatgpt.md) |
+| POST | `/chatgpt/connection/resume` | `chatgptPlanUsageResume` | signed in | [chatgpt](../frontend/chatgpt.md) |
+| GET | `/settings/app/chatgpt` | `chatgptPolicyGet` | admin | [settings](../frontend/settings.md) |
+| PUT | `/settings/app/chatgpt` | `chatgptPolicyUpdate` | admin | [settings](../frontend/settings.md) |

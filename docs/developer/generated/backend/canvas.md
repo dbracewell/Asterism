@@ -92,3 +92,21 @@ erDiagram
 | --- | --- |
 | `canvas_items` | [`CanvasItemModel`](../../../../apps/backend/asterism/domains/canvas/models.py) |
 | `canvas_versions` | [`CanvasVersionModel`](../../../../apps/backend/asterism/domains/canvas/models.py) |
+
+## API
+
+The 11 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/chat/{chat_id}/canvas` | `canvasItemGetMany` | signed in | [canvas](../frontend/canvas.md) |
+| POST | `/chat/{chat_id}/canvas` | `canvasItemCreate` | signed in | [canvas](../frontend/canvas.md) |
+| GET | `/chat/{chat_id}/canvas/export` | `canvasExportZip` | signed in | [canvas](../frontend/canvas.md) |
+| GET | `/chat/{chat_id}/canvas/{item_id}` | `canvasItemGetOne` | signed in | [canvas](../frontend/canvas.md) |
+| POST | `/chat/{chat_id}/canvas/{item_id}/versions` | `canvasVersionCreate` | signed in | [canvas](../frontend/canvas.md) |
+| GET | `/chat/{chat_id}/canvas/{item_id}/versions/{number}` | `canvasVersionGetOne` | signed in | [canvas](../frontend/canvas.md) |
+| GET | `/chat/{chat_id}/canvas/{item_id}/versions/{number}/export` | `canvasVersionExport` | signed in | [canvas](../frontend/canvas.md) |
+| POST | `/chat/{chat_id}/canvas/{item_id}/versions/{number}/library` | `canvasVersionSaveToLibrary` | signed in | [canvas](../frontend/canvas.md) |
+| POST | `/chat/{chat_id}/canvas/{item_id}/versions/{number}/restore` | `canvasVersionRestore` | signed in | [canvas](../frontend/canvas.md) |
+| GET | `/settings/app/canvas` | `canvasPolicyGet` | admin | [settings](../frontend/settings.md) |
+| PUT | `/settings/app/canvas` | `canvasPolicyUpdate` | admin | [settings](../frontend/settings.md) |

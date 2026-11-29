@@ -61,9 +61,9 @@ other.
 
 ### US-129.3: API map
 
-- [ ] A generated table per domain of the backend routes: method, path,
+- [x] A generated table per domain of the backend routes: method, path,
       operation ID, and whether it's admin-only, from the FastAPI app.
-- [ ] A generated table per frontend feature of the Hey API operations it
+- [x] A generated table per frontend feature of the Hey API operations it
       calls, so each screen maps to its endpoints and each endpoint to its
       callers. Operations no frontend code calls are listed.
 

@@ -359,3 +359,53 @@ erDiagram
 | `chat_send_receipts` | [`ChatSendReceiptModel`](../../../../apps/backend/asterism/domains/chat/draft_models.py) |
 | `chats` | [`ChatModel`](../../../../apps/backend/asterism/domains/chat/models.py) |
 | `messages` | [`MessageModel`](../../../../apps/backend/asterism/domains/chat/models.py) |
+
+## API
+
+The 43 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/chat/` | `chatSessionGetMany` | signed in | [chat](../frontend/chat.md), [dashboard](../frontend/dashboard.md), [projects](../frontend/projects.md) |
+| POST | `/chat/` | `chatSessionCreate` | signed in | [chat](../frontend/chat.md) |
+| POST | `/chat/ai-use-log` | `chatAiUseLogCreate` | signed in | [chat](../frontend/chat.md) |
+| DELETE | `/chat/bulk` | `chatSessionBulkDelete` | signed in | [dashboard](../frontend/dashboard.md) |
+| POST | `/chat/drafts` | `chatDraftCreate` | signed in | [chat](../frontend/chat.md) |
+| DELETE | `/chat/drafts/{draft_id}` | `chatDraftDiscard` | signed in | [chat](../frontend/chat.md) |
+| GET | `/chat/drafts/{draft_id}` | `chatDraftGetOne` | signed in | [chat](../frontend/chat.md) |
+| DELETE | `/chat/drafts/{draft_id}/files` | `chatDraftRemoveFiles` | signed in | [chat](../frontend/chat.md) |
+| POST | `/chat/drafts/{draft_id}/files` | `chatDraftAddFiles` | signed in | [chat](../frontend/chat.md) |
+| PUT | `/chat/drafts/{draft_id}/model` | `chatDraftModelUpdate` | signed in | — |
+| POST | `/chat/drafts/{draft_id}/uploads` | `chatDraftUpload` | signed in | [chat](../frontend/chat.md) |
+| GET | `/chat/mode-policy` | `chatModePolicyGet` | signed in | [chat](../frontend/chat.md) |
+| GET | `/chat/models` | `chatModelsList` | signed in | `app/`, [chat](../frontend/chat.md), [projects](../frontend/projects.md), [settings](../frontend/settings.md), [setup](../frontend/setup.md), [skills](../frontend/skills.md), [study](../frontend/study.md) |
+| GET | `/chat/search` | `chatSearch` | signed in | [chat](../frontend/chat.md) |
+| WS | `/chat/stream/{chat_id}` | — | own check | — |
+| DELETE | `/chat/{chat_id}` | `chatSessionDelete` | signed in | [chat](../frontend/chat.md), [skills](../frontend/skills.md) |
+| GET | `/chat/{chat_id}` | `chatSessionGetOne` | signed in | `app/`, [chat](../frontend/chat.md), [dashboard](../frontend/dashboard.md), [projects](../frontend/projects.md) |
+| PATCH | `/chat/{chat_id}` | `chatSessionUpdate` | signed in | [dashboard](../frontend/dashboard.md) |
+| GET | `/chat/{chat_id}/comparisons/{comparison_id}` | `chatComparisonGetOne` | signed in | [chat](../frontend/chat.md) |
+| PUT | `/chat/{chat_id}/comparisons/{comparison_id}/active` | `chatComparisonActivate` | signed in | [chat](../frontend/chat.md) |
+| POST | `/chat/{chat_id}/comparisons/{comparison_id}/disagreements` | `chatComparisonDisagreementsFind` | signed in | [chat](../frontend/chat.md) |
+| GET | `/chat/{chat_id}/files/context` | `chatFileGetScope` | signed in | `app/`, [chat](../frontend/chat.md) |
+| DELETE | `/chat/{chat_id}/files/{file_id}` | `chatFileRemove` | signed in | [chat](../frontend/chat.md) |
+| GET | `/chat/{chat_id}/files/{file_id}` | `chatFileDownload` | signed in | `components/` |
+| GET | `/chat/{chat_id}/files/{file_id}/info` | `chatFileGetInfo` | signed in | [chat](../frontend/chat.md), `components/` |
+| GET | `/chat/{chat_id}/files/{file_id}/passages/{chunk_id}` | `chatFileGetPassage` | signed in | [chat](../frontend/chat.md) |
+| GET | `/chat/{chat_id}/files/{file_id}/preview` | `chatFileGetPreview` | signed in | `components/` |
+| PUT | `/chat/{chat_id}/learning-mode` | `chatLearningModeUpdate` | signed in | [chat](../frontend/chat.md) |
+| POST | `/chat/{chat_id}/message` | `chatMessageSend` | signed in | `app/`, [chat](../frontend/chat.md), [skills](../frontend/skills.md) |
+| PATCH | `/chat/{chat_id}/message/{message_id}` | `messageUpdate` | signed in | [chat](../frontend/chat.md) |
+| POST | `/chat/{chat_id}/message/{message_id}/compare` | `chatMessageCompare` | signed in | [chat](../frontend/chat.md) |
+| GET | `/chat/{chat_id}/messages/{message_id}/context/layers` | `chatContextLayersGet` | signed in | [chat](../frontend/chat.md) |
+| POST | `/chat/{chat_id}/messages/{message_id}/disagreements` | `chatDelegationDisagreementsFind` | signed in | [chat](../frontend/chat.md) |
+| GET | `/chat/{chat_id}/messages/{message_id}/draft-review` | `chatDraftReviewGetOne` | signed in | [chat](../frontend/chat.md) |
+| PUT | `/chat/{chat_id}/messages/{message_id}/draft-review/comments/{comment_id}` | `chatDraftReviewCommentUpdate` | signed in | [chat](../frontend/chat.md) |
+| POST | `/chat/{chat_id}/messages/{message_id}/exercise/attempts` | `chatExerciseAttempt` | signed in | [chat](../frontend/chat.md) |
+| POST | `/chat/{chat_id}/messages/{message_id}/exercise/reveal` | `chatExerciseReveal` | signed in | [chat](../frontend/chat.md) |
+| POST | `/chat/{chat_id}/messages/{message_id}/fork` | `chatMessageFork` | signed in | [chat](../frontend/chat.md) |
+| GET | `/chat/{chat_id}/messages/{message_id}/fork/instructions` | `chatForkInstructionsGet` | signed in | [chat](../frontend/chat.md) |
+| GET | `/chat/{chat_id}/messages/{message_id}/run` | `chatRunGet` | signed in | [chat](../frontend/chat.md) |
+| POST | `/chat/{chat_id}/messages/{message_id}/verify` | `chatMessageVerify` | signed in | [chat](../frontend/chat.md) |
+| PUT | `/chat/{chat_id}/model` | `chatModelUpdate` | signed in | [chat](../frontend/chat.md) |
+| PATCH | `/chat/{chat_id}/project` | `chatSessionMove` | signed in | [projects](../frontend/projects.md) |

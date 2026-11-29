@@ -164,3 +164,34 @@ erDiagram
 | `models` | [`LLMModel`](../../../../apps/backend/asterism/domains/settings/models.py) |
 | `providers` | [`ProviderModel`](../../../../apps/backend/asterism/domains/settings/models.py) |
 | `user_settings` | [`UserSettingModel`](../../../../apps/backend/asterism/domains/settings/models.py) |
+
+## API
+
+The 24 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/settings/app` | `appSettingsGet` | admin | [settings](../frontend/settings.md) |
+| PATCH | `/settings/app` | `appSettingsBulkUpdate` | admin | — |
+| GET | `/settings/app/compaction` | `appCompactionGet` | admin | [settings](../frontend/settings.md) |
+| PUT | `/settings/app/compaction` | `appCompactionUpdate` | admin | [settings](../frontend/settings.md) |
+| GET | `/settings/app/providers` | `appProviderSettingsGet` | admin | [settings](../frontend/settings.md), [setup](../frontend/setup.md) |
+| PUT | `/settings/app/providers` | `appProviderSettingsUpdate` | admin | [settings](../frontend/settings.md), [setup](../frontend/setup.md) |
+| GET | `/settings/app/providers/captioning-models` | `appCaptioningProviderModelsGet` | admin | [settings](../frontend/settings.md) |
+| POST | `/settings/app/providers/discover` | `appProviderModelsDiscover` | admin | — |
+| GET | `/settings/app/providers/services` | `appProviderServicesList` | admin | [settings](../frontend/settings.md), [setup](../frontend/setup.md) |
+| GET | `/settings/app/providers/{provider_id}/models` | `appProviderModelsList` | admin | [settings](../frontend/settings.md), [setup](../frontend/setup.md) |
+| POST | `/settings/app/providers/{provider_id}/models/discover` | `appProviderModelsDiscoverAndSync` | admin | [settings](../frontend/settings.md), [setup](../frontend/setup.md) |
+| PUT | `/settings/app/providers/{provider_id}/models/{model_id}` | `appProviderModelUpdate` | admin | [settings](../frontend/settings.md), [setup](../frontend/setup.md) |
+| GET | `/settings/app/tools` | `appToolSettingsGet` | admin | [settings](../frontend/settings.md) |
+| PUT | `/settings/app/tools` | `appToolSettingsUpdate` | admin | [settings](../frontend/settings.md) |
+| DELETE | `/settings/app/{key}` | `appSettingDelete` | admin | — |
+| PUT | `/settings/app/{key}` | `appSettingUpdate` | admin | [settings](../frontend/settings.md) |
+| GET | `/settings/user` | `userSettingsGet` | signed in | [auth](../frontend/auth.md) |
+| PATCH | `/settings/user` | `userSettingsBulkUpdate` | signed in | [settings](../frontend/settings.md) |
+| GET | `/settings/user/main-agent` | `mainAgentGet` | signed in | [settings](../frontend/settings.md), [skills](../frontend/skills.md) |
+| PUT | `/settings/user/main-agent` | `mainAgentUpdate` | signed in | [settings](../frontend/settings.md) |
+| GET | `/settings/user/main-agent/general-sub-agents` | `mainAgentGeneralSubAgentsGet` | signed in | [chat](../frontend/chat.md), [settings](../frontend/settings.md) |
+| PUT | `/settings/user/main-agent/general-sub-agents` | `mainAgentGeneralSubAgentsUpdate` | signed in | [settings](../frontend/settings.md) |
+| DELETE | `/settings/user/{key}` | `userSettingDelete` | signed in | — |
+| PUT | `/settings/user/{key}` | `userSettingUpdate` | signed in | [settings](../frontend/settings.md), [setup](../frontend/setup.md) |

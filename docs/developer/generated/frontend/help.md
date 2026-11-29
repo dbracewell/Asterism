@@ -49,3 +49,7 @@ Tests are left out.
 - [`components/help-heading.tsx`](../../../../apps/frontend/src/features/help/components/help-heading.tsx)
 - [`components/help-topic.tsx`](../../../../apps/frontend/src/features/help/components/help-topic.tsx)
 - [`components/page-help.tsx`](../../../../apps/frontend/src/features/help/components/page-help.tsx)
+
+## API calls
+
+This feature calls no backend operation through the generated client.

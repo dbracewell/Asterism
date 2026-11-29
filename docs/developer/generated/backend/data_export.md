@@ -90,3 +90,14 @@ erDiagram
 | Table | Model |
 | --- | --- |
 | `data_exports` | [`DataExportModel`](../../../../apps/backend/asterism/domains/data_export/models.py) |
+
+## API
+
+The 4 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/data-export` | `dataExportGet` | signed in | [settings](../frontend/settings.md) |
+| POST | `/data-export` | `dataExportCreate` | signed in | [settings](../frontend/settings.md) |
+| POST | `/data-export/link` | `dataExportLinkCreate` | signed in | [settings](../frontend/settings.md) |
+| GET | `/data-export/{export_id}/archive` | `dataExportDownload` | own check | — |

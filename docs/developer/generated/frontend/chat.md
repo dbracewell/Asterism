@@ -135,3 +135,54 @@ Tests are left out.
 - [`lib/text-stream.ts`](../../../../apps/frontend/src/features/chat/lib/text-stream.ts)
 - [`lib/tool-approval.ts`](../../../../apps/frontend/src/features/chat/lib/tool-approval.ts)
 - [`lib/turn-branch.ts`](../../../../apps/frontend/src/features/chat/lib/turn-branch.ts)
+
+## API calls
+
+The 44 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| PUT | `/agents/sub-agents/{agent_id}/instructions` | `subAgentInstructionsUpdate` | signed in | [agent](../backend/agent.md) |
+| GET | `/chat/` | `chatSessionGetMany` | signed in | [chat](../backend/chat.md) |
+| POST | `/chat/` | `chatSessionCreate` | signed in | [chat](../backend/chat.md) |
+| POST | `/chat/ai-use-log` | `chatAiUseLogCreate` | signed in | [chat](../backend/chat.md) |
+| POST | `/chat/drafts` | `chatDraftCreate` | signed in | [chat](../backend/chat.md) |
+| DELETE | `/chat/drafts/{draft_id}` | `chatDraftDiscard` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/drafts/{draft_id}` | `chatDraftGetOne` | signed in | [chat](../backend/chat.md) |
+| DELETE | `/chat/drafts/{draft_id}/files` | `chatDraftRemoveFiles` | signed in | [chat](../backend/chat.md) |
+| POST | `/chat/drafts/{draft_id}/files` | `chatDraftAddFiles` | signed in | [chat](../backend/chat.md) |
+| POST | `/chat/drafts/{draft_id}/uploads` | `chatDraftUpload` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/mode-policy` | `chatModePolicyGet` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/models` | `chatModelsList` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/search` | `chatSearch` | signed in | [chat](../backend/chat.md) |
+| DELETE | `/chat/{chat_id}` | `chatSessionDelete` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/{chat_id}` | `chatSessionGetOne` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/{chat_id}/comparisons/{comparison_id}` | `chatComparisonGetOne` | signed in | [chat](../backend/chat.md) |
+| PUT | `/chat/{chat_id}/comparisons/{comparison_id}/active` | `chatComparisonActivate` | signed in | [chat](../backend/chat.md) |
+| POST | `/chat/{chat_id}/comparisons/{comparison_id}/disagreements` | `chatComparisonDisagreementsFind` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/{chat_id}/files/context` | `chatFileGetScope` | signed in | [chat](../backend/chat.md) |
+| DELETE | `/chat/{chat_id}/files/{file_id}` | `chatFileRemove` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/{chat_id}/files/{file_id}/info` | `chatFileGetInfo` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/{chat_id}/files/{file_id}/passages/{chunk_id}` | `chatFileGetPassage` | signed in | [chat](../backend/chat.md) |
+| PUT | `/chat/{chat_id}/learning-mode` | `chatLearningModeUpdate` | signed in | [chat](../backend/chat.md) |
+| POST | `/chat/{chat_id}/message` | `chatMessageSend` | signed in | [chat](../backend/chat.md) |
+| PATCH | `/chat/{chat_id}/message/{message_id}` | `messageUpdate` | signed in | [chat](../backend/chat.md) |
+| POST | `/chat/{chat_id}/message/{message_id}/compare` | `chatMessageCompare` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/{chat_id}/messages/{message_id}/context/layers` | `chatContextLayersGet` | signed in | [chat](../backend/chat.md) |
+| POST | `/chat/{chat_id}/messages/{message_id}/disagreements` | `chatDelegationDisagreementsFind` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/{chat_id}/messages/{message_id}/draft-review` | `chatDraftReviewGetOne` | signed in | [chat](../backend/chat.md) |
+| PUT | `/chat/{chat_id}/messages/{message_id}/draft-review/comments/{comment_id}` | `chatDraftReviewCommentUpdate` | signed in | [chat](../backend/chat.md) |
+| POST | `/chat/{chat_id}/messages/{message_id}/exercise/attempts` | `chatExerciseAttempt` | signed in | [chat](../backend/chat.md) |
+| POST | `/chat/{chat_id}/messages/{message_id}/exercise/reveal` | `chatExerciseReveal` | signed in | [chat](../backend/chat.md) |
+| POST | `/chat/{chat_id}/messages/{message_id}/fork` | `chatMessageFork` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/{chat_id}/messages/{message_id}/fork/instructions` | `chatForkInstructionsGet` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/{chat_id}/messages/{message_id}/run` | `chatRunGet` | signed in | [chat](../backend/chat.md) |
+| POST | `/chat/{chat_id}/messages/{message_id}/verify` | `chatMessageVerify` | signed in | [chat](../backend/chat.md) |
+| PUT | `/chat/{chat_id}/model` | `chatModelUpdate` | signed in | [chat](../backend/chat.md) |
+| GET | `/image-generation/availability` | `imageGenerationAvailability` | signed in | [image_generation](../backend/image_generation.md) |
+| GET | `/learning-modes` | `learningModeGetMany` | signed in | [learning](../backend/learning.md) |
+| GET | `/projects/{project_id}` | `projectGetOne` | signed in | [projects](../backend/projects.md) |
+| GET | `/projects/{project_id}/files` | `projectFileGetMany` | signed in | [projects](../backend/projects.md) |
+| POST | `/projects/{project_id}/files` | `projectFileAddMany` | signed in | [projects](../backend/projects.md) |
+| GET | `/settings/user/main-agent/general-sub-agents` | `mainAgentGeneralSubAgentsGet` | signed in | [settings](../backend/settings.md) |
+| GET | `/usage/me` | `usageGetMine` | signed in | [usage](../backend/usage.md) |

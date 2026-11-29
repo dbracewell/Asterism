@@ -57,3 +57,14 @@ Tests are left out.
 - [`server/invites.ts`](../../../../apps/frontend/src/features/auth/server/invites.ts)
 - [`server/session.ts`](../../../../apps/frontend/src/features/auth/server/session.ts)
 - [`server/signup-limit.ts`](../../../../apps/frontend/src/features/auth/server/signup-limit.ts)
+
+## API calls
+
+The 4 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/settings/user` | `userSettingsGet` | signed in | [settings](../backend/settings.md) |
+| DELETE | `/users/{user_id}` | `userDelete` | admin | [user](../backend/user.md) |
+| DELETE | `/users/{user_id}/suspension` | `userReactivate` | admin | [user](../backend/user.md) |
+| PUT | `/users/{user_id}/suspension` | `userSuspend` | admin | [user](../backend/user.md) |

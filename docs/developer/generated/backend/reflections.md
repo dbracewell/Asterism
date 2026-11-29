@@ -70,3 +70,15 @@ erDiagram
 | Table | Model |
 | --- | --- |
 | `reflections` | [`ReflectionModel`](../../../../apps/backend/asterism/domains/reflections/models.py) |
+
+## API
+
+The 5 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/reflections/` | `reflectionGetMany` | signed in | [reflections](../frontend/reflections.md) |
+| POST | `/reflections/` | `reflectionCreate` | signed in | [reflections](../frontend/reflections.md) |
+| POST | `/reflections/draft` | `reflectionDraftCreate` | signed in | [reflections](../frontend/reflections.md) |
+| DELETE | `/reflections/{reflection_id}` | `reflectionDelete` | signed in | [reflections](../frontend/reflections.md) |
+| PUT | `/reflections/{reflection_id}` | `reflectionUpdate` | signed in | [reflections](../frontend/reflections.md) |

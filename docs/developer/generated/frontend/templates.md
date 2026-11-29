@@ -46,3 +46,24 @@ Tests are left out.
 - [`lib/levels.ts`](../../../../apps/frontend/src/features/templates/lib/levels.ts)
 - [`lib/rubric-draft.ts`](../../../../apps/frontend/src/features/templates/lib/rubric-draft.ts)
 - [`lib/slash.ts`](../../../../apps/frontend/src/features/templates/lib/slash.ts)
+
+## API calls
+
+The 14 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/prompt-templates/` | `promptTemplateGetMany` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| POST | `/prompt-templates/` | `promptTemplateCreate` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| GET | `/prompt-templates/coach` | `promptCoachStatusGet` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| POST | `/prompt-templates/coach/review` | `promptCoachReview` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| GET | `/prompt-templates/frameworks` | `promptFrameworkGetMany` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| DELETE | `/prompt-templates/{template_id}` | `promptTemplateDelete` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| GET | `/prompt-templates/{template_id}` | `promptTemplateGetOne` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| PUT | `/prompt-templates/{template_id}` | `promptTemplateUpdate` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| GET | `/rubrics/` | `rubricGetMany` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| POST | `/rubrics/` | `rubricCreate` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| GET | `/rubrics/bundled` | `rubricBundledGetMany` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| DELETE | `/rubrics/{rubric_id}` | `rubricDelete` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| GET | `/rubrics/{rubric_id}` | `rubricGetOne` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| PUT | `/rubrics/{rubric_id}` | `rubricUpdate` | signed in | [prompt_templates](../backend/prompt_templates.md) |

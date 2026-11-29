@@ -86,3 +86,14 @@ erDiagram
 | Table | Model |
 | --- | --- |
 | `usage_records` | [`UsageRecordModel`](../../../../apps/backend/asterism/domains/usage/models.py) |
+
+## API
+
+The 4 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/usage/me` | `usageGetMine` | signed in | [chat](../frontend/chat.md), [settings](../frontend/settings.md) |
+| GET | `/usage/report` | `usageGetReport` | admin | [settings](../frontend/settings.md) |
+| GET | `/usage/settings` | `usageSettingsGet` | admin | [settings](../frontend/settings.md) |
+| PUT | `/usage/settings` | `usageSettingsUpdate` | admin | [settings](../frontend/settings.md) |

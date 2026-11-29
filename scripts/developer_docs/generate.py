@@ -272,7 +272,7 @@ def data_model(pages: dict[str, str], extra: dict[str, list[str]], domain_names:
     )
 
 
-def backend_pages(pages: dict[str, str]) -> None:
+def backend_pages(pages: dict[str, str], api: dict[str, list[str]]) -> None:
     domains, layer_edges, layer_docs = scan_backend()
     extra: dict[str, list[str]] = defaultdict(list)
     data_model(pages, extra, list(domains))
@@ -341,6 +341,7 @@ def backend_pages(pages: dict[str, str]) -> None:
             "## Modules",
             "| Module | Summary (first paragraph of its docstring) |\n| --- | --- |\n" + rows,
             *extra[d.name],
+            *api.get(d.name, []),
         )
 
 
@@ -388,7 +389,7 @@ def route_of(page_file: Path) -> str:
     return "/" + "/".join(parts)
 
 
-def frontend_pages(pages: dict[str, str]) -> None:
+def frontend_pages(pages: dict[str, str], api: dict[str, list[str]]) -> None:
     features = sorted(p.name for p in (FRONTEND_SRC / "features").iterdir() if p.is_dir())
     files = sorted(p for p in FRONTEND_SRC.rglob("*") if p.is_file() and is_source(p))
     feature_deps: dict[str, set[str]] = defaultdict(set)
@@ -494,7 +495,181 @@ def frontend_pages(pages: dict[str, str]) -> None:
             "## Files",
             "Tests are left out.",
             *sections,
+            *api.get(f, []),
         )
+
+
+# --- API map -----------------------------------------------------------------
+
+CLIENT = FRONTEND_SRC / "lib" / "client"
+HOOK_SUFFIXES = ("InfiniteQueryKey", "InfiniteOptions", "QueryKey", "Options", "Mutation")
+IDENTIFIER = re.compile(r"[A-Za-z_$][\w$]*")
+
+
+@dataclass
+class Route:
+    method: str
+    path: str
+    operation: str
+    access: str
+    domain: str
+    module: str
+    callers: set[str] = field(default_factory=set)
+
+
+def client_name(operation_id: str) -> str:
+    """The name Hey API gives an operation: its ID in camelCase."""
+    head, *rest = re.split(r"[_\-\s]+", operation_id)
+    return head[:1].lower() + head[1:] + "".join(part[:1].upper() + part[1:] for part in rest)
+
+
+def scan_routes() -> list[Route]:
+    from asterism.domains.user.dependencies import get_current_admin, get_current_user
+    from asterism.main import app
+    from fastapi.routing import APIRoute, APIWebSocketRoute
+
+    def access(dependant, extra_calls: set) -> str:
+        calls, stack = set(extra_calls), [dependant]
+        while stack:
+            node = stack.pop()
+            calls.add(node.call)
+            stack.extend(node.dependencies)
+        if get_current_admin in calls:
+            return "admin"
+        if get_current_user in calls:
+            return "signed in"
+        return "own check"
+
+    def flatten(entries, prefix: str, calls: set):
+        """Routes with their full path, through FastAPI's lazily included routers."""
+        for entry in entries:
+            if isinstance(entry, (APIRoute, APIWebSocketRoute)):
+                yield prefix + entry.path, entry, calls
+            elif hasattr(entry, "original_router") and hasattr(entry, "include_context"):
+                context = entry.include_context
+                added = {depends.dependency for depends in context.dependencies}
+                yield from flatten(entry.original_router.routes, prefix + context.prefix, calls | added)
+
+    routes = []
+    for path, route, calls in flatten(app.routes, "", set()):
+        module = route.endpoint.__module__
+        domain = domain_of(module) or top_of(module) or module
+        if isinstance(route, APIWebSocketRoute):
+            routes.append(Route("WS", path, "", access(route.dependant, calls), domain, module))
+            continue
+        operation = route.operation_id or route.unique_id
+        for method in sorted(route.methods - {"HEAD", "OPTIONS"}):
+            routes.append(Route(method, path, operation, access(route.dependant, calls), domain, module))
+    schema = {
+        (method.upper(), path)
+        for path, operations in app.openapi()["paths"].items()
+        for method in operations
+        if method in {"get", "post", "put", "patch", "delete"}
+    }
+    found = {(r.method, r.path) for r in routes if r.method != "WS" and r.operation}
+    if not schema <= found:
+        missing = ", ".join(f"{m} {p}" for m, p in sorted(schema - found)[:5])
+        raise SystemExit(f"API map: routes in the OpenAPI schema were not found: {missing}")
+    return sorted(routes, key=lambda r: (r.domain, r.path, r.method))
+
+
+def caller_of(path: Path) -> str:
+    """The frontend area a file belongs to: its feature, or a top-level folder."""
+    return feature_of(path) or area_of(path) or path.name
+
+
+def scan_callers(routes: list[Route]) -> None:
+    by_name = {client_name(r.operation): r for r in routes if r.operation}
+    files = (p for p in FRONTEND_SRC.rglob("*") if p.is_file() and is_source(p) and CLIENT not in p.parents)
+    for path in sorted(files):
+        for token in set(IDENTIFIER.findall(path.read_text())):
+            for suffix in HOOK_SUFFIXES:
+                if token.endswith(suffix) and token[: -len(suffix)] in by_name:
+                    token = token[: -len(suffix)]
+                    break
+            if token in by_name:
+                by_name[token].callers.add(caller_of(path))
+
+
+def route_rows(routes: list[Route], link_caller, link_domain=None) -> str:
+    header = "| Method | Path | Operation | Access |" + (" Domain |" if link_domain else " Frontend callers |")
+    rule = "| --- | --- | --- | --- | --- |"
+    rows = []
+    for r in routes:
+        operation = f"`{r.operation}`" if r.operation else "—"
+        last = link_domain(r.domain) if link_domain else (", ".join(link_caller(c) for c in sorted(r.callers)) or "—")
+        rows.append(f"| {r.method} | `{r.path}` | {operation} | {r.access} | {last} |")
+    return "\n".join([header, rule, *rows])
+
+
+def api_map(pages: dict[str, str]) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    routes = scan_routes()
+    scan_callers(routes)
+    domains = {p.name for p in (PACKAGE / "domains").iterdir() if (p / "__init__.py").exists()}
+    features = {p.name for p in (FRONTEND_SRC / "features").iterdir() if p.is_dir()}
+
+    def feature_link(prefix: str):
+        return lambda c: f"[{c}]({prefix}{c}.md)" if c in features else f"`{c}/`"
+
+    def domain_link(prefix: str):
+        return lambda d: f"[{d}]({prefix}{d}.md)" if d in domains else f"`{d}`"
+
+    backend: dict[str, list[str]] = defaultdict(list)
+    by_domain: dict[str, list[Route]] = defaultdict(list)
+    for r in routes:
+        by_domain[r.domain].append(r)
+    for name, own in by_domain.items():
+        if name in domains:
+            backend[name] += [
+                "## API",
+                f"The {len(own)} routes this domain's routers serve, with the frontend code that calls each "
+                "through the generated client. See the [API map](../api.md) for how access is read.",
+                route_rows(own, feature_link("../frontend/")),
+            ]
+    frontend: dict[str, list[str]] = defaultdict(list)
+    for feature in sorted(features):
+        called = [r for r in routes if feature in r.callers]
+        frontend[feature] += [
+            "## API calls",
+            (
+                f"The {len(called)} backend operations this feature calls through the generated client."
+                if called
+                else "This feature calls no backend operation through the generated client."
+            ),
+            route_rows(called, None, domain_link("../backend/")) if called else "",
+        ]
+
+    unused = [r for r in routes if r.operation and not r.callers and r.method != "WS"]
+    counts = defaultdict(lambda: defaultdict(int))
+    for r in routes:
+        counts[r.domain][r.access] += 1
+    levels = ("signed in", "admin", "own check")
+    count_rows = "\n".join(
+        f"| {domain_link('backend/')(d)} | {sum(counts[d].values())} | "
+        + " | ".join(str(counts[d][level]) for level in levels)
+        + " |"
+        for d in sorted(counts)
+    )
+    pages["api.md"] = page(
+        "API map",
+        f"The backend serves {len(routes)} routes. Each domain page lists its own, with the frontend code that "
+        "calls each one, and each frontend feature page lists the operations it calls. The frontend reaches "
+        "them through the Hey API client generated from the OpenAPI schema into "
+        f"[`lib/client/`]({rel(CLIENT, OUT)}), mostly as TanStack Query `…Options` and `…Mutation` helpers.",
+        "**Access** comes from each route's dependencies: *signed in* needs a user token "
+        "(`get_current_user`), *admin* needs the admin role (`get_current_admin`), and *own check* means the "
+        "route checks access itself, for example with the system key, a token in the query string, or not at "
+        "all for health checks. A caller is a frontend feature or top-level folder whose code names the "
+        "operation's client function or query helper.",
+        "## Routes by domain",
+        "| Domain | Routes | Signed in | Admin | Own check |\n| --- | --- | --- | --- | --- |\n" + count_rows,
+        "## Operations with no generated-client caller",
+        f"{len(unused)} operations are not named anywhere in the frontend outside the generated client. Some "
+        "are reached another way (a plain URL for a download or an image, a WebSocket, or a server-side "
+        "fetch), and some exist for scripts or other clients.",
+        route_rows(unused, None, domain_link("backend/")),
+    )
+    return backend, frontend
 
 
 # --- main --------------------------------------------------------------------
@@ -502,8 +677,9 @@ def frontend_pages(pages: dict[str, str]) -> None:
 
 def generate() -> dict[str, str]:
     pages: dict[str, str] = {}
-    backend_pages(pages)
-    frontend_pages(pages)
+    backend_api, frontend_api = api_map(pages)
+    backend_pages(pages, backend_api)
+    frontend_pages(pages, frontend_api)
     return pages
 
 

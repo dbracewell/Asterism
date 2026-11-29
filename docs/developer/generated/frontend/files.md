@@ -23,3 +23,13 @@ Tests are left out.
 ### Top level
 
 - [`file-view.tsx`](../../../../apps/frontend/src/features/files/file-view.tsx)
+
+## API calls
+
+The 3 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/files/info/{filename}` | `fileGetFileInfo` | signed in | [files](../backend/files.md) |
+| GET | `/files/{filename}/knowledge` | `fileKnowledgeGetStatus` | signed in | [files](../backend/files.md) |
+| GET | `/files/{filename}/similar` | `fileSimilarGetMany` | signed in | [files](../backend/files.md) |

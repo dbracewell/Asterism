@@ -128,3 +128,15 @@ erDiagram
 | `course_copy_items` | [`CourseCopyItemModel`](../../../../apps/backend/asterism/domains/courses/models.py) |
 | `course_files` | [`CourseFileModel`](../../../../apps/backend/asterism/domains/courses/models.py) |
 | `course_versions` | [`CourseVersionModel`](../../../../apps/backend/asterism/domains/courses/models.py) |
+
+## API
+
+The 5 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/classes/joined/{class_id}/course` | `classCourseGet` | signed in | [classes](../frontend/classes.md) |
+| POST | `/classes/joined/{class_id}/course` | `classCourseApply` | signed in | [classes](../frontend/classes.md) |
+| POST | `/classes/{class_id}/course` | `classCoursePublish` | signed in | [classes](../frontend/classes.md) |
+| GET | `/classes/{class_id}/course/versions` | `classCourseVersionGetMany` | signed in | [classes](../frontend/classes.md) |
+| GET | `/classes/{class_id}/insights` | `classInsightsGet` | signed in | [classes](../frontend/classes.md) |

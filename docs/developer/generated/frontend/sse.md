@@ -40,3 +40,7 @@ Tests are left out.
 - [`lib/event-emitter.ts`](../../../../apps/frontend/src/features/sse/lib/event-emitter.ts)
 - [`lib/event-router.ts`](../../../../apps/frontend/src/features/sse/lib/event-router.ts)
 - [`lib/stream-limit.ts`](../../../../apps/frontend/src/features/sse/lib/stream-limit.ts)
+
+## API calls
+
+This feature calls no backend operation through the generated client.
