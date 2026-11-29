@@ -1,6 +1,6 @@
 # EPIC-135: Auth database locking
 
-Status: complete pending confirmation (US-135.1 done 2026-11-29; US-135.2 added after a regression). Source: the full isolated E2E runs during
+Status: complete (2026-11-29; PRs #238 and #245). Source: the full isolated E2E runs during
 EPIC-131 and EPIC-132, which fail at random with
 `SqliteError: database is locked` (`SQLITE_BUSY`) from Better Auth's database
 under nine parallel workers, on `main` as well.

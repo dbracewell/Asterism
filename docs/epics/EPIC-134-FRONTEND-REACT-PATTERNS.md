@@ -1,6 +1,6 @@
 # EPIC-134: Frontend React patterns
 
-Status: complete pending confirmation (US-134.1 and US-134.2 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+Status: complete (2026-11-29; PRs #246 and #247). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
 (2026-11-29), section 4 items 2 to 9.
 
 ## Objective

@@ -166,37 +166,8 @@ Source: the generated [API map](docs/developer/generated/api.md). [EPIC-130](doc
 
 ## Frontend cleanup (proposed 2026-11-29)
 
-Source: [frontend cleanup audit](docs/reviews/2026-11-29-frontend-cleanup-audit.md) (2026-11-29). Suggested order: EPIC-131 → 132 → 133 → 134. Work one story at a time.
-
-### [EPIC-131](docs/epics/EPIC-131-FRONTEND-DEAD-CODE-AND-BUGS.md): Frontend dead code and bugs
-
-- [x] US-131.1: Remove unused code (`nav-profile-selector`, `zustand`, `loadTheme`, unused exports)
-- [x] US-131.2: Fix the display bugs (cost exponent, attachment MB, raw `error.detail`, study pager clamp, previews, plurals)
-- [x] US-131.3: Fix the connection and URL bugs (heartbeat pong, diagram timer, trailing `?`)
-
-### [EPIC-132](docs/epics/EPIC-132-SHARED-FRONTEND-FORMATTING.md): Shared frontend formatting and limits
-
-- [x] US-132.1: Numbers, costs, sizes and plurals
-- [x] US-132.2: Dates and labels
-- [x] US-132.3: Validation limits from the generated schemas
-
-### [EPIC-133](docs/epics/EPIC-133-SHARED-FRONTEND-COMPONENTS.md): Shared frontend components and hooks
-
-- [x] US-133.1: One pager
-- [x] US-133.2: Errors and loading states
-- [x] US-133.3: Small shared pieces
-- [x] US-133.4: Merge the near-clone screens
-
-### [EPIC-134](docs/epics/EPIC-134-FRONTEND-REACT-PATTERNS.md): Frontend React patterns
-
-- [x] US-134.1: Derived state instead of syncing effects
-- [x] US-134.2: Forms, caches and small swaps
+Source: [frontend cleanup audit](docs/reviews/2026-11-29-frontend-cleanup-audit.md) (2026-11-29). [EPIC-131](docs/epics/EPIC-131-FRONTEND-DEAD-CODE-AND-BUGS.md) (US-131.1 through US-131.3), [EPIC-132](docs/epics/EPIC-132-SHARED-FRONTEND-FORMATTING.md) (US-132.1 through US-132.3), [EPIC-133](docs/epics/EPIC-133-SHARED-FRONTEND-COMPONENTS.md) (US-133.1 through US-133.4) and [EPIC-134](docs/epics/EPIC-134-FRONTEND-REACT-PATTERNS.md) (US-134.1 and US-134.2) are complete and archived in the [2026-11-29 checklist](docs/archive/todo-completed-2026-11-29.md).
 
 ## Auth database locking (proposed 2026-11-29)
 
-Source: full isolated E2E runs (2026-11-29). Work one story at a time.
-
-### [EPIC-135](docs/epics/EPIC-135-AUTH-DATABASE-LOCKING.md): Auth database locking
-
-- [x] US-135.1: Open the auth database in WAL mode
-- [x] US-135.2: One Better Auth per process (fixes a US-135.1 regression)
+Source: full isolated E2E runs (2026-11-29). [EPIC-135](docs/epics/EPIC-135-AUTH-DATABASE-LOCKING.md) (US-135.1 and US-135.2) is complete and archived in the [2026-11-29 checklist](docs/archive/todo-completed-2026-11-29.md).
