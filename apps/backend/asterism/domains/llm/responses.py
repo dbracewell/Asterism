@@ -429,7 +429,7 @@ class ResponsesLLMClient(LLMClientProtocol):
             delay_base=3,
         )
         async def async_responses_impl(**request):
-            async with llm_request_limiter.acquire():
+            async with llm_request_limiter:
                 stream = await client.responses.create(stream=True, store=False, **request)
                 async for event in stream:
                     yield event

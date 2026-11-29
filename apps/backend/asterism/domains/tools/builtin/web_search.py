@@ -3,7 +3,6 @@
 import asyncio
 from typing import Any
 
-from asterism.common.concurrency import safe_async_call
 from asterism.common.log import get_logger
 from asterism.domains.components.builtin.base_search import SearchResult
 from asterism.domains.components.registry import component_registry
@@ -71,9 +70,10 @@ async def _research(search_results: list[SearchResult]) -> str:
     Result URLs are de-duplicated, each page is capped at
     ``_MAX_CHARS_PER_RESULT`` characters, and the joined output is capped at
     ``_MAX_TOTAL_CHARS`` so a single tool call cannot flood the context.
-    Per-URL fetch failures are swallowed (safe_async_call returns the
-    exception instance, which is filtered out here) because fetching is messy
-    and one bad page should not kill the whole batch.
+    Per-URL fetch failures are skipped (gather returns them as results)
+    because fetching is messy and one bad page should not kill the whole
+    batch. Cancelling the search still cancels every fetch and raises
+    ``CancelledError`` in the caller.
     """
     unique_results: list[SearchResult] = []
     seen_urls: set[str] = set()
@@ -82,13 +82,12 @@ async def _research(search_results: list[SearchResult]) -> str:
             seen_urls.add(result.url)
             unique_results.append(result)
 
-    tasks = [safe_async_call(_fetch_search_result(sr.url)) for sr in unique_results]
-    documents = await asyncio.gather(*tasks)
+    documents = await asyncio.gather(*(_fetch_search_result(sr.url) for sr in unique_results), return_exceptions=True)
 
     sections: list[str] = []
     total_chars = 0
     for doc in documents:
-        if isinstance(doc, Exception):
+        if isinstance(doc, BaseException):
             continue
         budget = min(_MAX_CHARS_PER_RESULT, _MAX_TOTAL_CHARS - total_chars)
         if budget <= 0:

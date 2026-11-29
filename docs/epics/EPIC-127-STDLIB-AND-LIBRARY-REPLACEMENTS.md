@@ -33,14 +33,17 @@ Depends on: EPIC-126 (US-126.2 removes `collection_utils.search` and
 
 ### US-127.2: Concurrency helpers
 
-- [ ] `llm/client.py`: `LLMRequestLimiter` uses `asyncio.Semaphore` with
+- [x] `llm/client.py`: `LLMRequestLimiter` uses `asyncio.Semaphore` with
       `async with` directly, or is replaced by one. Update the monkeypatch in
       `tests/test_llm_text_tool_calls.py`.
-- [ ] `common/concurrency.safe_async_call` (one caller, `web_search.py`):
+- [x] `common/concurrency.safe_async_call` (one caller, `web_search.py`):
       keep it unless the replacement still lets `CancelledError` propagate.
       `asyncio.gather(..., return_exceptions=True)` swallows cancellation, so
       it is not a drop-in replacement. Write down the decision in the commit.
-- [ ] Tests pass, including a cancelled web search.
+      (Decision: replaced. Cancelling the outer gather still raises
+      `CancelledError` in the caller and cancels every fetch; a test covers
+      it.)
+- [x] Tests pass, including a cancelled web search.
 
 ### US-127.3: I/O and small modernizations
 

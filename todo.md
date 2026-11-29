@@ -166,7 +166,7 @@ Source: [backend cleanup audit](docs/reviews/2026-11-28-backend-cleanup-audit.md
 ### [EPIC-127](docs/epics/EPIC-127-STDLIB-AND-LIBRARY-REPLACEMENTS.md): Use the standard library and installed libraries
 
 - [x] US-127.1: Caches (logger cache, `cachetools` LRU/TTL, `functools.cache`, bounded manifest cache)
-- [ ] US-127.2: Concurrency helpers (`LLMRequestLimiter`; `safe_async_call` kept unless cancellation still propagates)
+- [x] US-127.2: Concurrency helpers (`LLMRequestLimiter`; `safe_async_call` kept unless cancellation still propagates)
 - [ ] US-127.3: I/O and small modernizations (`file_digest`, `copyfileobj`, `StrEnum`, `datetime.UTC`, `index_of`, thumbnail)
 
 ### [EPIC-128](docs/epics/EPIC-128-SHARED-BACKEND-HELPERS.md): Merge duplicated backend helpers

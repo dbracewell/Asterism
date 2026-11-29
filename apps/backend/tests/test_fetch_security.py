@@ -698,3 +698,55 @@ async def test_fetch_clients_ignore_proxy_environment_variables(monkeypatch: pyt
     monkeypatch.setenv("HTTPS_PROXY", "http://proxy.invalid:3128")
     await fetch_module.fetch_page("https://example.com/")
     assert seen and all(kwargs.get("trust_env") is False for kwargs in seen)
+
+
+@pytest.mark.asyncio
+async def test_research_skips_pages_that_fail_to_fetch(monkeypatch) -> None:
+    """US-127.2: one bad page doesn't fail the batch."""
+    from asterism.domains.components.builtin.base_search import SearchResult
+    from asterism.domains.tools.builtin import web_search as web_search_module
+
+    async def fetch(url: str) -> Document:
+        if url.endswith("/bad"):
+            raise RuntimeError("unreachable")
+        return Document(content=f"page {url}", mime_type="text/markdown", metadata={"source": url})
+
+    monkeypatch.setattr(web_search_module, "fetch_markdown", fetch)
+    results = [
+        SearchResult(title=name, url=f"https://example.com/{name}", relevance_score=1.0) for name in ("good", "bad")
+    ]
+
+    output = await web_search_module._research(results)
+
+    assert "https://example.com/good" in output
+    assert "https://example.com/bad" not in output
+
+
+@pytest.mark.asyncio
+async def test_cancelling_research_cancels_its_fetches(monkeypatch) -> None:
+    """US-127.2: cancellation reaches the caller and every in-flight fetch."""
+    from asterism.domains.components.builtin.base_search import SearchResult
+    from asterism.domains.tools.builtin import web_search as web_search_module
+
+    started = asyncio.Event()
+    cancelled: list[str] = []
+
+    async def fetch(url: str) -> Document:
+        started.set()
+        try:
+            await asyncio.sleep(60)
+        except asyncio.CancelledError:
+            cancelled.append(url)
+            raise
+        raise AssertionError("not cancelled")
+
+    monkeypatch.setattr(web_search_module, "fetch_markdown", fetch)
+    results = [SearchResult(title=str(i), url=f"https://example.com/{i}", relevance_score=1.0) for i in range(2)]
+
+    task = asyncio.create_task(web_search_module._research(results))
+    await started.wait()
+    task.cancel()
+
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert sorted(cancelled) == ["https://example.com/0", "https://example.com/1"]
