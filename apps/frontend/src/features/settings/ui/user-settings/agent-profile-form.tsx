@@ -51,6 +51,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { SubAgentToolWarning } from "./sub-agent-tool-warning";
 import { InlineError } from "@/components/inline-error";
+import { useForm, useWatch } from "react-hook-form";
 
 export function MainAgentForm({
   configuration,
@@ -138,6 +139,20 @@ export function AgentProfileForm({
   );
 }
 
+/** The form's text and number fields, as the inputs hold them. */
+type ConfigurationValues = {
+  name: string;
+  description: string;
+  prompt: string;
+  maxSteps: number | string;
+  temperature: string;
+  max_tokens: string;
+  top_p: string;
+  presence_penalty: string;
+  frequency_penalty: string;
+  seed: string;
+};
+
 function ConfigurationForm({
   configuration,
   subAgent = false,
@@ -148,23 +163,30 @@ function ConfigurationForm({
   complete: () => void;
 }) {
   const router = useRouter();
-  const [name, setName] = useState(configuration?.name ?? "");
-  const [description, setDescription] = useState(
-    configuration?.description ?? "",
-  );
+  // Text and number fields; the browser checks required, min and max on submit.
+  const { register, handleSubmit, control } = useForm<ConfigurationValues>({
+    defaultValues: {
+      name: configuration?.name ?? "",
+      description: configuration?.description ?? "",
+      prompt: configuration?.system_prompt ?? "",
+      maxSteps: configuration?.max_steps ?? 5,
+      temperature:
+        configuration?.chat_parameters?.temperature?.toString() ?? "",
+      max_tokens: configuration?.chat_parameters?.max_tokens?.toString() ?? "",
+      top_p: configuration?.chat_parameters?.top_p?.toString() ?? "",
+      presence_penalty:
+        configuration?.chat_parameters?.presence_penalty?.toString() ?? "",
+      frequency_penalty:
+        configuration?.chat_parameters?.frequency_penalty?.toString() ?? "",
+      seed: configuration?.chat_parameters?.seed?.toString() ?? "",
+    },
+  });
+  const name = useWatch({ control, name: "name" });
   // The model a saved sub-agent is bound to; a new one has none yet (US-90.6).
   const savedModelId =
     configuration && "model_id" in configuration ? configuration.model_id : "";
   const [modelId, setModelId] = useState(savedModelId);
-  const [prompt, setPrompt] = useState(configuration?.system_prompt ?? "");
-  const [maxSteps, setMaxSteps] = useState(configuration?.max_steps ?? 5);
   const [tools, setTools] = useState(configuration?.tools ?? []);
-  const [temperature, setTemperature] = useState(
-    configuration?.chat_parameters?.temperature?.toString() ?? "",
-  );
-  const [maxTokens, setMaxTokens] = useState(
-    configuration?.chat_parameters?.max_tokens?.toString() ?? "",
-  );
   const toolQuery = useQuery({
     ...toolsGetActiveOptions({ client }),
     staleTime: 0,
@@ -191,14 +213,6 @@ function ConfigurationForm({
   });
   const available = modelQuery.data ?? [];
   const [saveError, setSaveError] = useState(false);
-  const [defaults, setDefaults] = useState({
-    top_p: configuration?.chat_parameters?.top_p?.toString() ?? "",
-    presence_penalty:
-      configuration?.chat_parameters?.presence_penalty?.toString() ?? "",
-    frequency_penalty:
-      configuration?.chat_parameters?.frequency_penalty?.toString() ?? "",
-    seed: configuration?.chat_parameters?.seed?.toString() ?? "",
-  });
   const selectableTools =
     toolQuery.data?.items.filter((tool) => tool.policy !== "context_managed") ??
     [];
@@ -215,45 +229,52 @@ function ConfigurationForm({
     (!available.some((model) => model.id === modelId && model.available) ||
       modelQuery.isPending ||
       modelQuery.isError);
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const submit = async (values: ConfigurationValues) => {
     if (
       pending ||
       invalidModel ||
       toolQuery.isPending ||
       toolQuery.isError ||
       missingTools.length ||
-      (subAgent && !name.trim())
+      (subAgent && !values.name.trim())
     )
       return;
     setSaveError(false);
+    const optional = {
+      top_p: values.top_p,
+      presence_penalty: values.presence_penalty,
+      frequency_penalty: values.frequency_penalty,
+      seed: values.seed,
+    };
     const body: MainAgentUpdate = {
-      system_prompt: prompt,
-      max_steps: maxSteps,
+      system_prompt: values.prompt,
+      max_steps: Number(values.maxSteps),
       tools: ordinaryTools,
       chat_parameters: {
         ...configuration?.chat_parameters,
+        // An empty optional setting is sent as null only if one was saved.
         ...Object.fromEntries(
-          Object.entries(defaults)
+          Object.entries(optional)
             .filter(
               ([key, value]) =>
                 value !== "" ||
                 configuration?.chat_parameters?.[
-                  key as keyof typeof defaults
+                  key as keyof typeof optional
                 ] != null,
             )
             .map(([key, value]) => [key, value === "" ? null : Number(value)]),
         ),
-        temperature: temperature === "" ? null : Number(temperature),
-        max_tokens: maxTokens === "" ? null : Number(maxTokens),
+        temperature:
+          values.temperature === "" ? null : Number(values.temperature),
+        max_tokens: values.max_tokens === "" ? null : Number(values.max_tokens),
       },
     };
     try {
       if (subAgent) {
         const subBody = {
           ...body,
-          name: name.trim(),
-          description,
+          name: values.name.trim(),
+          description: values.description,
           model_id: modelId,
         };
         const saved = configuration
@@ -291,7 +312,10 @@ function ConfigurationForm({
     }
   };
   return (
-    <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+    <form
+      onSubmit={handleSubmit(submit)}
+      className="flex min-h-0 flex-1 flex-col"
+    >
       <FieldGroup className="flex min-w-0 flex-1 flex-col">
         <FieldSet disabled={pending} className="flex flex-1 flex-col gap-4">
           <FieldGroup>
@@ -307,8 +331,7 @@ function ConfigurationForm({
                     required
                     data-1p-ignore
                     maxLength={200}
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
+                    {...register("name")}
                   />
                 </Field>
                 <Field>
@@ -316,8 +339,7 @@ function ConfigurationForm({
                   <Textarea
                     id="agent-description"
                     data-1p-ignore
-                    value={description}
-                    onChange={(event) => setDescription(event.target.value)}
+                    {...register("description")}
                   />
                 </Field>
                 <Field>
@@ -379,11 +401,7 @@ function ConfigurationForm({
             )}
             <Field>
               <Label htmlFor="agent-prompt">Instructions</Label>
-              <Textarea
-                id="agent-prompt"
-                value={prompt}
-                onChange={(event) => setPrompt(event.target.value)}
-              />
+              <Textarea id="agent-prompt" {...register("prompt")} />
             </Field>
             <Field>
               <div className="flex items-center gap-1">
@@ -396,8 +414,7 @@ function ConfigurationForm({
                 min={1}
                 max={100}
                 required
-                value={maxSteps}
-                onChange={(event) => setMaxSteps(Number(event.target.value))}
+                {...register("maxSteps")}
               />
             </Field>
             <div className="flex flex-col gap-3">
@@ -413,8 +430,7 @@ function ConfigurationForm({
                     min={0}
                     max={2}
                     step="any"
-                    value={temperature}
-                    onChange={(event) => setTemperature(event.target.value)}
+                    {...register("temperature")}
                   />
                 </Field>
                 <Field>
@@ -423,8 +439,7 @@ function ConfigurationForm({
                     id="agent-tokens"
                     type="number"
                     min={1}
-                    value={maxTokens}
-                    onChange={(event) => setMaxTokens(event.target.value)}
+                    {...register("max_tokens")}
                   />
                 </Field>
                 {(
@@ -443,10 +458,7 @@ function ConfigurationForm({
                       min={min}
                       max={max}
                       step={step}
-                      value={defaults[key]}
-                      onChange={(event) =>
-                        setDefaults({ ...defaults, [key]: event.target.value })
-                      }
+                      {...register(key)}
                     />
                   </Field>
                 ))}

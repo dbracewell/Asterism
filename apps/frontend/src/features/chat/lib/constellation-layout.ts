@@ -1,4 +1,5 @@
 import type { SubAgentActivity } from "@/features/chat/types";
+import { appendTo } from "@/lib/arrays";
 
 export type ConstellationNodeState = SubAgentActivity["status"];
 
@@ -76,7 +77,7 @@ export function layoutConstellation(
       known.has(activity.parentExecutionId)
         ? activity.parentExecutionId
         : MAIN_NODE_ID;
-    children.set(parent, [...(children.get(parent) ?? []), activity]);
+    appendTo(children, parent, activity);
   }
 
   // Breadth-first from the main agent: ancestors always precede descendants.

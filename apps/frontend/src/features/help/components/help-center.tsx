@@ -25,6 +25,7 @@ import Link from "next/link";
 import React from "react";
 import { flushSync } from "react-dom";
 import { formatPlural } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 
 // A related link focuses its target entry; tabIndex -1 makes it focusable and
 // the ring shows which entry the link landed on.
@@ -229,7 +230,7 @@ function EntryItem({
         id={helpAnchor(id)}
         tabIndex={-1}
         aria-labelledby={headingId}
-        className={`flex flex-col gap-2 text-sm ${anchorClassName}`}
+        className={cn("flex flex-col gap-2 text-sm", anchorClassName)}
       >
         <div className="flex flex-wrap items-center gap-2">
           <h3 id={headingId} className="text-base font-medium">
@@ -272,7 +273,7 @@ function GuideItem({
         id={pageGuideAnchor(id)}
         tabIndex={-1}
         aria-labelledby={headingId}
-        className={`flex flex-col gap-3 text-sm ${anchorClassName}`}
+        className={cn("flex flex-col gap-3 text-sm", anchorClassName)}
       >
         <div className="flex flex-col gap-1">
           {location && (

@@ -15,3 +15,10 @@ export function withMember<T>(
   else next.delete(value);
   return next;
 }
+
+/** Adds `value` to the list kept under `key`, starting the list if needed. */
+export function appendTo<K, V>(map: Map<K, V[]>, key: K, value: V) {
+  const list = map.get(key);
+  if (list) list.push(value);
+  else map.set(key, [value]);
+}
