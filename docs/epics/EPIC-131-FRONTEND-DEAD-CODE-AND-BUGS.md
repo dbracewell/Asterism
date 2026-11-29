@@ -1,6 +1,6 @@
 # EPIC-131: Frontend dead code and bugs
 
-Status: in progress (US-131.1 and US-131.2 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+Status: complete pending confirmation (US-131.1 to US-131.3 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
 (2026-11-29), sections 1 and 2, and the raw `error.detail` reads in section 3.
 
 ## Objective
@@ -63,10 +63,18 @@ which broke sign-in, sign-up and account resets in the E2E suite (React error
 
 ### US-131.3: Fix the connection and URL bugs
 
-- [ ] The chat WebSocket heartbeat: either make `returnMessage` match the
+- [x] The chat WebSocket heartbeat: either make `returnMessage` match the
       server's pong or drop the option and keep the explicit pong handling,
       with the heartbeat timeout still reset by any message (test both).
-- [ ] The diagram render timeout clears its timer once the race settles.
-- [ ] `use-read-write-search-params` writes the bare path when no parameters
+- [x] The diagram render timeout clears its timer once the race settles.
+- [x] `use-read-write-search-params` writes the bare path when no parameters
       remain.
-- [ ] Lint, typecheck, unit tests and the full isolated E2E suite pass.
+- [x] Lint, typecheck, unit tests and the full isolated E2E suite pass.
+
+Outcome (2026-11-29): the heartbeat drops `returnMessage` and sets
+`filter: () => false`. The library compares `returnMessage` with the raw frame
+(`{"type":"pong"}`), so it never matched, and storing each frame as
+`lastMessage`, which nothing reads, re-rendered the chat hook's component on
+every pong and every streamed delta. The library runs `onMessage` and resets
+the heartbeat clock before the filter, so any message still keeps the
+connection alive.

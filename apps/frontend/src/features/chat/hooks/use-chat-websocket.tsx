@@ -210,13 +210,18 @@ export const useChatWebSocket = ({
     reconnectAttempts: 10,
     reconnectInterval: 3000,
     // The server sends a pong every SERVER_PONG_INTERVAL_MS; the connection is
-    // dropped only after missing more than two (US-117.2).
+    // dropped only after missing more than two (US-117.2). Any message resets
+    // the timeout, and onMessage below ignores the pongs.
     heartbeat: {
       message: JSON.stringify({ type: "ping" }),
       interval: 30000,
       timeout: HEARTBEAT_TIMEOUT_MS,
-      returnMessage: "pong",
     },
+    // Every packet is handled in onMessage, and nothing reads the library's
+    // lastMessage, so don't store it: storing it re-rendered on every delta
+    // and pong. The library runs onMessage and resets the heartbeat clock
+    // before this filter.
+    filter: () => false,
     onMessage: (event) => {
       let raw_object;
       try {

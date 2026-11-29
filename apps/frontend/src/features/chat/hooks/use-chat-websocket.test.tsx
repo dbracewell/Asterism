@@ -40,6 +40,29 @@ it("uses the browser host for chat sockets without URL configuration", () => {
   expect(url.searchParams.get("token")).toBe("test-token");
 });
 
+it("handles every packet in onMessage without storing it as lastMessage", () => {
+  const onStreamStart = vi.fn();
+  renderHook(() =>
+    useChatWebSocket({
+      chatId: "chat-1",
+      jwtToken: "test-token",
+      onStreamStart,
+    }),
+  );
+  const options = socket.mock.calls.at(-1)?.[1];
+  // The server's pong is {"type":"pong"}; a string returnMessage never matched it.
+  expect(options.heartbeat).not.toHaveProperty("returnMessage");
+  expect(options.heartbeat.timeout).toBe(25_000);
+  const pong = { data: JSON.stringify({ type: "pong" }) };
+  const status = {
+    data: JSON.stringify({ type: "status", is_processing: false }),
+  };
+  expect(options.filter(pong)).toBe(false);
+  expect(options.filter(status)).toBe(false);
+  options.onMessage(pong);
+  expect(onStreamStart).not.toHaveBeenCalled();
+});
+
 function jwt(label: string) {
   const encode = (value: object) =>
     btoa(JSON.stringify(value)).replace(/=+$/, "");

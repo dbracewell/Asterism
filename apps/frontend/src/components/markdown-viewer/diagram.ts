@@ -70,10 +70,14 @@ let mermaidModule: Promise<Mermaid> | null = null;
 const loadMermaid = () =>
   (mermaidModule ??= import("mermaid").then((module) => module.default));
 
-const timeout = (ms: number) =>
-  new Promise<never>((_, reject) =>
-    setTimeout(() => reject(new Error("Diagram timed out")), ms),
-  );
+/** `work`, or a rejection after `ms`; the timer is cleared either way. */
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const expired = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("Diagram timed out")), ms);
+  });
+  return Promise.race([work, expired]).finally(() => clearTimeout(timer));
+}
 
 // mermaid.initialize is global, so renders run one at a time, each with its
 // own theme.
@@ -107,10 +111,7 @@ export function renderDiagram(
   // view and copy keep the source as written.
   const prepared = prepareDiagramSource(source);
   const run = queue.then(() =>
-    Promise.race([
-      draw(prepared.source, theme),
-      timeout(MERMAID_RENDER_TIMEOUT_MS),
-    ]),
+    withTimeout(draw(prepared.source, theme), MERMAID_RENDER_TIMEOUT_MS),
   );
   queue = run.catch(() => undefined);
   return run.then(

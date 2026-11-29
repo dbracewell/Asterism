@@ -8,7 +8,7 @@ export const useReadWriteSearchParams = () => {
 
   const setSearchParams = useCallback(
     (params: Record<string, string | undefined>) => {
-      const newSearchParams = new URLSearchParams(searchParams.toString());
+      const newSearchParams = new URLSearchParams(searchParams);
       Object.entries(params).forEach(([key, value]) => {
         if (value === undefined) {
           newSearchParams.delete(key);
@@ -17,7 +17,7 @@ export const useReadWriteSearchParams = () => {
         }
       });
       const newSearch = newSearchParams.toString();
-      router.replace(`${pathname}?${newSearch}`);
+      router.replace(newSearch ? `${pathname}?${newSearch}` : pathname);
     },
     [pathname, router, searchParams],
   );
