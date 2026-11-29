@@ -1,6 +1,6 @@
 # EPIC-129: Developer docs
 
-Status: complete pending confirmation (US-129.1 through US-129.6 done). Source: user request (2026-11-28).
+Status: complete (2026-11-28). Source: user request (2026-11-28).
 
 ## Objective
 

@@ -97,3 +97,38 @@ EPIC-126, EPIC-127 and EPIC-128 are complete: every story was confirmed and merg
   - [x] JSON object from model output: one `common` helper replaces the `find("{")`/`rfind("}")` + `json.loads` copies in `chat/verification.py`, `study/drafting.py`, `prompt_templates/coach.py` and `reflections/draft.py`. Each caller keeps its own error handling, and tests cover a fenced reply, prose around the object and no object at all.
   - [x] File name sanitizing: `data_export/archive.safe_name` and `canvas/exports.file_stem` share one helper. Existing export and download names don't change, or the release notes say how they changed.
   - [x] Lint, typecheck and tests pass.
+
+## Developer docs
+
+EPIC-129 is complete: every story was confirmed and merged on 2026-11-28 through pull requests #222 (the plan and US-129.1, superseding #221), #223 (US-129.2), #226 (US-129.3 through US-129.5; it carried the commits of #224 and #225, which were closed as superseded after they conflicted with main) and #227 (US-129.6). `docs/developer/` now holds generated module, data-model, API and feature maps and hand-written backend and frontend walkthroughs; `pnpm docs:check` keeps them current, parses every Mermaid diagram in `docs/` and checks every code name the hand-written pages link to.
+
+### [EPIC-129: Developer docs](../epics/EPIC-129-DEVELOPER-DOCS.md)
+
+- [x] US-129.1: Generator, check and the module map
+  - [x] `scripts/developer-docs/` generators and `pnpm docs:generate`, writing `docs/developer/generated/`. Output is deterministic (sorted, no dates).
+  - [x] `pnpm docs:check` regenerates in memory and fails, naming the stale file and the command to run, when a generated page differs.
+  - [x] Backend module map: the layers (`core`, `db`, `common`, `domains`, `backup`) and a domain dependency graph built with `tests/import_graph.py`, plus one page per domain listing its modules with the first line of each module docstring and its domain neighbors.
+  - [x] Frontend module map: `app/` routes, `features/`, `components/`, `lib/`, and which features import which.
+  - [x] `docs/developer/README.md`: what's here, how to read it (for people and AI agents), and how to regenerate.
+- [x] US-129.2: Data model
+  - [x] A generated Mermaid `erDiagram` per domain from SQLAlchemy `Base.metadata` (tables, key columns, foreign keys), and an overview of which domain owns which table.
+  - [x] The Better Auth tables are named as owned by the frontend, with a link to the user identity ADR.
+  - [x] `pnpm docs:check` also parses every Mermaid diagram in `docs/` with the app's `mermaid`, which found and fixed two broken sequence diagrams in the architecture guides.
+- [x] US-129.3: API map
+  - [x] A generated table per domain of the backend routes: method, path, operation ID, and whether it's admin-only, from the FastAPI app.
+  - [x] A generated table per frontend feature of the Hey API operations it calls, so each screen maps to its endpoints and each endpoint to its callers. Operations no frontend code calls are listed.
+- [x] US-129.4: Feature map
+  - [x] `docs/developer/features.yml` lists each feature (chat, projects, knowledge, study, canvas, image generation, memory, skills, classes, …) with its architecture guide, ADRs, backend domains, frontend features and entry points.
+  - [x] A generated feature index page renders it and links every entry to the generated module, data and API pages.
+  - [x] The check fails for an unmapped backend domain or frontend feature, or a missing path, guide or ADR.
+- [x] US-129.5: Backend code walkthroughs
+  - [x] How a backend domain is laid out (router → service → queries → models, schemas, policy) and the dependency rules `test_architecture_boundaries` enforces, with a Mermaid class diagram of one typical domain.
+  - [x] Class diagrams of the main abstractions: the storage interfaces (file store, vector store, database session), the component registry and providers, the LLM client and the tool registry.
+  - [x] Sequence diagrams at function level: a chat turn from the WebSocket handler through the orchestrator, agent loop, tools and streaming back; file upload through conversion and ingestion; a sub-agent delegation.
+  - [x] Startup and shutdown (`core/lifespan`) and background jobs.
+  - [x] `pnpm docs:check` verifies that every code name linked from a hand-written developer page is still defined in the file it links to.
+- [x] US-129.6: Frontend code walkthroughs and cross-links
+  - [x] How a frontend feature is laid out, how server state flows (Hey API client → TanStack Query hooks → components, the shared mutation cache), auth and the server/client split, with diagrams.
+  - [x] Sequence diagram of the chat screen: sending a message, the socket stream and query updates.
+  - [x] Every architecture guide links its developer pages and back; the architecture README and `docs/architecture/CONTRIBUTING.md` say where code-level detail goes and how to regenerate.
+  - [x] `CLAUDE.md` points AI agents at `docs/developer/` before they explore the code.

@@ -158,13 +158,4 @@ Source: [backend cleanup audit](docs/reviews/2026-11-28-backend-cleanup-audit.md
 
 ## Developer docs (proposed 2026-11-28)
 
-Source: user request (2026-11-28). Suggested order: US-129.1 → 129.2 → 129.3 → 129.4 → 129.5 → 129.6. Work one story at a time.
-
-### [EPIC-129](docs/epics/EPIC-129-DEVELOPER-DOCS.md): Developer docs
-
-- [x] US-129.1: Generator, check and the module map (`pnpm docs:generate`, stale check in `docs:check`, backend and frontend module maps, README)
-- [x] US-129.2: Data model (generated ER diagrams per domain, table ownership)
-- [x] US-129.3: API map (routes per domain; frontend feature → API operations)
-- [x] US-129.4: Feature map (`features.yml` → feature index; unmapped domains or folders fail the check)
-- [x] US-129.5: Backend code walkthroughs (domain layout, class and sequence diagrams, lifespan)
-- [x] US-129.6: Frontend code walkthroughs and cross-links (server state flow, chat sequence, guide links, CLAUDE.md pointer)
+Source: user request (2026-11-28). [EPIC-129](docs/epics/EPIC-129-DEVELOPER-DOCS.md) (US-129.1 through US-129.6) is complete and archived in the [2026-11-28 checklist](docs/archive/todo-completed-2026-11-28.md).
