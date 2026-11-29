@@ -10,9 +10,10 @@ percentages in `lib/formatters.ts`, dates in `lib/relative-time.ts`, model
 labels in `components/settings/model-identity.tsx`. Read validation limits from
 the generated zod schemas instead of copying them.
 
-Decision for US-132.1: the UI is English, so numbers use one fixed locale
-(`"en-US"`) everywhere, which several screens already do. Dates keep the
-browser's locale but use the person's saved time zone.
+Decision (user, 2026-11-29): the UI is English, so numbers, dates, relative
+times and lists all format with one fixed locale, `"en-US"`, kept as a single
+constant in `lib/formatters.ts` so a future translation changes one place.
+Dates use the person's saved time zone.
 
 ## Stories
 
@@ -27,12 +28,13 @@ browser's locale but use the person's saved time zone.
 - [ ] One `percent` helper; one `truncate(text, max)`.
 - [ ] Local plural helpers and ternaries use `formatPlural` (or a variant that
       formats the number), except where the wording differs (verb agreement).
-- [ ] Token and number formatting uses the one locale everywhere.
+- [ ] An `APP_LOCALE = "en-US"` constant; token and number formatting uses it
+      everywhere.
 
 ### US-132.2: Dates and labels
 
 - [ ] `formatDate(seconds, timeZone)` (and a date-and-time variant) in
-      `lib/relative-time.ts`, using the person's saved time zone; the
+      `lib/relative-time.ts`, using `APP_LOCALE` and the person's saved time zone; the
       `formatDate`/`day`/`firstSeen` copies and bare `toLocaleString` calls use
       them. Millisecond timestamps (verification, disagreements) are converted
       at the call.
