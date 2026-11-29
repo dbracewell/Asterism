@@ -73,3 +73,51 @@ flowchart LR
 | [`schemas.py`](../../../../apps/backend/asterism/domains/knowledge/schemas.py) | The public representation of a knowledge artifact and its derived outputs. |
 | [`sources.py`](../../../../apps/backend/asterism/domains/knowledge/sources.py) | The source files that knowledge is derived from. |
 | [`vector_store.py`](../../../../apps/backend/asterism/domains/knowledge/vector_store.py) | Vector storage protocol and LanceDB implementation for knowledge chunks. |
+
+## Data model
+
+This domain owns 2 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `user_files` ([files](files.md)), `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  file_knowledge_artifacts {
+    string user_id FK
+    uuid file_id FK
+    integer generation
+    integer processing_profile_generation
+    enum status
+    boolean is_current
+    boolean searchable
+    integer chunk_count
+    string error_code
+    string error_reason
+    integer started_at
+    integer completed_at
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  file_knowledge_extractions {
+    uuid artifact_id FK
+    enum kind
+    enum status
+    string provider
+    string model
+    string error_code
+    string error_reason
+    json payload
+    integer started_at
+    integer completed_at
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  user_files ||--o{ file_knowledge_artifacts : "file_id"
+  users ||--o{ file_knowledge_artifacts : "user_id"
+  file_knowledge_artifacts ||--o{ file_knowledge_extractions : "artifact_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `file_knowledge_artifacts` | [`FileKnowledgeArtifactModel`](../../../../apps/backend/asterism/domains/knowledge/models.py) |
+| `file_knowledge_extractions` | [`FileKnowledgeExtractionModel`](../../../../apps/backend/asterism/domains/knowledge/models.py) |

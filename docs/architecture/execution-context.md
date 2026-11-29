@@ -96,11 +96,11 @@ sequenceDiagram
     participant Vector as Vector store
 
     UI->>Send: Message, model revision, draft, file IDs
-    Send->>Send: Check ownership; store message and receipt
+    Send->>Send: Check ownership, then store message and receipt
     UI->>Run: WebSocket: resume
     Run->>Scope: Read active branch, project, files, delegation set
     Scope-->>Run: File scope and sub-agent targets
-    Run->>Run: Compose prompt; record the execution
+    Run->>Run: Compose prompt, then record the execution
     Run->>Agent: Run with scope, model, file reader, retrieval
     Agent->>Retrieval: search_knowledge within the scope
     Retrieval->>Scope: Recheck files and their processing

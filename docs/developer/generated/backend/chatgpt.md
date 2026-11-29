@@ -57,3 +57,52 @@ flowchart LR
 | [`router.py`](../../../../apps/backend/asterism/domains/chatgpt/router.py) | ChatGPT plan policy (admin), per-user connection routes, and the OAuth callback. |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/chatgpt/schemas.py) | API payloads for the ChatGPT plan policy and per-user connection. Never carries tokens. |
 | [`service.py`](../../../../apps/backend/asterism/domains/chatgpt/service.py) | Per-user ChatGPT connection lifecycle and serialized token refresh. |
+
+## Data model
+
+This domain owns 3 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  chatgpt_authorizations {
+    string state_digest PK
+    string user_id FK
+    encryptedtext client_id
+    encryptedtext code_verifier
+    encryptedtext nonce
+    text redirect_uri
+    integer expires_at
+    integer created_at
+    integer updated_at
+  }
+  chatgpt_connections {
+    string user_id PK, FK
+    enum status
+    encryptedtext client_id
+    encryptedtext host_id
+    encryptedtext subject
+    encryptedtext email
+    encryptedtext id_token
+    encryptedtext access_token
+    encryptedtext refresh_token
+    integer expires_at
+    text scopes
+    integer token_revision
+    integer usage_paused_at
+    integer notice_dismissed_at
+    integer created_at
+    integer updated_at
+  }
+  chatgpt_host {
+    integer id PK
+    text host_id
+  }
+  users ||--o{ chatgpt_authorizations : "user_id"
+  users ||--o{ chatgpt_connections : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `chatgpt_authorizations` | [`ChatGPTAuthorizationModel`](../../../../apps/backend/asterism/domains/chatgpt/models.py) |
+| `chatgpt_connections` | [`ChatGPTConnectionModel`](../../../../apps/backend/asterism/domains/chatgpt/models.py) |
+| `chatgpt_host` | [`ChatGPTHostModel`](../../../../apps/backend/asterism/domains/chatgpt/models.py) |

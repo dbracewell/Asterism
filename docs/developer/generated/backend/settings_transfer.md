@@ -52,3 +52,7 @@ None.
 | [`router.py`](../../../../apps/backend/asterism/domains/settings_transfer/router.py) | Admin-only HTTP surface for moving application settings. |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/settings_transfer/schemas.py) | Wire schemas for settings transfer; the export response is the file itself. |
 | [`themes.py`](../../../../apps/backend/asterism/domains/settings_transfer/themes.py) | Custom themes in the settings export (US-100.2). |
+
+## Data model
+
+This domain owns no tables.

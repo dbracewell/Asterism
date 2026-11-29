@@ -58,3 +58,31 @@ flowchart LR
 | [`router.py`](../../../../apps/backend/asterism/domains/usage/router.py) | Usage endpoints: your own usage, the admin report, and the usage timezone (US-86.3). |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/usage/schemas.py) | Usage sources, the per-call meter, and the usage API shapes (ADR-0073). |
 | [`service.py`](../../../../apps/backend/asterism/domains/usage/service.py) | Record usage, compute budget windows, and refuse work over budget (ADR-0073). |
+
+## Data model
+
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  usage_records {
+    string user_id FK
+    string source
+    uuid model_id
+    string model_name
+    uuid chat_id
+    integer input_tokens
+    integer output_tokens
+    integer images
+    float input_price_per_million
+    float output_price_per_million
+    boolean plan
+    integer created_at
+    uuid id PK
+  }
+  users ||--o{ usage_records : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `usage_records` | [`UsageRecordModel`](../../../../apps/backend/asterism/domains/usage/models.py) |

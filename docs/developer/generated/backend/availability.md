@@ -46,3 +46,7 @@ None.
 | [`router.py`](../../../../apps/backend/asterism/domains/availability/router.py) | ``GET /availability``: what the admin lets the caller use (EPIC-96). |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/availability/schemas.py) | One person's live feature availability (EPIC-96). |
 | [`service.py`](../../../../apps/backend/asterism/domains/availability/service.py) | Assemble one person's availability from each domain's own policy checks. |
+
+## Data model
+
+This domain owns no tables.

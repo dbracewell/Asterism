@@ -35,3 +35,7 @@ flowchart LR
 | [`router.py`](../../../../apps/backend/asterism/domains/setup/router.py) | Admin endpoints for setup progress (US-101.2). |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/setup/schemas.py) | Setup progress (US-101.2): one entry per walkthrough step the admin has acted on. |
 | [`service.py`](../../../../apps/backend/asterism/domains/setup/service.py) | Read and record setup progress, stored as the ``setup_progress`` app setting. |
+
+## Data model
+
+This domain owns no tables.

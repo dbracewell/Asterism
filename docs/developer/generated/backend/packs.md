@@ -52,3 +52,34 @@ flowchart LR
 | [`router.py`](../../../../apps/backend/asterism/domains/packs/router.py) | HTTP surface for team packs. Owner-scoped; foreign project IDs are 404. |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/packs/schemas.py) | Wire schemas for exporting, reviewing and importing team packs. |
 | [`starters.py`](../../../../apps/backend/asterism/domains/packs/starters.py) | Starter packs shipped with the server (US-59.4). |
+
+## Data model
+
+This domain owns 2 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  pack_import_items {
+    uuid import_id FK
+    enum item_type
+    text item_key
+    uuid record_id
+    uuid id PK
+  }
+  pack_imports {
+    string user_id FK
+    text pack_id
+    text pack_version
+    text pack_name
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  pack_imports ||--o{ pack_import_items : "import_id"
+  users ||--o{ pack_imports : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `pack_import_items` | [`PackImportItemModel`](../../../../apps/backend/asterism/domains/packs/models.py) |
+| `pack_imports` | [`PackImportModel`](../../../../apps/backend/asterism/domains/packs/models.py) |

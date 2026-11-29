@@ -41,3 +41,7 @@ flowchart LR
 | [`citations.py`](../../../../apps/backend/asterism/domains/retrieval/citations.py) | Span-citation keys for retrieved chunks (ADR-0040). |
 | [`service.py`](../../../../apps/backend/asterism/domains/retrieval/service.py) | Retrieval orchestration over injected live scope, embedding, and vector readers. |
 | [`sources.py`](../../../../apps/backend/asterism/domains/retrieval/sources.py) | Ordered source reading over an injected live scope (ADR-0034). |
+
+## Data model
+
+This domain owns no tables.
