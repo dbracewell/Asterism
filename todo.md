@@ -191,3 +191,11 @@ Source: [frontend cleanup audit](docs/reviews/2026-11-29-frontend-cleanup-audit.
 
 - [ ] US-134.1: Derived state instead of syncing effects
 - [ ] US-134.2: Forms, caches and small swaps
+
+## Auth database locking (proposed 2026-11-29)
+
+Source: full isolated E2E runs (2026-11-29). Work one story at a time.
+
+### [EPIC-135](docs/epics/EPIC-135-AUTH-DATABASE-LOCKING.md): Auth database locking
+
+- [x] US-135.1: Open the auth database in WAL mode

@@ -36,8 +36,11 @@ Everything is under one directory, `STORAGE_ROOT` (`/storage` in the container):
 | `exports/`           | Users' "Download my data" archives, kept 7 days                    | No                   |
 | `.last-backup.json`  | When the last backup ran, for the Status page                      | No                   |
 
-[Backup and restore](backup-and-restore.md) explains how the backed-up parts are
-copied consistently while the app runs.
+Both databases use SQLite's WAL journal, so each keeps `-wal` and `-shm` files
+next to it (`users.db-wal`, `database.db-shm` and so on) that hold recent
+writes. Copying a `.db` file alone can lose those writes; use the backup
+command. [Backup and restore](backup-and-restore.md) explains how the backed-up
+parts are copied consistently while the app runs.
 
 ## The relational database
 

@@ -328,6 +328,8 @@ The `storage` volume, mounted at `/storage`, holds everything:
 | `models/`                 | Downloaded models (fetched again if lost)                        |
 | `exports/`                | People's "Download my data" archives, kept 7 days, not backed up |
 
+Both databases keep `-wal` and `-shm` files next to them with recent writes,
+so back up with the backup command below, not by copying the `.db` files.
 A bind mount must be writable by UID **10001**, the user the container runs as.
 Both databases are migrated on every start, keeping data. The container refuses a
 database whose schema is newer than, or unknown to, the image, and names both
