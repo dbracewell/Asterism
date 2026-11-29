@@ -159,3 +159,12 @@ Source: [backend cleanup audit](docs/reviews/2026-11-28-backend-cleanup-audit.md
 ## Developer docs (proposed 2026-11-28)
 
 Source: user request (2026-11-28). [EPIC-129](docs/epics/EPIC-129-DEVELOPER-DOCS.md) (US-129.1 through US-129.6) is complete and archived in the [2026-11-28 checklist](docs/archive/todo-completed-2026-11-28.md).
+
+## Unused API endpoints (proposed 2026-11-28)
+
+Source: the generated [API map](docs/developer/generated/api.md). Suggested order: US-130.1 → 130.2. Work one story at a time.
+
+### [EPIC-130](docs/epics/EPIC-130-UNUSED-API-ENDPOINTS.md): Unused API endpoints
+
+- [ ] US-130.1: Remove the dead routes (12 candidates, each re-checked; update guides, client and developer docs)
+- [ ] US-130.2: Record the other callers (`api-callers.yml`) and make `docs:check` fail on an unexplained unused operation
