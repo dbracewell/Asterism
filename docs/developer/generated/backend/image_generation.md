@@ -95,3 +95,36 @@ flowchart LR
 | [`safety.py`](../../../../apps/backend/asterism/domains/image_generation/safety.py) | The platform's fixed prompt check, applied before any provider runs (ADR-0064). |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/image_generation/schemas.py) | Image generation contracts (ADR-0064). Prompts are untrusted text and grant nothing. |
 | [`service.py`](../../../../apps/backend/asterism/domains/image_generation/service.py) | Run one image generation: check, queue, generate, save to the user's files, record (ADR-0064). |
+
+## Data model
+
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chats` ([chat](chat.md)), `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  image_generations {
+    string user_id FK
+    uuid chat_id FK
+    text prompt
+    text negative_prompt
+    string provider
+    string model
+    string revision
+    integer width
+    integer height
+    integer count
+    integer steps
+    string status
+    text error
+    json images
+    integer duration_ms
+    integer created_at
+    uuid id PK
+  }
+  chats |o--o{ image_generations : "chat_id"
+  users ||--o{ image_generations : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `image_generations` | [`ImageGenerationModel`](../../../../apps/backend/asterism/domains/image_generation/models.py) |

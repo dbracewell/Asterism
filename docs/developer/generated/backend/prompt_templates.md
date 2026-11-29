@@ -61,3 +61,27 @@ flowchart LR
 | [`rubrics.py`](../../../../apps/backend/asterism/domains/prompt_templates/rubrics.py) | Bounded rubric documents: ordered performance levels and criteria with one descriptor per level. |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/prompt_templates/schemas.py) | API contracts; clients write the whole document, never owner or derived metadata. |
 | [`service.py`](../../../../apps/backend/asterism/domains/prompt_templates/service.py) | Template document lifecycle, paginated reads, and the read-only framework catalog. |
+
+## Data model
+
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  prompt_templates {
+    string user_id FK
+    enum kind
+    string name
+    text description
+    text document
+    integer revision
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  users ||--o{ prompt_templates : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `prompt_templates` | [`PromptTemplateModel`](../../../../apps/backend/asterism/domains/prompt_templates/models.py) |

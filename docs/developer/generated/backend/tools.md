@@ -89,3 +89,7 @@ flowchart LR
 | [`registry.py`](../../../../apps/backend/asterism/domains/tools/registry.py) | Tool registration, schema generation, and invocation for LLM function tools. |
 | [`router.py`](../../../../apps/backend/asterism/domains/tools/router.py) | HTTP endpoints exposing the tool catalog to the frontend. |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/tools/schemas.py) | Shared schemas for tool metadata and builtin tool arguments. |
+
+## Data model
+
+This domain owns no tables.

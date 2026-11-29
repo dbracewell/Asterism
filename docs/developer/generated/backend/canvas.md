@@ -55,3 +55,40 @@ flowchart LR
 | [`router.py`](../../../../apps/backend/asterism/domains/canvas/router.py) | Admin canvas policy and owner-scoped canvas reads (ADR-0063). |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/canvas/schemas.py) | Canvas contracts (ADR-0063). Content is untrusted text and grants nothing. |
 | [`service.py`](../../../../apps/backend/asterism/domains/canvas/service.py) | Canvas lifecycle: create items, add immutable versions, read by branch (ADR-0063). |
+
+## Data model
+
+This domain owns 2 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chat_executions` ([chat](chat.md)), `chats` ([chat](chat.md)), `messages` ([chat](chat.md)).
+
+```mermaid
+erDiagram
+  canvas_items {
+    uuid chat_id FK
+    string user_id FK
+    string kind
+    string language
+    integer created_at
+    integer updated_at
+    uuid id PK
+  }
+  canvas_versions {
+    uuid item_id PK, FK
+    integer number PK
+    string title
+    text content
+    string author
+    uuid message_id FK
+    uuid execution_id FK
+    integer created_at
+  }
+  chats ||--o{ canvas_items : "chat_id"
+  chats ||--o{ canvas_items : "user_id"
+  chat_executions |o--o{ canvas_versions : "execution_id"
+  canvas_items ||--o{ canvas_versions : "item_id"
+  messages ||--o{ canvas_versions : "message_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `canvas_items` | [`CanvasItemModel`](../../../../apps/backend/asterism/domains/canvas/models.py) |
+| `canvas_versions` | [`CanvasVersionModel`](../../../../apps/backend/asterism/domains/canvas/models.py) |

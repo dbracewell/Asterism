@@ -36,3 +36,7 @@ None.
 | [`router.py`](../../../../apps/backend/asterism/domains/status/router.py) | ``GET /health/ready`` (public) and ``GET /status`` (admin). |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/status/schemas.py) | Readiness and status shapes. |
 | [`service.py`](../../../../apps/backend/asterism/domains/status/service.py) | Readiness checks and the admin status snapshot (US-86.6, ADR-0074). |
+
+## Data model
+
+This domain owns no tables.

@@ -70,3 +70,89 @@ flowchart LR
 | [`service.py`](../../../../apps/backend/asterism/domains/memory/service.py) | Owner-scoped memory lifecycle (ADR-0078). |
 | [`turns.py`](../../../../apps/backend/asterism/domains/memory/turns.py) | Choosing a turn's memories and pinning them on its message (ADR-0078, US-93.5). |
 | [`vectors.py`](../../../../apps/backend/asterism/domains/memory/vectors.py) | Memory embeddings in their own LanceDB table (ADR-0078). |
+
+## Data model
+
+This domain owns 4 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `agent_profiles` ([agent](agent.md)), `chat_executions` ([chat](chat.md)), `chats` ([chat](chat.md)), `messages` ([chat](chat.md)), `projects` ([projects](projects.md)), `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  memories {
+    string user_id FK
+    enum kind
+    uuid project_id FK
+    text text
+    enum category
+    boolean sensitive
+    enum saved_by
+    uuid source_chat_id FK
+    uuid source_message_id FK
+    uuid source_execution_id FK
+    integer revision
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  memory_proposal_events {
+    string user_id FK
+    uuid proposal_id
+    uuid chat_id
+    uuid execution_id
+    uuid agent_id
+    uuid memory_id
+    enum action
+    integer created_at
+    uuid id PK
+  }
+  memory_proposals {
+    string user_id FK
+    uuid chat_id FK
+    uuid message_id FK
+    uuid execution_id FK, UK
+    uuid agent_id FK
+    enum kind
+    uuid project_id FK
+    text text
+    enum category
+    boolean sensitive
+    enum status
+    uuid memory_id FK
+    integer created_at
+    integer decided_at
+    uuid id PK
+  }
+  message_memories {
+    string user_id FK
+    uuid message_id FK
+    uuid memory_id FK
+    integer revision
+    text text
+    integer position
+    uuid id PK
+  }
+  projects |o--o{ memories : "project_id"
+  chats |o--o{ memories : "source_chat_id"
+  chat_executions |o--o{ memories : "source_execution_id"
+  messages |o--o{ memories : "source_message_id"
+  projects ||--o{ memories : "user_id"
+  users ||--o{ memories : "user_id"
+  users ||--o{ memory_proposal_events : "user_id"
+  agent_profiles |o--o{ memory_proposals : "agent_id"
+  chats ||--o{ memory_proposals : "chat_id"
+  chat_executions ||--o{ memory_proposals : "execution_id"
+  memories |o--o{ memory_proposals : "memory_id"
+  messages ||--o{ memory_proposals : "message_id"
+  projects |o--o{ memory_proposals : "project_id"
+  projects ||--o{ memory_proposals : "user_id"
+  users ||--o{ memory_proposals : "user_id"
+  memories ||--o{ message_memories : "memory_id"
+  messages ||--o{ message_memories : "message_id"
+  users ||--o{ message_memories : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `memories` | [`MemoryModel`](../../../../apps/backend/asterism/domains/memory/models.py) |
+| `memory_proposal_events` | [`MemoryProposalEventModel`](../../../../apps/backend/asterism/domains/memory/models.py) |
+| `memory_proposals` | [`MemoryProposalModel`](../../../../apps/backend/asterism/domains/memory/models.py) |
+| `message_memories` | [`MessageMemoryModel`](../../../../apps/backend/asterism/domains/memory/models.py) |

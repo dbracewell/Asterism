@@ -60,3 +60,26 @@ flowchart LR
 | [`router.py`](../../../../apps/backend/asterism/domains/groups/router.py) | Admin endpoints for groups and membership (ADR-0058). |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/groups/schemas.py) | Wire models for groups and membership (ADR-0058). |
 | [`service.py`](../../../../apps/backend/asterism/domains/groups/service.py) | Groups and membership (ADR-0058). |
+
+## Data model
+
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. It has no foreign keys to other domains' tables.
+
+```mermaid
+erDiagram
+  groups {
+    string id PK
+    string name
+    boolean built_in
+    json model_access
+    json tool_access
+    integer daily_token_budget
+    integer monthly_token_budget
+    integer created_at
+    integer updated_at
+  }
+```
+
+| Table | Model |
+| --- | --- |
+| `groups` | [`GroupModel`](../../../../apps/backend/asterism/domains/groups/models.py) |

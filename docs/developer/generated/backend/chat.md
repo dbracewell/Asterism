@@ -166,3 +166,196 @@ flowchart LR
 | [`verification.py`](../../../../apps/backend/asterism/domains/chat/verification.py) | On-demand verify pass over one assistant answer (US-55.2, ADR-0041). |
 | [`verification_eval.py`](../../../../apps/backend/asterism/domains/chat/verification_eval.py) | Fixture-based quality checks for the verify pass prompts (US-55.2). |
 | [`verification_schemas.py`](../../../../apps/backend/asterism/domains/chat/verification_schemas.py) | Stored results of an on-demand verify pass over one answer (US-55.2, ADR-0041). |
+
+## Data model
+
+This domain owns 8 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `agent_profiles` ([agent](agent.md)), `projects` ([projects](projects.md)), `user_files` ([files](files.md)), `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  chat_compactions {
+    string user_id FK
+    uuid chat_id FK
+    uuid through_message_id FK
+    uuid previous_compaction_id FK
+    text summary
+    integer replaced_messages
+    uuid model_id
+    string model_name
+    integer input_tokens
+    integer output_tokens
+    integer estimated_tokens_before
+    enum trigger
+    integer created_at
+    uuid id PK
+  }
+  chat_draft_files {
+    uuid draft_id PK, FK
+    uuid file_id PK, FK
+    string user_id FK
+  }
+  chat_drafts {
+    string user_id FK
+    uuid chat_id FK
+    uuid model_id
+    json selected_file_ids
+    integer expires_at
+    integer created_at
+    integer updated_at
+    uuid id PK
+  }
+  chat_executions {
+    uuid id PK
+    string user_id FK
+    uuid chat_id FK
+    uuid request_message_id FK
+    json execution
+    json prompt
+    json instruction_overrides
+    integer created_at
+  }
+  chat_files {
+    uuid chat_id PK, FK
+    uuid file_id PK, FK
+    string user_id FK
+    integer created_at
+    integer updated_at
+  }
+  chat_send_receipts {
+    string user_id PK, FK
+    uuid request_id PK
+    uuid chat_id FK
+    uuid message_id FK
+    string fingerprint
+  }
+  chats {
+    string user_id FK
+    integer skill_revision
+    enum learning_mode
+    integer learning_mode_revision
+    boolean learning_mode_locked
+    uuid project_id FK
+    uuid agent_id FK
+    uuid selected_model_id
+    json selected_model_snapshot
+    integer model_revision
+    uuid active_root_id
+    string title
+    json allowed_tools
+    string purpose
+    integer created_at
+    integer updated_at
+    uuid id PK
+  }
+  messages {
+    string user_id FK
+    uuid chat_id FK
+    uuid model_id
+    uuid execution_id FK
+    uuid pending_execution_id FK
+    json accepted_skills
+    json accepted_about
+    json accepted_learning_mode
+    enum hint_level
+    json accepted_template
+    json accepted_rubric
+    json accepted_goal
+    boolean image_request
+    uuid comparison_id
+    integer comparison_index
+    uuid target_model_id
+    string comparison_label
+    enum status
+    uuid parent_message_id FK
+    uuid active_child_id FK
+    string role
+    text content
+    text thinking
+    text error
+    json tool_calls
+    json tool_call_results
+    json delegations
+    json context
+    json files
+    json inline_files
+    json exercise_record
+    json draft_comments
+    json disagreements
+    json verification
+    json citations
+    integer input_tokens
+    integer output_tokens
+    integer total_tokens
+    integer generation_duration_ms
+    integer created_at
+    integer updated_at
+    uuid id PK
+  }
+  chats ||--o{ chat_compactions : "chat_id"
+  messages ||--o{ chat_compactions : "chat_id"
+  chat_compactions |o--o{ chat_compactions : "previous_compaction_id"
+  messages ||--o{ chat_compactions : "through_message_id"
+  chats ||--o{ chat_compactions : "user_id"
+  messages ||--o{ chat_compactions : "user_id"
+  users ||--o{ chat_compactions : "user_id"
+  chat_drafts ||--o{ chat_draft_files : "draft_id"
+  user_files ||--o{ chat_draft_files : "file_id"
+  chat_drafts ||--o{ chat_draft_files : "user_id"
+  user_files ||--o{ chat_draft_files : "user_id"
+  chats |o--o{ chat_drafts : "chat_id"
+  chats ||--o{ chat_drafts : "user_id"
+  users ||--o{ chat_drafts : "user_id"
+  chats ||--o{ chat_executions : "chat_id"
+  chats ||--o{ chat_executions : "chat_id"
+  messages ||--o{ chat_executions : "chat_id"
+  messages ||--o{ chat_executions : "request_message_id"
+  messages ||--o{ chat_executions : "request_message_id"
+  chats ||--o{ chat_executions : "user_id"
+  messages ||--o{ chat_executions : "user_id"
+  users ||--o{ chat_executions : "user_id"
+  chats ||--o{ chat_files : "chat_id"
+  user_files ||--o{ chat_files : "file_id"
+  chats ||--o{ chat_files : "user_id"
+  user_files ||--o{ chat_files : "user_id"
+  chats ||--o{ chat_send_receipts : "chat_id"
+  messages ||--o{ chat_send_receipts : "chat_id"
+  messages ||--o{ chat_send_receipts : "message_id"
+  chats ||--o{ chat_send_receipts : "user_id"
+  messages ||--o{ chat_send_receipts : "user_id"
+  agent_profiles |o--o{ chats : "agent_id"
+  projects |o--o{ chats : "project_id"
+  projects |o--o{ chats : "project_id"
+  projects ||--o{ chats : "user_id"
+  users ||--o{ chats : "user_id"
+  messages |o--o{ messages : "active_child_id"
+  messages |o--o{ messages : "active_child_id"
+  chat_executions ||--o{ messages : "chat_id"
+  chat_executions ||--o{ messages : "chat_id"
+  chats ||--o{ messages : "chat_id"
+  chats ||--o{ messages : "chat_id"
+  messages ||--o{ messages : "chat_id"
+  messages ||--o{ messages : "chat_id"
+  chat_executions |o--o{ messages : "execution_id"
+  chat_executions |o--o{ messages : "execution_id"
+  messages |o--o{ messages : "parent_message_id"
+  messages |o--o{ messages : "parent_message_id"
+  chat_executions |o--o{ messages : "pending_execution_id"
+  chat_executions |o--o{ messages : "pending_execution_id"
+  chat_executions ||--o{ messages : "user_id"
+  chat_executions ||--o{ messages : "user_id"
+  chats ||--o{ messages : "user_id"
+  messages ||--o{ messages : "user_id"
+  messages ||--o{ messages : "user_id"
+  users ||--o{ messages : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `chat_compactions` | [`ChatCompactionModel`](../../../../apps/backend/asterism/domains/chat/compaction_models.py) |
+| `chat_draft_files` | [`ChatDraftFileModel`](../../../../apps/backend/asterism/domains/chat/draft_models.py) |
+| `chat_drafts` | [`ChatDraftModel`](../../../../apps/backend/asterism/domains/chat/draft_models.py) |
+| `chat_executions` | [`ChatExecutionModel`](../../../../apps/backend/asterism/domains/chat/execution_models.py) |
+| `chat_files` | [`ChatFileModel`](../../../../apps/backend/asterism/domains/chat/models.py) |
+| `chat_send_receipts` | [`ChatSendReceiptModel`](../../../../apps/backend/asterism/domains/chat/draft_models.py) |
+| `chats` | [`ChatModel`](../../../../apps/backend/asterism/domains/chat/models.py) |
+| `messages` | [`MessageModel`](../../../../apps/backend/asterism/domains/chat/models.py) |

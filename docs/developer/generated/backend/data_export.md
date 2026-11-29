@@ -67,3 +67,26 @@ flowchart LR
 | [`schemas.py`](../../../../apps/backend/asterism/domains/data_export/schemas.py) | Wire shapes for Download my data. |
 | [`service.py`](../../../../apps/backend/asterism/domains/data_export/service.py) | Request, build, expire and download a person's data archive (US-86.8, ADR-0076). |
 | [`storage.py`](../../../../apps/backend/asterism/domains/data_export/storage.py) | Where archives live, the build queue, and removing an account's archives. |
+
+## Data model
+
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  data_exports {
+    string user_id FK
+    string status
+    integer requested_at
+    integer completed_at
+    integer expires_at
+    integer size_bytes
+    string error
+    uuid id PK
+  }
+  users ||--o{ data_exports : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `data_exports` | [`DataExportModel`](../../../../apps/backend/asterism/domains/data_export/models.py) |

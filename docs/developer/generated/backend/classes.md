@@ -50,3 +50,64 @@ flowchart LR
 | [`router.py`](../../../../apps/backend/asterism/domains/classes/router.py) | HTTP surface for educator access and classes. |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/classes/schemas.py) | Wire schemas. Student views never hold join codes or rosters. |
 | [`service.py`](../../../../apps/backend/asterism/domains/classes/service.py) | Class lifecycle and membership. |
+
+## Data model
+
+This domain owns 4 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  class_invites {
+    uuid class_id FK
+    string token_hash UK
+    string label
+    integer expires_at
+    integer revoked_at
+    integer redeemed_at
+    string redeemed_by FK
+    text redeemed_name
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  class_members {
+    uuid class_id PK, FK
+    string user_id PK, FK
+    integer removed_at
+    boolean insights_consent
+    integer created_at
+    integer updated_at
+  }
+  classes {
+    string educator_id FK
+    string name
+    text description
+    string join_code UK
+    boolean join_enabled
+    json allowed_modes
+    boolean answer_reveal
+    boolean memory_enabled
+    boolean study_chat_enabled
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  educator_requests {
+    string user_id PK, FK
+    integer created_at
+    integer updated_at
+  }
+  classes ||--o{ class_invites : "class_id"
+  users |o--o{ class_invites : "redeemed_by"
+  classes ||--o{ class_members : "class_id"
+  users ||--o{ class_members : "user_id"
+  users ||--o{ classes : "educator_id"
+  users ||--o{ educator_requests : "user_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `class_invites` | [`ClassInviteModel`](../../../../apps/backend/asterism/domains/classes/models.py) |
+| `class_members` | [`ClassMemberModel`](../../../../apps/backend/asterism/domains/classes/models.py) |
+| `classes` | [`ClassModel`](../../../../apps/backend/asterism/domains/classes/models.py) |
+| `educator_requests` | [`EducatorRequestModel`](../../../../apps/backend/asterism/domains/classes/models.py) |

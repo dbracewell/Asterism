@@ -65,3 +65,7 @@ flowchart LR
 | [`selection.py`](../../../../apps/backend/asterism/domains/llm/selection.py) | A model the caller chose for a one-off internal pass (study tools, verification). |
 | [`token_counting.py`](../../../../apps/backend/asterism/domains/llm/token_counting.py) | Token estimation for pre-request context-window protection. |
 | [`typedefs.py`](../../../../apps/backend/asterism/domains/llm/typedefs.py) | Shared type aliases for the LLM domain. |
+
+## Data model
+
+This domain owns no tables.

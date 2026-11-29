@@ -71,3 +71,60 @@ flowchart LR
 | [`router.py`](../../../../apps/backend/asterism/domains/courses/router.py) | HTTP surface for course packs: educators publish, students add and update. |
 | [`schemas.py`](../../../../apps/backend/asterism/domains/courses/schemas.py) | Wire schemas for course packs. Students never see the educator's record IDs. |
 | [`storage.py`](../../../../apps/backend/asterism/domains/courses/storage.py) | Course file bytes, kept in the educator's file-store shard. |
+
+## Data model
+
+This domain owns 4 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `classes` ([classes](classes.md)), `projects` ([projects](projects.md)), `users` ([user](user.md)).
+
+```mermaid
+erDiagram
+  course_copies {
+    uuid class_id PK, FK
+    string user_id PK, FK
+    uuid version_id FK
+    uuid project_id FK
+    integer created_at
+    integer updated_at
+  }
+  course_copy_items {
+    uuid class_id PK, FK
+    string user_id PK, FK
+    enum item_type PK
+    string item_key PK
+    uuid record_id
+    string sha256
+  }
+  course_files {
+    uuid version_id FK
+    string name
+    string sha256
+    integer size
+    text storage_key
+    uuid id PK
+  }
+  course_versions {
+    uuid class_id FK
+    integer number
+    text note
+    text manifest
+    text models
+    uuid id PK
+    integer created_at
+    integer updated_at
+  }
+  classes ||--o{ course_copies : "class_id"
+  projects |o--o{ course_copies : "project_id"
+  users ||--o{ course_copies : "user_id"
+  course_versions ||--o{ course_copies : "version_id"
+  course_copies ||--o{ course_copy_items : "class_id"
+  course_copies ||--o{ course_copy_items : "user_id"
+  course_versions ||--o{ course_files : "version_id"
+  classes ||--o{ course_versions : "class_id"
+```
+
+| Table | Model |
+| --- | --- |
+| `course_copies` | [`CourseCopyModel`](../../../../apps/backend/asterism/domains/courses/models.py) |
+| `course_copy_items` | [`CourseCopyItemModel`](../../../../apps/backend/asterism/domains/courses/models.py) |
+| `course_files` | [`CourseFileModel`](../../../../apps/backend/asterism/domains/courses/models.py) |
+| `course_versions` | [`CourseVersionModel`](../../../../apps/backend/asterism/domains/courses/models.py) |

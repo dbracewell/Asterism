@@ -37,7 +37,7 @@ sequenceDiagram
     REST->>DB: One transaction: message, file references, receipt
     REST-->>Browser: The accepted chat and message
     Browser->>Socket: Open /chat/stream/{chat_id}?token=…
-    Socket->>Job: Attach; start the pending turn if idle
+    Socket->>Job: Attach, then start the pending turn if idle
     Job->>DB: Record what this run may use, before calling the model
     Job->>Agent: Run with that recorded context
     Agent-->>Job: Text, tool calls, sub-agent events, usage

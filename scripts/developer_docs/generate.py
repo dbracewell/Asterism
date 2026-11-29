@@ -1,12 +1,16 @@
 """Generate the code maps in docs/developer/generated/ from the source tree.
 
 Run `pnpm docs:generate` to rewrite them, or `pnpm docs:check` (which passes
---check) to fail when they're stale. Standard library only: the backend is read
-with `ast`, never imported, so this needs no backend dependencies or settings.
+--check) to fail when they're stale.
 
 The pages hold only what changes when the structure changes (modules, their
-docstrings, and dependencies between layers, domains and features), not line
-counts or function lists, so ordinary edits don't make them stale.
+docstrings, dependencies between layers, domains and features, and the database
+schema), not line counts or function lists, so ordinary edits don't make them
+stale.
+
+Most of the backend is read with `ast`. The data model is read from SQLAlchemy's
+metadata, so the generator runs in the backend environment (`uv run --project
+apps/backend`, with the test configuration profile), as the pnpm scripts do.
 """
 
 from __future__ import annotations
@@ -133,8 +137,145 @@ def scan_backend() -> tuple[dict[str, Domain], dict[str, set[str]], dict[str, st
     return domains, layer_edges, layer_docs
 
 
+# --- data model --------------------------------------------------------------
+
+
+@dataclass
+class TableInfo:
+    name: str
+    owner: str
+    model: str
+    module: str
+    columns: list[tuple[str, str, str]]  # (type, name, keys)
+    references: list[tuple[str, str, bool]]  # (column, referenced table, nullable)
+
+
+def scan_tables() -> dict[str, TableInfo]:
+    """Every table in ``Base.metadata``, with the domain whose model maps it."""
+    import asterism.db.model_registry  # noqa: F401  (registers every model)
+    from asterism.db.base_model import Base
+    from sqlalchemy import Enum
+
+    owners: dict[str, tuple[str, str, str]] = {}
+    for mapper in sorted(Base.registry.mappers, key=lambda m: (m.class_.__module__, m.class_.__name__)):
+        if mapper.inherits is not None and mapper.local_table is mapper.inherits.local_table:
+            continue  # single-table inheritance: the base class owns the table
+        module = mapper.class_.__module__
+        owner = domain_of(module) or top_of(module) or module
+        owners.setdefault(mapper.local_table.name, (owner, mapper.class_.__name__, module))
+
+    tables: dict[str, TableInfo] = {}
+    for table in sorted(Base.metadata.tables.values(), key=lambda t: t.name):
+        owner, model, module = owners.get(table.name, ("unmapped", "", ""))
+        unique = {
+            c.name
+            for constraint in table.constraints
+            if type(constraint).__name__ == "UniqueConstraint"
+            for c in constraint.columns
+            if len(constraint.columns) == 1
+        }
+        columns = []
+        for column in table.columns:
+            keys = [
+                key
+                for key, on in (
+                    ("PK", column.primary_key),
+                    ("FK", bool(column.foreign_keys)),
+                    ("UK", column.unique or column.name in unique),
+                )
+                if on
+            ]
+            kind = "enum" if isinstance(column.type, Enum) else type(column.type).__name__.lower()
+            columns.append((re.sub(r"[^a-z0-9_]", "_", kind), column.name, ", ".join(keys)))
+        references = sorted(
+            (fk.parent.name, fk.column.table.name, bool(fk.parent.nullable)) for fk in table.foreign_keys
+        )
+        tables[table.name] = TableInfo(table.name, owner, model, module, columns, references)
+    return tables
+
+
+def model_file(table: TableInfo) -> str:
+    """A link from a domain page to the module that defines the table's model."""
+    return rel(PACKAGE.parent / (table.module.replace(".", "/") + ".py"), OUT / "backend")
+
+
+def er_diagram(own: list[TableInfo]) -> str:
+    lines = ["```mermaid", "erDiagram"]
+    for table in own:
+        lines.append(f"  {table.name} {{")
+        for kind, name, keys in table.columns:
+            lines.append(f"    {kind} {name}{' ' + keys if keys else ''}")
+        lines.append("  }")
+    for table in own:
+        for column, parent, nullable in table.references:
+            lines.append(f'  {parent} {"|o" if nullable else "||"}--o{{ {table.name} : "{column}"')
+    lines.append("```")
+    return "\n".join(lines)
+
+
+def data_model(pages: dict[str, str], extra: dict[str, list[str]], domain_names: list[str]) -> None:
+    tables = scan_tables()
+    by_owner: dict[str, list[TableInfo]] = defaultdict(list)
+    for table in tables.values():
+        by_owner[table.owner].append(table)
+    for name in domain_names:
+        own = by_owner.get(name, [])
+        if not own:
+            extra[name] += ["## Data model", "This domain owns no tables."]
+            continue
+        foreign = sorted({p for t in own for _, p, _ in t.references if tables[p].owner != name})
+        note = (
+            "Tables owned by other domains are drawn as empty boxes: "
+            + ", ".join(f"`{p}` ([{tables[p].owner}]({tables[p].owner}.md))" for p in foreign)
+            + "."
+            if foreign
+            else "It has no foreign keys to other domains' tables."
+        )
+        rows = "\n".join(f"| `{t.name}` | [`{t.model}`]({model_file(t)}) |" for t in own)
+        extra[name] += [
+            "## Data model",
+            f"This domain owns {len(own)} table{'s' if len(own) != 1 else ''}. "
+            "Each line joins a referenced table (one end) to the table holding the foreign key (many end), "
+            "labelled with that column; a circle on the one end means the column is nullable. " + note,
+            er_diagram(own),
+            "| Table | Model |\n| --- | --- |\n" + rows,
+        ]
+
+    here = OUT
+    owner_rows = "\n".join(
+        f"| {f'[{owner}](backend/{owner}.md)' if owner in domain_names else f'`{owner}`'} | "
+        f"{', '.join(f'`{t.name}`' for t in by_owner[owner])} |"
+        for owner in sorted(by_owner)
+    )
+    cross = sorted(
+        {(t.owner, tables[p].owner) for t in tables.values() for _, p, _ in t.references if tables[p].owner != t.owner}
+    )
+    graph = ["```mermaid", "flowchart LR"]
+    graph += [f"  {node_id('d_', a)}[{a}] --> {node_id('d_', b)}[{b}]" for a, b in cross]
+    graph.append("```")
+    pages["data-model.md"] = page(
+        "Data model",
+        f"The backend database has {len(tables)} tables, defined as SQLAlchemy models in each domain's "
+        f"`models.py` and registered in [`db/model_registry.py`]({rel(PACKAGE / 'db' / 'model_registry.py', here)}). "
+        "Schema changes ship as Alembic migrations in "
+        f"[`db/migrations/versions/`]({rel(PACKAGE / 'db' / 'migrations' / 'versions', here)}) "
+        "([ADR-0069](../../adr/0069-versioned-schema-migrations.md)). "
+        "Each domain page draws its own tables as an ER diagram.",
+        "Better Auth keeps its own tables (`user`, `session`, `account`, `verification`, and `jwks` for the "
+        "JWT plugin) in a separate SQLite database that the frontend owns and migrates. The backend's `users` "
+        "table holds a display copy of each identity ([ADR-0057](../../adr/0057-user-identity-copy.md)).",
+        "## Tables by domain",
+        "| Domain | Tables |\n| --- | --- |\n" + owner_rows,
+        "## Foreign keys between domains",
+        "An arrow means a table in the domain at its tail has a foreign key to a table in the domain at its head.",
+        "\n".join(graph),
+    )
+
+
 def backend_pages(pages: dict[str, str]) -> None:
     domains, layer_edges, layer_docs = scan_backend()
+    extra: dict[str, list[str]] = defaultdict(list)
+    data_model(pages, extra, list(domains))
     used_by: dict[str, set[str]] = defaultdict(set)
     for domain in domains.values():
         for target in domain.depends_on:
@@ -199,6 +340,7 @@ def backend_pages(pages: dict[str, str]) -> None:
             "**Used by:**\n\n" + bullet_links(sorted(used_by[d.name]), lambda x: f"{x}.md"),
             "## Modules",
             "| Module | Summary (first paragraph of its docstring) |\n| --- | --- |\n" + rows,
+            *extra[d.name],
         )
 
 
