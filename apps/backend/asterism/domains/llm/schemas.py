@@ -158,13 +158,6 @@ class ToolCall(BaseModel):
     type: Literal["function"] = "function"
 
 
-@dataclass(frozen=True)
-class ArgDesc:
-    """Single-field argument description. Currently unused."""
-
-    description: str
-
-
 def unique_tool_call_ids(calls: list[ToolCall]) -> list[ToolCall]:
     """Give repeated or blank call ids a unique suffix (US-113.3).
 

@@ -23,15 +23,10 @@ Learner = tuple[str, uuid.UUID]
 LEARNER_BATCH = 500
 
 
-async def scores_by_cited_file(*, user_id: str, project_id: uuid.UUID, session: AsyncSession) -> dict[uuid.UUID, float]:
-    """The learner's mean latest score over practiced items citing each file."""
-    return (await learners_scores_by_cited_file([(user_id, project_id)], session)).get((user_id, project_id), {})
-
-
 async def learners_scores_by_cited_file(
     learners: Sequence[Learner], session: AsyncSession
 ) -> dict[Learner, dict[uuid.UUID, float]]:
-    """Each learner's :func:`scores_by_cited_file` in their project, in three queries per batch of learners."""
+    """Each learner's per-file scores in their project, in three queries per batch of learners."""
     now = clock.now_seconds()
     result: dict[Learner, dict[uuid.UUID, float]] = {}
     for batch in batched(dict.fromkeys(learners), LEARNER_BATCH):

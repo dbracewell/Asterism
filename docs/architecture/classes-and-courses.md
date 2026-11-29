@@ -189,8 +189,9 @@ revealing any one student ([ADR-0056](../adr/0056-class-insights.md)).
 - **Never returned:** chat content, card or question text, answers, timings, or any
   per-student figure.
 
-The study domain publishes one reader for this, `scores_by_cited_file`, which
-returns one learner's scores per file and is called only by the insights aggregate.
+The study domain publishes one reader for this, `learners_scores_by_cited_file`,
+which returns each learner's scores per file and is called only by the insights
+aggregate.
 
 Thresholds and rounding make inference coarse but can't rule it out: an educator
 watching the numbers as one known student opts in could learn something. The consent

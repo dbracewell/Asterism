@@ -305,11 +305,6 @@ class Message(LLMMessage):
     comparison_label: str | None = None
 
 
-class MessageList(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    messages: list[Message]
-
-
 class MessageForkRequest(BaseModel):
     """Fork a recorded run at one delegation with run-only sub-agent instructions."""
 

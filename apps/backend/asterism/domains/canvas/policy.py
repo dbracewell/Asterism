@@ -4,7 +4,7 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from asterism.core.exceptions import BadDataException, NotFoundException
+from asterism.core.exceptions import BadDataException
 from asterism.domains.settings.models import ApplicationSettingsModel
 from asterism.domains.settings.service import get_user_setting, upsert_app_setting
 
@@ -45,14 +45,3 @@ async def canvas_available(user_id: str, chat_id: uuid.UUID, session: AsyncSessi
 async def require_canvas(user_id: str, chat_id: uuid.UUID, session: AsyncSession) -> None:
     if not await canvas_available(user_id, chat_id, session):
         raise BadDataException("Canvas is turned off for this chat")
-
-
-async def require_owned_chat(user_id: str, chat_id: uuid.UUID, session: AsyncSession) -> None:
-    from asterism.domains.chat.models import ChatModel
-    from asterism.domains.chat.queries import select_owned_chats
-
-    found = await session.scalar(
-        select_owned_chats(user_id=user_id).with_only_columns(ChatModel.id).where(ChatModel.id == chat_id)
-    )
-    if found is None:
-        raise NotFoundException("Chat not found")

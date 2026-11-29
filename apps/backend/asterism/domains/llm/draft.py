@@ -20,15 +20,6 @@ from .metering import meter_for, metered
 from .schemas import ChatCompletionParams, LLMClientProtocol, LLMMessage
 
 
-class NoModelDefinedException(Exception):
-    """Raised when no draft model is configured. Currently never raised —
-    settings resolution surfaces ``NotFoundException``/``BadDataException``
-    instead."""
-
-    def __init__(self, message: str = "No draft model defined."):
-        super().__init__(message)
-
-
 class DraftModel:
     """Lazy, cached client for the configured draft model (see module docstring).
 

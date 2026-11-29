@@ -42,10 +42,6 @@ class KnowledgeIngestionError(RuntimeError):
     """A document could not safely be made searchable."""
 
 
-class KnowledgeArtifactError(RuntimeError):
-    """A source file could not be read well enough to derive knowledge from it."""
-
-
 async def sync_captioning_extraction(
     *,
     artifact: FileKnowledgeArtifactModel,

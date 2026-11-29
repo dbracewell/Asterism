@@ -10,7 +10,7 @@ Logs name ids, never text: a memory may be sensitive.
 import uuid
 from dataclasses import dataclass
 
-from sqlalchemy import select, update
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from asterism.common.log import get_logger
@@ -222,14 +222,3 @@ async def dismiss_proposal(user_id: str, proposal_id: uuid.UUID, session: AsyncS
     await session.commit()
     logger.info(f"Dismissed memory proposal {row.id} for user {user_id}")
     return to_proposal(row)
-
-
-async def proposal_events(user_id: str, session: AsyncSession) -> list[MemoryProposalEventModel]:
-    """The owner's audit events, oldest first."""
-    return list(
-        await session.scalars(
-            select(MemoryProposalEventModel)
-            .where(MemoryProposalEventModel.user_id == user_id)
-            .order_by(MemoryProposalEventModel.created_at, MemoryProposalEventModel.id)
-        )
-    )

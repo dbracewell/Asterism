@@ -363,10 +363,6 @@ class StudyNoteModel(Base, UuidPrimaryKeyMixin, TimestampMixin):
     )
 
 
-STUDY_PROPOSAL_KINDS = ("deck", "quiz")
-STUDY_PROPOSAL_STATUSES = ("pending", "saved", "dismissed")
-
-
 class StudyProposalModel(Base, UuidPrimaryKeyMixin):
     """A deck or quiz the assistant drafted in a project chat (EPIC-98, ADR-0080).
 
