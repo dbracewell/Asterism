@@ -4,7 +4,7 @@
 
 Readiness and the admin status view (US-86.6, ADR-0074).
 
-Code: [`apps/backend/asterism/domains/status/`](../../../../apps/backend/asterism/domains/status). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/status/`](../../../../apps/backend/asterism/domains/status). Shared layers it imports: `core`, `db`, `common`. Part of: [Status and operations](../features.md#status-and-operations). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 

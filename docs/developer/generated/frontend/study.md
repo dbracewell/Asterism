@@ -2,7 +2,7 @@
 
 # Frontend feature: study
 
-Code: [`apps/frontend/src/features/study/`](../../../../apps/frontend/src/features/study). Shared folders it imports: `components`, `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/study/`](../../../../apps/frontend/src/features/study). Shared folders it imports: `components`, `lib`. Part of: [Study tools](../features.md#study-tools). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

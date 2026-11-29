@@ -2,7 +2,7 @@
 
 # Frontend feature: files
 
-Code: [`apps/frontend/src/features/files/`](../../../../apps/frontend/src/features/files). Shared folders it imports: `components`, `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/files/`](../../../../apps/frontend/src/features/files). Shared folders it imports: `components`, `lib`. Part of: [Files and knowledge](../features.md#files-and-knowledge). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

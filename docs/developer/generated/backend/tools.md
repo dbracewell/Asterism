@@ -4,7 +4,7 @@
 
 Tool domain: policy catalog, execution context, registry, and builtin tools.
 
-Code: [`apps/backend/asterism/domains/tools/`](../../../../apps/backend/asterism/domains/tools). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/tools/`](../../../../apps/backend/asterism/domains/tools). Shared layers it imports: `core`, `db`, `common`. Part of: [Tools and components](../features.md#tools-and-components). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 

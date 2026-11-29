@@ -2,7 +2,7 @@
 
 # Frontend feature: auth
 
-Code: [`apps/frontend/src/features/auth/`](../../../../apps/frontend/src/features/auth). Shared folders it imports: `components`, `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/auth/`](../../../../apps/frontend/src/features/auth). Shared folders it imports: `components`, `lib`. Part of: [Accounts and groups](../features.md#accounts-and-groups). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

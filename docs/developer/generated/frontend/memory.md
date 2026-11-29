@@ -2,7 +2,7 @@
 
 # Frontend feature: memory
 
-Code: [`apps/frontend/src/features/memory/`](../../../../apps/frontend/src/features/memory). Shared folders it imports: `components`, `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/memory/`](../../../../apps/frontend/src/features/memory). Shared folders it imports: `components`, `lib`. Part of: [Long term memory](../features.md#long-term-memory). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

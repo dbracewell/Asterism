@@ -4,7 +4,7 @@
 
 Chats: accepting messages, branches, the WebSocket stream, the orchestrator that runs each turn, attachments, compaction, verification and chat search.
 
-Code: [`apps/backend/asterism/domains/chat/`](../../../../apps/backend/asterism/domains/chat). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/chat/`](../../../../apps/backend/asterism/domains/chat). Shared layers it imports: `core`, `db`, `common`. Part of: [Chat and streaming](../features.md#chat-and-streaming). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -169,7 +169,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 8 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `agent_profiles` ([agent](agent.md)), `projects` ([projects](projects.md)), `user_files` ([files](files.md)), `users` ([user](user.md)).
+This domain owns 8 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `agent_profiles` ([agent](agent.md)), `projects` ([projects](projects.md)), `user_files` ([files](files.md)), `users` ([user](user.md)).
 
 ```mermaid
 erDiagram

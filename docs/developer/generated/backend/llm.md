@@ -4,7 +4,7 @@
 
 LLM domain: provider-agnostic chat-completion clients and wire types.
 
-Code: [`apps/backend/asterism/domains/llm/`](../../../../apps/backend/asterism/domains/llm). Shared layers it imports: `core`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/llm/`](../../../../apps/backend/asterism/domains/llm). Shared layers it imports: `core`, `common`. Part of: [Models and providers](../features.md#models-and-providers). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 

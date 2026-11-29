@@ -2,7 +2,7 @@
 
 # Frontend feature: chatgpt
 
-Code: [`apps/frontend/src/features/chatgpt/`](../../../../apps/frontend/src/features/chatgpt). Shared folders it imports: `components`, `lib`, `hooks`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/chatgpt/`](../../../../apps/frontend/src/features/chatgpt). Shared folders it imports: `components`, `lib`, `hooks`. Part of: [Models and providers](../features.md#models-and-providers). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

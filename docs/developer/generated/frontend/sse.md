@@ -2,7 +2,7 @@
 
 # Frontend feature: sse
 
-Code: [`apps/frontend/src/features/sse/`](../../../../apps/frontend/src/features/sse). Shared folders it imports: `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/sse/`](../../../../apps/frontend/src/features/sse). Shared folders it imports: `lib`. Part of: [App shell](../features.md#app-shell). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

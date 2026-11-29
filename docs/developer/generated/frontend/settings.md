@@ -2,7 +2,7 @@
 
 # Frontend feature: settings
 
-Code: [`apps/frontend/src/features/settings/`](../../../../apps/frontend/src/features/settings). Shared folders it imports: `components`, `lib`, `hooks`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/settings/`](../../../../apps/frontend/src/features/settings). Shared folders it imports: `components`, `lib`, `hooks`. Part of: [Settings and availability](../features.md#settings-and-availability). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

@@ -2,7 +2,7 @@
 
 # Frontend feature: availability
 
-Code: [`apps/frontend/src/features/availability/`](../../../../apps/frontend/src/features/availability). Shared folders it imports: `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/availability/`](../../../../apps/frontend/src/features/availability). Shared folders it imports: `lib`. Part of: [Settings and availability](../features.md#settings-and-availability). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

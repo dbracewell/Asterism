@@ -8,22 +8,29 @@ a guide explains what a part of the system does and the rules it keeps, and
 these pages show which code does it.
 
 Most of these pages are generated from the source, so they stay true as the
-code changes. Don't edit anything under `generated/` by hand.
+code changes. Don't edit anything under `generated/` by hand. The one
+hand-kept input is [`features.yml`](features.yml), the feature map; the check
+fails when it names something that doesn't exist or leaves a backend domain or
+frontend feature out.
 
 ## Where to start
 
-1. [Backend module map](generated/backend.md): the five layers of the
+1. [Feature map](generated/features.md): each product feature with its
+   architecture guides, ADRs, the backend domains and frontend features that
+   implement it, and the files to read first. Start here if you know what you
+   want to change but not where it lives.
+2. [Backend module map](generated/backend.md): the five layers of the
    `asterism` package, how they depend on each other, and a table of the 30
    domains with what each owns, what it imports and what imports it.
-2. [Frontend module map](generated/frontend.md): the top-level folders,
+3. [Frontend module map](generated/frontend.md): the top-level folders,
    every screen with the features its page uses, and how the 21 features
    depend on each other.
-3. [Data model](generated/data-model.md): which domain owns each of the
+4. [Data model](generated/data-model.md): which domain owns each of the
    backend's tables, and the foreign keys between domains.
-4. [API map](generated/api.md): the backend's routes by domain and access
+5. [API map](generated/api.md): the backend's routes by domain and access
    level, and the operations no frontend code calls through the generated
    client.
-5. One page per [backend domain](generated/backend.md#domains) or
+6. One page per [backend domain](generated/backend.md#domains) or
    [frontend feature](generated/frontend.md#features): its dependency graph,
    its modules or files with a one-line summary of each, and the API routes it
    serves or calls (with their callers or owning domain). A backend domain page

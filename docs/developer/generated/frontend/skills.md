@@ -2,7 +2,7 @@
 
 # Frontend feature: skills
 
-Code: [`apps/frontend/src/features/skills/`](../../../../apps/frontend/src/features/skills). Shared folders it imports: `components`, `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/skills/`](../../../../apps/frontend/src/features/skills). Shared folders it imports: `components`, `lib`. Part of: [Skills](../features.md#skills). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

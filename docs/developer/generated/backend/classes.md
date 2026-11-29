@@ -4,7 +4,7 @@
 
 Classes: educator-run groups that students join with a code (EPIC-60).
 
-Code: [`apps/backend/asterism/domains/classes/`](../../../../apps/backend/asterism/domains/classes). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/classes/`](../../../../apps/backend/asterism/domains/classes). Shared layers it imports: `core`, `db`, `common`. Part of: [Classes and courses](../features.md#classes-and-courses). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -53,7 +53,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 4 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+This domain owns 4 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
 
 ```mermaid
 erDiagram

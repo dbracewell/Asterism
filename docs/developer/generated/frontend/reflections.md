@@ -2,7 +2,7 @@
 
 # Frontend feature: reflections
 
-Code: [`apps/frontend/src/features/reflections/`](../../../../apps/frontend/src/features/reflections). Shared folders it imports: `components`, `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/reflections/`](../../../../apps/frontend/src/features/reflections). Shared folders it imports: `components`, `lib`. Part of: [Reflections](../features.md#reflections). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

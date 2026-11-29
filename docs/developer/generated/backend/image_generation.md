@@ -4,7 +4,7 @@
 
 Image generation: the admin policy, the prompt safety check, and the ComfyUI, local and ONNX providers behind the internal generate_image tool (ADR-0064).
 
-Code: [`apps/backend/asterism/domains/image_generation/`](../../../../apps/backend/asterism/domains/image_generation). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/image_generation/`](../../../../apps/backend/asterism/domains/image_generation). Shared layers it imports: `core`, `db`, `common`. Part of: [Image generation](../features.md#image-generation). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -98,7 +98,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chats` ([chat](chat.md)), `users` ([user](user.md)).
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chats` ([chat](chat.md)), `users` ([user](user.md)).
 
 ```mermaid
 erDiagram

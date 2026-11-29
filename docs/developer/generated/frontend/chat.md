@@ -2,7 +2,7 @@
 
 # Frontend feature: chat
 
-Code: [`apps/frontend/src/features/chat/`](../../../../apps/frontend/src/features/chat). Shared folders it imports: `components`, `lib`, `hooks`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/chat/`](../../../../apps/frontend/src/features/chat). Shared folders it imports: `components`, `lib`, `hooks`. Part of: [Chat and streaming](../features.md#chat-and-streaming). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

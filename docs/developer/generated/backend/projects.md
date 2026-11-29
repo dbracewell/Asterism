@@ -4,7 +4,7 @@
 
 Projects: owned workspaces with files, goals, areas and selected sub-agents, and the file scope their chats inherit.
 
-Code: [`apps/backend/asterism/domains/projects/`](../../../../apps/backend/asterism/domains/projects). Shared layers it imports: `core`, `db`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/projects/`](../../../../apps/backend/asterism/domains/projects). Shared layers it imports: `core`, `db`. Part of: [Projects](../features.md#projects). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -68,7 +68,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 3 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `agent_profiles` ([agent](agent.md)), `user_files` ([files](files.md)), `users` ([user](user.md)).
+This domain owns 3 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `agent_profiles` ([agent](agent.md)), `user_files` ([files](files.md)), `users` ([user](user.md)).
 
 ```mermaid
 erDiagram

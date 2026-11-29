@@ -2,7 +2,7 @@
 
 # Frontend feature: dashboard
 
-Code: [`apps/frontend/src/features/dashboard/`](../../../../apps/frontend/src/features/dashboard). Shared folders it imports: `components`, `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/dashboard/`](../../../../apps/frontend/src/features/dashboard). Shared folders it imports: `components`, `lib`. Part of: [App shell](../features.md#app-shell). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

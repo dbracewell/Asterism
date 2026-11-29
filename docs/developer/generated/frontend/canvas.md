@@ -2,7 +2,7 @@
 
 # Frontend feature: canvas
 
-Code: [`apps/frontend/src/features/canvas/`](../../../../apps/frontend/src/features/canvas). Shared folders it imports: `components`, `lib`, `hooks`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/canvas/`](../../../../apps/frontend/src/features/canvas). Shared folders it imports: `components`, `lib`, `hooks`. Part of: [Canvas](../features.md#canvas). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
