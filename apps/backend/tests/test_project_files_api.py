@@ -144,9 +144,9 @@ async def test_listing_pagination_search_owner_auth_validation_and_deletion_clea
         source_path = get_file_store().local_path("a", source.storage_key)
     download = await client.get(f"/files/{files[0]['filename']}", headers=auth())
     assert download.content == b"original bytes"
-    deletion = await client.delete(f"/files/{files[0]['filename']}", headers=auth())
+    deletion = await client.request("DELETE", "/files/", json=[files[0]["filename"]], headers=auth())
     assert deletion.status_code == 200
-    assert len(deletion.json()["projects"]) == 2
+    assert len(deletion.json()["files"][0]["projects"]) == 2
     assert not source_path.exists()
     for project in (first, second):
         assert (await client.get(f"/projects/{project['id']}", headers=auth())).json()["context_revision"] == 3

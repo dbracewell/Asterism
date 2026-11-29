@@ -242,7 +242,7 @@ async def test_every_caller_lists_frameworks_and_none_can_write_them(templates_a
         body = listing.json()
         assert body["version"] == catalog.CATALOG_VERSION
         assert [item["id"] for item in body["items"]] == list(catalog.FRAMEWORKS)
-    one = (await client.get(BASE + "frameworks/co-star", headers=auth())).json()
+    one = next(item for item in body["items"] if item["id"] == "co-star")
     assert one["name"] == "CO-STAR" and one["revision"] == 2
     assert {field["key"] for field in one["document"]["fields"]} == {
         "context",
@@ -252,11 +252,11 @@ async def test_every_caller_lists_frameworks_and_none_can_write_them(templates_a
         "audience",
         "response",
     }
-    assert (await client.get(BASE + "frameworks/missing", headers=auth())).status_code == 404
     for method in ["put", "patch", "delete", "post"]:
         kwargs = {} if method == "delete" else {"json": {"document": document(), "expected_revision": 1}}
         response = await getattr(client, method)(BASE + "frameworks/rtf", headers=auth("admin"), **kwargs)
-        assert response.status_code == 405, (method, response.status_code)
+        # No route writes a framework: the path answers 404 (no such route) for every method.
+        assert response.status_code == 404, (method, response.status_code)
     assert (await client.post(BASE + "frameworks", headers=auth("admin"), json={})).status_code == 405
     # A framework duplicated into a template is an independent owned copy.
     copied = await client.post(BASE, headers=auth(), json={"document": one["document"]})
@@ -266,7 +266,8 @@ async def test_every_caller_lists_frameworks_and_none_can_write_them(templates_a
     assert (
         await client.put(path, headers=auth(), json={"document": edited, "expected_revision": 1})
     ).status_code == 200
-    assert (await client.get(BASE + "frameworks/co-star", headers=auth())).json() == one
+    listed = (await client.get(BASE + "frameworks", headers=auth())).json()["items"]
+    assert next(item for item in listed if item["id"] == "co-star") == one
 
 
 # --- Owner-scoped CRUD -----------------------------------------------------

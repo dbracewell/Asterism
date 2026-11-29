@@ -58,7 +58,6 @@ def attempts(project_id, revision, agent_id, agent_revision, file_id, filename):
             {"expected_revision": agent_revision, "system_prompt": "Give answers."},
         ),
         ("DELETE", f"/agents/sub-agents/{agent_id}", None),
-        ("DELETE", f"/files/{filename}", None),
         ("DELETE", "/files/", [filename]),
     ]
 
@@ -123,7 +122,7 @@ async def test_the_students_own_records_stay_editable(course):
     )
     assert response.status_code == 200, response.text
     assert (await send(client, "DELETE", agent_url, None)).status_code == 200
-    assert (await send(client, "DELETE", f"/files/{file['filename']}", None)).status_code == 200
+    assert (await send(client, "DELETE", "/files/", [file["filename"]])).status_code == 200
 
 
 async def test_the_course_update_still_replaces_locked_records(course):
@@ -154,7 +153,7 @@ async def test_deleting_the_project_leaves_the_course_and_releases_the_lock(cour
     assert response.status_code == 200, response.text
     # The rest of the copy is the student's own now; adding the course again re-links it.
     assert (await send(client, "PUT", f"/agents/sub-agents/{agent.id}", sub_agent_payload())).status_code == 200
-    assert (await send(client, "DELETE", f"/files/{file.filename}", None)).status_code == 200
+    assert (await send(client, "DELETE", "/files/", [file.filename])).status_code == 200
 
 
 @pytest.mark.parametrize("ending", ["leave", "removed", "class deleted"])

@@ -198,12 +198,6 @@ class UpdateSettingValue(BaseModel):
     value: JsonValue
 
 
-class BulkUpdateSettingRequest(BaseModel):
-    """Payload for updating several settings at once, keyed by setting name."""
-
-    values: dict[str, JsonValue]
-
-
 # US-61.4: the first-chat tour is offered while this setting is unset; finishing
 # it records "completed" and skipping it records "dismissed". Deleting the
 # setting offers the tour again.

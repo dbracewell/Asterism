@@ -188,9 +188,8 @@ async def test_bundled_catalog_is_read_only(templates_api):
     catalog = (await client.get(f"{BASE}bundled", headers=auth())).json()
     assert catalog["version"] == 1
     assert [item["id"] for item in catalog["items"]] == ["argumentative-essay", "lab-report", "personal-narrative"]
-    one = await client.get(f"{BASE}bundled/lab-report", headers=auth())
-    assert one.status_code == 200 and one.json()["document"]["levels"][0] == "Exemplary"
-    assert (await client.get(f"{BASE}bundled/missing", headers=auth())).status_code == 404
+    lab_report = next(item for item in catalog["items"] if item["id"] == "lab-report")
+    assert lab_report["document"]["levels"][0] == "Exemplary"
     assert (await client.post(f"{BASE}bundled", headers=auth(), json={})).status_code == 405
 
 

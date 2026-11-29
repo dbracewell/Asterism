@@ -362,7 +362,7 @@ erDiagram
 
 ## API
 
-The 43 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+The 42 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
 
 | Method | Path | Operation | Access | Frontend callers |
 | --- | --- | --- | --- | --- |
@@ -375,7 +375,6 @@ The 43 routes this domain's routers serve, with the frontend code that calls eac
 | GET | `/chat/drafts/{draft_id}` | `chatDraftGetOne` | signed in | [chat](../frontend/chat.md) |
 | DELETE | `/chat/drafts/{draft_id}/files` | `chatDraftRemoveFiles` | signed in | [chat](../frontend/chat.md) |
 | POST | `/chat/drafts/{draft_id}/files` | `chatDraftAddFiles` | signed in | [chat](../frontend/chat.md) |
-| PUT | `/chat/drafts/{draft_id}/model` | `chatDraftModelUpdate` | signed in | — |
 | POST | `/chat/drafts/{draft_id}/uploads` | `chatDraftUpload` | signed in | [chat](../frontend/chat.md) |
 | GET | `/chat/mode-policy` | `chatModePolicyGet` | signed in | [chat](../frontend/chat.md) |
 | GET | `/chat/models` | `chatModelsList` | signed in | `app/`, [chat](../frontend/chat.md), [projects](../frontend/projects.md), [settings](../frontend/settings.md), [setup](../frontend/setup.md), [skills](../frontend/skills.md), [study](../frontend/study.md) |

@@ -124,7 +124,7 @@ erDiagram
 
 ## API
 
-The 8 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+The 7 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
 
 | Method | Path | Operation | Access | Frontend callers |
 | --- | --- | --- | --- | --- |
@@ -135,4 +135,3 @@ The 8 routes this domain's routers serve, with the frontend code that calls each
 | PUT | `/settings/app/captioning` | `appCaptioningUpdate` | admin | [settings](../frontend/settings.md) |
 | GET | `/settings/app/image-search/status` | `appImageSearchStatus` | admin | [settings](../frontend/settings.md) |
 | GET | `/settings/app/knowledge-embedding/status` | `appKnowledgeEmbeddingStatus` | admin | [settings](../frontend/settings.md) |
-| PUT | `/settings/app/knowledge-processing-profile` | `appKnowledgeProcessingProfileUpdate` | admin | — |

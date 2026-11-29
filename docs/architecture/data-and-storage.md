@@ -244,7 +244,7 @@ temporary copy there.
 
 `user_files` records each file's owner, safe and original names, type, SHA-256 hash
 and a bounded cache of its converted text. The API is `POST /files/`, `GET /files/`
-(paginated), `GET /files/{filename}` and `DELETE /files/{filename}`, all scoped to
+(paginated), `GET /files/{filename}` and `DELETE /files/` (a list of names), all scoped to
 the user.
 
 - **Uploads** sanitize names, refuse executable extensions and anything over the

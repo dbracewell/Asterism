@@ -38,8 +38,8 @@ async def test_restarting_clears_the_recorded_state(project_api):
     assert await tour_state(client) is None
 
     await client.put(TOUR, headers=auth(), json={"value": "dismissed"})
-    deleted = await client.delete(TOUR, headers=auth())
-    assert deleted.status_code == 200, deleted.text
+    cleared_again = await client.put(TOUR, headers=auth(), json={"value": None})
+    assert cleared_again.status_code == 200, cleared_again.text
     assert await tour_state(client) is None
 
 

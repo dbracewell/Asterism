@@ -70,7 +70,7 @@ async def test_deck_and_card_lifecycle(project_api):
     card = await create_card(client, project["id"], deck["id"])
     assert card["citations"] == []
     card_path = f"{deck_path}/cards/{card['id']}"
-    assert (await client.get(card_path, headers=auth())).json() == card
+    assert (await client.get(f"{deck_path}/cards", headers=auth())).json()["items"] == [card]
     assert (await client.get(deck_path, headers=auth())).json()["card_count"] == 1
 
     updated = await client.patch(card_path, headers=auth(), json={"back": "Adenosine triphosphate"})
@@ -92,7 +92,8 @@ async def test_deck_and_card_lifecycle(project_api):
     assert decks["items"][0]["card_count"] == 2
 
     assert (await client.delete(card_path, headers=auth())).status_code == 204
-    assert (await client.get(card_path, headers=auth())).status_code == 404
+    remaining = (await client.get(f"{deck_path}/cards", headers=auth())).json()["items"]
+    assert card["id"] not in {item["id"] for item in remaining}
     assert (await client.delete(deck_path, headers=auth())).status_code == 204
     assert (await client.get(deck_path, headers=auth())).status_code == 404
     assert (await client.get(decks_path(project["id"]), headers=auth())).json()["total"] == 0
@@ -141,7 +142,6 @@ async def test_foreign_and_missing_records_share_one_404(project_api):
             await not_found("DELETE", f"{path}/{deck['id']}", user="b"),
             await not_found("GET", f"{path}/{deck['id']}/cards", user="b"),
             await not_found("POST", f"{path}/{deck['id']}/cards", user="b", **card_body),
-            await not_found("GET", f"{path}/{deck['id']}/cards/{card['id']}", user="b"),
             await not_found("PATCH", f"{path}/{deck['id']}/cards/{card['id']}", user="b", **card_body),
             await not_found("DELETE", f"{path}/{deck['id']}/cards/{card['id']}", user="b"),
         ]
@@ -154,12 +154,13 @@ async def test_foreign_and_missing_records_share_one_404(project_api):
     assert wrong_project == await not_found("GET", f"{base}/{missing}")
     await not_found("GET", f"{base}/{other_deck['id']}")
     wrong_deck = f"{decks_path(other_project['id'])}/{other_deck['id']}/cards/{card['id']}"
-    assert await not_found("GET", wrong_deck) == await not_found("GET", f"{base}/{deck['id']}/cards/{missing}")
-    await not_found("PATCH", wrong_deck, **card_body)
+    assert await not_found("PATCH", wrong_deck, **card_body) == await not_found(
+        "PATCH", f"{base}/{deck['id']}/cards/{missing}", **card_body
+    )
     await not_found("DELETE", wrong_deck)
 
     # Nothing changed for the owner.
-    assert (await client.get(f"{base}/{deck['id']}/cards/{card['id']}", headers=auth())).json() == card
+    assert (await client.get(f"{base}/{deck['id']}/cards", headers=auth())).json()["items"] == [card]
 
 
 @pytest.mark.asyncio
@@ -257,10 +258,9 @@ async def test_citations_must_be_in_project_scope_and_track_live_membership(proj
     async with sessions() as session:
         await session.execute(delete(ProjectFileModel).where(ProjectFileModel.file_id == uuid.UUID(member)))
         await session.commit()
-    stored = (await client.get(f"{cards_path}/{card['id']}", headers=auth())).json()
-    assert stored["citations"] == [{**citation, "available": False, "file_name": None}]
     listed = (await client.get(cards_path, headers=auth())).json()["items"][0]
-    assert listed["citations"] == stored["citations"]
+    assert listed["id"] == card["id"]
+    assert listed["citations"] == [{**citation, "available": False, "file_name": None}]
 
     cleared = await client.patch(f"{cards_path}/{card['id']}", headers=auth(), json={"citations": []})
     assert cleared.json()["citations"] == []

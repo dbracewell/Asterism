@@ -10,9 +10,6 @@ import {
 } from "./client";
 import { client } from "./client.gen";
 import type {
-  AgentsGetSubAgentTracesData,
-  AgentsGetSubAgentTracesErrors,
-  AgentsGetSubAgentTracesResponses,
   AppCaptioningGetData,
   AppCaptioningGetErrors,
   AppCaptioningGetResponses,
@@ -43,15 +40,9 @@ import type {
   AppKnowledgeEmbeddingStatusData,
   AppKnowledgeEmbeddingStatusErrors,
   AppKnowledgeEmbeddingStatusResponses,
-  AppKnowledgeProcessingProfileUpdateData,
-  AppKnowledgeProcessingProfileUpdateErrors,
-  AppKnowledgeProcessingProfileUpdateResponses,
   AppProviderModelsDiscoverAndSyncData,
   AppProviderModelsDiscoverAndSyncErrors,
   AppProviderModelsDiscoverAndSyncResponses,
-  AppProviderModelsDiscoverData,
-  AppProviderModelsDiscoverErrors,
-  AppProviderModelsDiscoverResponses,
   AppProviderModelsListData,
   AppProviderModelsListErrors,
   AppProviderModelsListResponses,
@@ -67,12 +58,6 @@ import type {
   AppProviderSettingsUpdateData,
   AppProviderSettingsUpdateErrors,
   AppProviderSettingsUpdateResponses,
-  AppSettingDeleteData,
-  AppSettingDeleteErrors,
-  AppSettingDeleteResponses,
-  AppSettingsBulkUpdateData,
-  AppSettingsBulkUpdateErrors,
-  AppSettingsBulkUpdateResponses,
   AppSettingsExportData,
   AppSettingsExportErrors,
   AppSettingsExportResponses,
@@ -163,9 +148,6 @@ import type {
   ChatDraftGetOneData,
   ChatDraftGetOneErrors,
   ChatDraftGetOneResponses,
-  ChatDraftModelUpdateData,
-  ChatDraftModelUpdateErrors,
-  ChatDraftModelUpdateResponses,
   ChatDraftRemoveFilesData,
   ChatDraftRemoveFilesErrors,
   ChatDraftRemoveFilesResponses,
@@ -382,12 +364,9 @@ import type {
   EducatorRequestGetManyData,
   EducatorRequestGetManyErrors,
   EducatorRequestGetManyResponses,
-  FileDeleteData,
-  FileDeleteErrors,
   FileDeleteManyData,
   FileDeleteManyErrors,
   FileDeleteManyResponses,
-  FileDeleteResponses,
   FileGetFileInfoData,
   FileGetFileInfoErrors,
   FileGetFileInfoResponses,
@@ -592,9 +571,6 @@ import type {
   PromptFrameworkGetManyData,
   PromptFrameworkGetManyErrors,
   PromptFrameworkGetManyResponses,
-  PromptFrameworkGetOneData,
-  PromptFrameworkGetOneErrors,
-  PromptFrameworkGetOneResponses,
   PromptTemplateCreateData,
   PromptTemplateCreateErrors,
   PromptTemplateCreateResponses,
@@ -628,9 +604,6 @@ import type {
   RubricBundledGetManyData,
   RubricBundledGetManyErrors,
   RubricBundledGetManyResponses,
-  RubricBundledGetOneData,
-  RubricBundledGetOneErrors,
-  RubricBundledGetOneResponses,
   RubricCreateData,
   RubricCreateErrors,
   RubricCreateResponses,
@@ -697,9 +670,6 @@ import type {
   StudyCardGetManyData,
   StudyCardGetManyErrors,
   StudyCardGetManyResponses,
-  StudyCardGetOneData,
-  StudyCardGetOneErrors,
-  StudyCardGetOneResponses,
   StudyCardReviewData,
   StudyCardReviewErrors,
   StudyCardReviewResponses,
@@ -874,9 +844,6 @@ import type {
   UserReactivateData,
   UserReactivateErrors,
   UserReactivateResponses,
-  UserSettingDeleteData,
-  UserSettingDeleteErrors,
-  UserSettingDeleteResponses,
   UserSettingsBulkUpdateData,
   UserSettingsBulkUpdateErrors,
   UserSettingsBulkUpdateResponses,
@@ -1078,62 +1045,6 @@ export class ApiClient extends HeyApiClient {
   }
 
   /**
-   * Delete File
-   *
-   * Delete one file from the caller's library.
-   *
-   * Args:
-   * filename: Display name of the file to delete.
-   * user: The authenticated caller.
-   * db: Request-scoped database session.
-   *
-   * Returns:
-   * The deleted file's metadata as it was just before deletion.
-   */
-  public fileDelete<ThrowOnError extends boolean = false>(
-    options: Options<FileDeleteData, ThrowOnError>,
-  ): RequestResult<FileDeleteResponses, FileDeleteErrors, ThrowOnError> {
-    return (options.client ?? this.client).delete<
-      FileDeleteResponses,
-      FileDeleteErrors,
-      ThrowOnError
-    >({
-      security: [{ scheme: "bearer", type: "http" }],
-      url: "/files/{filename}",
-      ...options,
-    });
-  }
-
-  /**
-   * Get File
-   *
-   * Download the original bytes of one of the caller's files.
-   *
-   * Args:
-   * request: The incoming request, used for conditional-request headers.
-   * user: The authenticated caller.
-   * filename: Display name of the file.
-   * db: Request-scoped database session.
-   *
-   * Returns:
-   * A ``200`` file response, or a ``304`` when the client's ``ETag``
-   * already matches the stored content.
-   */
-  public fileGetOne<ThrowOnError extends boolean = false>(
-    options: Options<FileGetOneData, ThrowOnError>,
-  ): RequestResult<FileGetOneResponses, FileGetOneErrors, ThrowOnError> {
-    return (options.client ?? this.client).get<
-      FileGetOneResponses,
-      FileGetOneErrors,
-      ThrowOnError
-    >({
-      security: [{ scheme: "bearer", type: "http" }],
-      url: "/files/{filename}",
-      ...options,
-    });
-  }
-
-  /**
    * Get File Knowledge Status
    *
    * Get the knowledge-artifact status for one of the caller's files.
@@ -1254,6 +1165,35 @@ export class ApiClient extends HeyApiClient {
     >({
       security: [{ scheme: "bearer", type: "http" }],
       url: "/files/{filename}/similar",
+      ...options,
+    });
+  }
+
+  /**
+   * Get File
+   *
+   * Download the original bytes of one of the caller's files.
+   *
+   * Args:
+   * request: The incoming request, used for conditional-request headers.
+   * user: The authenticated caller.
+   * filename: Display name of the file.
+   * db: Request-scoped database session.
+   *
+   * Returns:
+   * A ``200`` file response, or a ``304`` when the client's ``ETag``
+   * already matches the stored content.
+   */
+  public fileGetOne<ThrowOnError extends boolean = false>(
+    options: Options<FileGetOneData, ThrowOnError>,
+  ): RequestResult<FileGetOneResponses, FileGetOneErrors, ThrowOnError> {
+    return (options.client ?? this.client).get<
+      FileGetOneResponses,
+      FileGetOneErrors,
+      ThrowOnError
+    >({
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/files/{filename}",
       ...options,
     });
   }
@@ -1686,31 +1626,6 @@ export class ApiClient extends HeyApiClient {
       security: [{ scheme: "bearer", type: "http" }],
       url: "/chat/{chat_id}/files/{file_id}",
       ...options,
-    });
-  }
-
-  /**
-   * Select Draft Model
-   */
-  public chatDraftModelUpdate<ThrowOnError extends boolean = false>(
-    options: Options<ChatDraftModelUpdateData, ThrowOnError>,
-  ): RequestResult<
-    ChatDraftModelUpdateResponses,
-    ChatDraftModelUpdateErrors,
-    ThrowOnError
-  > {
-    return (options.client ?? this.client).put<
-      ChatDraftModelUpdateResponses,
-      ChatDraftModelUpdateErrors,
-      ThrowOnError
-    >({
-      security: [{ scheme: "bearer", type: "http" }],
-      url: "/chat/drafts/{draft_id}/model",
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...options.headers,
-      },
     });
   }
 
@@ -3567,27 +3482,6 @@ export class ApiClient extends HeyApiClient {
   }
 
   /**
-   * Get Card
-   */
-  public studyCardGetOne<ThrowOnError extends boolean = false>(
-    options: Options<StudyCardGetOneData, ThrowOnError>,
-  ): RequestResult<
-    StudyCardGetOneResponses,
-    StudyCardGetOneErrors,
-    ThrowOnError
-  > {
-    return (options.client ?? this.client).get<
-      StudyCardGetOneResponses,
-      StudyCardGetOneErrors,
-      ThrowOnError
-    >({
-      security: [{ scheme: "bearer", type: "http" }],
-      url: "/projects/{project_id}/study/decks/{deck_id}/cards/{card_id}",
-      ...options,
-    });
-  }
-
-  /**
    * Update Card
    */
   public studyCardUpdate<ThrowOnError extends boolean = false>(
@@ -4257,35 +4151,6 @@ export class ApiClient extends HeyApiClient {
     >({
       security: [{ scheme: "bearer", type: "http" }],
       url: "/settings/app/captioning",
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...options.headers,
-      },
-    });
-  }
-
-  /**
-   * Update Knowledge Processing Profile
-   *
-   * Update the knowledge processing profile and reprocess affected files.
-   */
-  public appKnowledgeProcessingProfileUpdate<
-    ThrowOnError extends boolean = false,
-  >(
-    options: Options<AppKnowledgeProcessingProfileUpdateData, ThrowOnError>,
-  ): RequestResult<
-    AppKnowledgeProcessingProfileUpdateResponses,
-    AppKnowledgeProcessingProfileUpdateErrors,
-    ThrowOnError
-  > {
-    return (options.client ?? this.client).put<
-      AppKnowledgeProcessingProfileUpdateResponses,
-      AppKnowledgeProcessingProfileUpdateErrors,
-      ThrowOnError
-    >({
-      security: [{ scheme: "bearer", type: "http" }],
-      url: "/settings/app/knowledge-processing-profile",
       ...options,
       headers: {
         "Content-Type": "application/json",
@@ -5385,27 +5250,6 @@ export class ApiClient extends HeyApiClient {
   }
 
   /**
-   * Get Framework
-   */
-  public promptFrameworkGetOne<ThrowOnError extends boolean = false>(
-    options: Options<PromptFrameworkGetOneData, ThrowOnError>,
-  ): RequestResult<
-    PromptFrameworkGetOneResponses,
-    PromptFrameworkGetOneErrors,
-    ThrowOnError
-  > {
-    return (options.client ?? this.client).get<
-      PromptFrameworkGetOneResponses,
-      PromptFrameworkGetOneErrors,
-      ThrowOnError
-    >({
-      security: [{ scheme: "bearer", type: "http" }],
-      url: "/prompt-templates/frameworks/{framework_id}",
-      ...options,
-    });
-  }
-
-  /**
    * Coach Status
    */
   public promptCoachStatusGet<ThrowOnError extends boolean = false>(
@@ -5581,27 +5425,6 @@ export class ApiClient extends HeyApiClient {
     >({
       security: [{ scheme: "bearer", type: "http" }],
       url: "/rubrics/bundled",
-      ...options,
-    });
-  }
-
-  /**
-   * Get Bundled
-   */
-  public rubricBundledGetOne<ThrowOnError extends boolean = false>(
-    options: Options<RubricBundledGetOneData, ThrowOnError>,
-  ): RequestResult<
-    RubricBundledGetOneResponses,
-    RubricBundledGetOneErrors,
-    ThrowOnError
-  > {
-    return (options.client ?? this.client).get<
-      RubricBundledGetOneResponses,
-      RubricBundledGetOneErrors,
-      ThrowOnError
-    >({
-      security: [{ scheme: "bearer", type: "http" }],
-      url: "/rubrics/bundled/{rubric_id}",
       ...options,
     });
   }
@@ -6497,29 +6320,6 @@ export class ApiClient extends HeyApiClient {
   }
 
   /**
-   * Delete a single user setting by key
-   *
-   * Delete one user setting.
-   */
-  public userSettingDelete<ThrowOnError extends boolean = false>(
-    options: Options<UserSettingDeleteData, ThrowOnError>,
-  ): RequestResult<
-    UserSettingDeleteResponses,
-    UserSettingDeleteErrors,
-    ThrowOnError
-  > {
-    return (options.client ?? this.client).delete<
-      UserSettingDeleteResponses,
-      UserSettingDeleteErrors,
-      ThrowOnError
-    >({
-      security: [{ scheme: "bearer", type: "http" }],
-      url: "/settings/user/{key}",
-      ...options,
-    });
-  }
-
-  /**
    * Update a single user setting by key
    *
    * Set one user setting (a ``null`` value deletes it).
@@ -6538,33 +6338,6 @@ export class ApiClient extends HeyApiClient {
     >({
       security: [{ scheme: "bearer", type: "http" }],
       url: "/settings/user/{key}",
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...options.headers,
-      },
-    });
-  }
-
-  /**
-   * Discover provider models and capabilities
-   *
-   * Run model discovery against a candidate endpoint without persisting anything.
-   */
-  public appProviderModelsDiscover<ThrowOnError extends boolean = false>(
-    options: Options<AppProviderModelsDiscoverData, ThrowOnError>,
-  ): RequestResult<
-    AppProviderModelsDiscoverResponses,
-    AppProviderModelsDiscoverErrors,
-    ThrowOnError
-  > {
-    return (options.client ?? this.client).post<
-      AppProviderModelsDiscoverResponses,
-      AppProviderModelsDiscoverErrors,
-      ThrowOnError
-    >({
-      security: [{ scheme: "bearer", type: "http" }],
-      url: "/settings/app/providers/discover",
       ...options,
       headers: {
         "Content-Type": "application/json",
@@ -6861,56 +6634,6 @@ export class ApiClient extends HeyApiClient {
     >({
       security: [{ scheme: "bearer", type: "http" }],
       url: "/settings/app",
-      ...options,
-    });
-  }
-
-  /**
-   * Bulk update multiple application settings
-   *
-   * Apply several application setting updates in one transaction.
-   */
-  public appSettingsBulkUpdate<ThrowOnError extends boolean = false>(
-    options: Options<AppSettingsBulkUpdateData, ThrowOnError>,
-  ): RequestResult<
-    AppSettingsBulkUpdateResponses,
-    AppSettingsBulkUpdateErrors,
-    ThrowOnError
-  > {
-    return (options.client ?? this.client).patch<
-      AppSettingsBulkUpdateResponses,
-      AppSettingsBulkUpdateErrors,
-      ThrowOnError
-    >({
-      security: [{ scheme: "bearer", type: "http" }],
-      url: "/settings/app",
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...options.headers,
-      },
-    });
-  }
-
-  /**
-   * Delete a single application setting by key
-   *
-   * Delete one application setting (required keys cannot be deleted).
-   */
-  public appSettingDelete<ThrowOnError extends boolean = false>(
-    options: Options<AppSettingDeleteData, ThrowOnError>,
-  ): RequestResult<
-    AppSettingDeleteResponses,
-    AppSettingDeleteErrors,
-    ThrowOnError
-  > {
-    return (options.client ?? this.client).delete<
-      AppSettingDeleteResponses,
-      AppSettingDeleteErrors,
-      ThrowOnError
-    >({
-      security: [{ scheme: "bearer", type: "http" }],
-      url: "/settings/app/{key}",
       ...options,
     });
   }
@@ -7823,27 +7546,6 @@ export class ApiClient extends HeyApiClient {
         "Content-Type": "application/json",
         ...options.headers,
       },
-    });
-  }
-
-  /**
-   * Get sub-agent execution traces for a parent message
-   */
-  public agentsGetSubAgentTraces<ThrowOnError extends boolean = false>(
-    options: Options<AgentsGetSubAgentTracesData, ThrowOnError>,
-  ): RequestResult<
-    AgentsGetSubAgentTracesResponses,
-    AgentsGetSubAgentTracesErrors,
-    ThrowOnError
-  > {
-    return (options.client ?? this.client).get<
-      AgentsGetSubAgentTracesResponses,
-      AgentsGetSubAgentTracesErrors,
-      ThrowOnError
-    >({
-      security: [{ scheme: "bearer", type: "http" }],
-      url: "/agents/traces/{parent_message_id}",
-      ...options,
     });
   }
 }

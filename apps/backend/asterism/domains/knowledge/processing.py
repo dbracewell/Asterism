@@ -47,7 +47,6 @@ from .processing_schemas import (
     KnowledgeCaptionConfigurationUpdate,
     KnowledgeProcessingCaptioningConfiguration,
     KnowledgeProcessingConfiguration,
-    KnowledgeProcessingProfileUpdate,
     KnowledgeReprocessSummary,
 )
 
@@ -208,41 +207,6 @@ async def _transition_processing_configuration(
     return KnowledgeReprocessSummary(
         profile=profile_from_configuration(candidate, updated_at=setting.updated_at),
         queued_file_count=len(replacements),
-    )
-
-
-async def update_processing_profile_and_reprocess(
-    *,
-    payload: KnowledgeProcessingProfileUpdate,
-    session: AsyncSession,
-) -> KnowledgeReprocessSummary:
-    """Apply a processing-policy edit through the one transition path.
-
-    Args:
-        payload: The new policy identifiers.
-        session: Active async session; the transaction is committed here.
-
-    Returns:
-        A summary of the new profile and how many files were queued for
-        reprocessing.
-
-    Raises:
-        BadDataException: If the stored setting cannot be loaded or persisted.
-    """
-    if payload.embedding_model != EMBEDDING_MODEL_KEY:
-        # The code's model is the only one that can embed (ADR-0079).
-        raise BadDataException(f"The embedding model is {EMBEDDING_MODEL_KEY}")
-    _, current = await load_processing_configuration(session=session)
-    return await _transition_processing_configuration(
-        candidate=current.model_copy(
-            update={
-                "extraction_policy": payload.extraction_policy,
-                "chunking_policy": payload.chunking_policy,
-                "embedding_model": payload.embedding_model,
-                "captioning_policy": payload.captioning_policy,
-            },
-        ),
-        session=session,
     )
 
 

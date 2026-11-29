@@ -164,7 +164,7 @@ erDiagram
 
 ## API
 
-The 6 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+The 5 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
 
 | Method | Path | Operation | Access | Frontend callers |
 | --- | --- | --- | --- | --- |
@@ -173,4 +173,3 @@ The 6 routes this domain's routers serve, with the frontend code that calls each
 | DELETE | `/agents/sub-agents/{agent_id}` | `subAgentDelete` | signed in | [settings](../frontend/settings.md) |
 | PUT | `/agents/sub-agents/{agent_id}` | `subAgentUpdate` | signed in | [settings](../frontend/settings.md) |
 | PUT | `/agents/sub-agents/{agent_id}/instructions` | `subAgentInstructionsUpdate` | signed in | [chat](../frontend/chat.md) |
-| GET | `/agents/traces/{parent_message_id}` | `agentsGetSubAgentTraces` | signed in | — |

@@ -15,7 +15,6 @@ from asterism.domains.settings.provider_types import (
     ProviderType,
 )
 from asterism.domains.settings.schemas import (
-    BulkUpdateSettingRequest,
     ComponentProviderParameters,
     Llm,
     Provider,
@@ -24,7 +23,6 @@ from asterism.domains.settings.schemas import (
     ToolSettings,
 )
 from asterism.domains.settings.service import (
-    bulk_update_app_setting,
     bulk_upsert_providers,
     delete_app_setting,
     get_all_providers,
@@ -197,11 +195,8 @@ async def test_empty_draft_model_form_value_is_normalized_and_recovered(tmp_path
         recovered = await get_app_settings(session)
         assert recovered.draft_model_id is None
 
-        updated = await bulk_update_app_setting(
-            BulkUpdateSettingRequest(values={"draft_model_id": ""}),
-            session,
-        )
-        assert updated.draft_model_id is None
+        await upsert_app_setting("draft_model_id", "", session)
+        assert (await get_app_settings(session)).draft_model_id is None
         # Clearing the draft deletes its row: the value column is NOT NULL and
         # an absent row means "no draft selected". (A SELECT, not session.get,
         # so the identity map cannot return the pre-delete instance.)
@@ -622,10 +617,7 @@ async def test_generic_app_setting_mutations_validate_schema_and_captioning_poli
             await upsert_app_setting("active_tools", "not-a-list", session)
 
         with pytest.raises(BadDataException, match="Invalid value for application setting 'web_search_provider'"):
-            await bulk_update_app_setting(
-                BulkUpdateSettingRequest(values={"web_search_provider": {"parameters": "bad"}}),
-                session,
-            )
+            await upsert_app_setting("web_search_provider", {"parameters": "bad"}, session)
 
         # Reject removing the selected captioning provider via generic app setting endpoints
         with pytest.raises(BadDataException, match="selected for image captioning"):
@@ -633,10 +625,7 @@ async def test_generic_app_setting_mutations_validate_schema_and_captioning_poli
         await session.rollback()
 
         with pytest.raises(BadDataException, match="selected for image captioning"):
-            await bulk_update_app_setting(
-                BulkUpdateSettingRequest(values={"llm_providers": []}),
-                session,
-            )
+            await upsert_app_setting("llm_providers", [], session)
         await session.rollback()
 
         # App settings remain valid and loadable

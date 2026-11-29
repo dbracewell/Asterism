@@ -88,7 +88,7 @@ erDiagram
 
 ## API
 
-The 16 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+The 14 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
 
 | Method | Path | Operation | Access | Frontend callers |
 | --- | --- | --- | --- | --- |
@@ -97,14 +97,12 @@ The 16 routes this domain's routers serve, with the frontend code that calls eac
 | GET | `/prompt-templates/coach` | `promptCoachStatusGet` | signed in | [templates](../frontend/templates.md) |
 | POST | `/prompt-templates/coach/review` | `promptCoachReview` | signed in | [templates](../frontend/templates.md) |
 | GET | `/prompt-templates/frameworks` | `promptFrameworkGetMany` | signed in | [templates](../frontend/templates.md) |
-| GET | `/prompt-templates/frameworks/{framework_id}` | `promptFrameworkGetOne` | signed in | — |
 | DELETE | `/prompt-templates/{template_id}` | `promptTemplateDelete` | signed in | [templates](../frontend/templates.md) |
 | GET | `/prompt-templates/{template_id}` | `promptTemplateGetOne` | signed in | [templates](../frontend/templates.md) |
 | PUT | `/prompt-templates/{template_id}` | `promptTemplateUpdate` | signed in | [templates](../frontend/templates.md) |
 | GET | `/rubrics/` | `rubricGetMany` | signed in | [projects](../frontend/projects.md), [templates](../frontend/templates.md) |
 | POST | `/rubrics/` | `rubricCreate` | signed in | [templates](../frontend/templates.md) |
 | GET | `/rubrics/bundled` | `rubricBundledGetMany` | signed in | [templates](../frontend/templates.md) |
-| GET | `/rubrics/bundled/{rubric_id}` | `rubricBundledGetOne` | signed in | — |
 | DELETE | `/rubrics/{rubric_id}` | `rubricDelete` | signed in | [templates](../frontend/templates.md) |
 | GET | `/rubrics/{rubric_id}` | `rubricGetOne` | signed in | [templates](../frontend/templates.md) |
 | PUT | `/rubrics/{rubric_id}` | `rubricUpdate` | signed in | [templates](../frontend/templates.md) |

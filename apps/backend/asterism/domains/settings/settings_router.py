@@ -39,12 +39,10 @@ from .discovery import (
     OpenAIProviderDiscovery,
     ProviderDiscoveryError,
     ProviderDiscoveryRequest,
-    ProviderDiscoveryResponse,
 )
 from .provider_services import CATALOG
 from .schemas import (
     ApplicationSettings,
-    BulkUpdateSettingRequest,
     CompactionSettings,
     Llm,
     LlmDisplayInfo,
@@ -157,24 +155,6 @@ async def update_user_setting(
     )
 
 
-@settings_router.delete(
-    "/user/{key}",
-    operation_id="userSettingDelete",
-    summary="Delete a single user setting by key",
-)
-async def delete_user_setting(
-    key: str,
-    user: AuthedUserDep,
-    session: DBSessionDep,
-) -> None:
-    """Delete one user setting."""
-    await settings_service.delete_user_setting(
-        user_id=user.id,
-        key=key,
-        session=session,
-    )
-
-
 @settings_router.patch(
     "/user",
     response_model=UserSettings,
@@ -197,27 +177,6 @@ async def bulk_update_user_settings(
 # ---------------------------------------------------------------------------
 # Application settings (admin only)
 # ---------------------------------------------------------------------------
-
-
-@settings_router.post(
-    "/app/providers/discover",
-    response_model=ProviderDiscoveryResponse,
-    operation_id="appProviderModelsDiscover",
-    summary="Discover provider models and capabilities",
-    responses={
-        502: {"description": "Provider discovery failed", "model": ErrorDetail},
-        504: {"description": "Provider discovery timed out", "model": ErrorDetail},
-    },
-)
-async def discover_provider_models(
-    request: ProviderDiscoveryRequest,
-    user: AdminUserDep,
-) -> ProviderDiscoveryResponse:
-    """Run model discovery against a candidate endpoint without persisting anything."""
-    try:
-        return await provider_discovery.discover(request)
-    except ProviderDiscoveryError as exc:
-        raise _discovery_http_error(exc) from exc
 
 
 @settings_router.get(
@@ -432,24 +391,6 @@ async def get_app_settings(
     return await settings_service.get_app_settings(session=session)
 
 
-@settings_router.patch(
-    "/app",
-    response_model=ApplicationSettings,
-    operation_id="appSettingsBulkUpdate",
-    summary="Bulk update multiple application settings",
-)
-async def bulk_update_app_settings(
-    updates: BulkUpdateSettingRequest,
-    user: AdminUserDep,
-    session: DBSessionDep,
-) -> ApplicationSettings:
-    """Apply several application setting updates in one transaction."""
-    return await settings_service.bulk_update_app_setting(
-        updates=updates,
-        session=session,
-    )
-
-
 # ---------------------------------------------------------------------------
 # Single application setting by key (admin only)
 # ---------------------------------------------------------------------------
@@ -471,22 +412,5 @@ async def update_app_setting(
     return await settings_service.upsert_app_setting(
         key=key,
         value=value.value,
-        session=session,
-    )
-
-
-@settings_router.delete(
-    "/app/{key}",
-    operation_id="appSettingDelete",
-    summary="Delete a single application setting by key",
-)
-async def delete_app_setting(
-    key: str,
-    user: AdminUserDep,
-    session: DBSessionDep,
-) -> None:
-    """Delete one application setting (required keys cannot be deleted)."""
-    await settings_service.delete_app_setting(
-        key,
         session=session,
     )

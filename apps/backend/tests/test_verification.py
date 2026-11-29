@@ -244,7 +244,7 @@ async def test_scope_can_only_narrow_and_follows_live_access(verify):
     assert all(allowed == [b["id"]] for _, allowed in p.vectors.queries)
 
     # A deleted source leaves scope: earlier evidence turns unavailable on read.
-    assert (await p.client.delete(f"/files/{b['filename']}", headers=auth())).status_code in (200, 204)
+    assert (await p.client.request("DELETE", "/files/", json=[b["filename"]], headers=auth())).status_code in (200, 204)
     body = (await p.client.get(f"/chat/{chat_id}", headers=auth())).json()
     saved = next(m for m in body["messages"] if m["id"] == str(step.id))["verification"]
     assert [e["available"] for e in saved["claims"][0]["evidence"]] == [False]

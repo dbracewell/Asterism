@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/tooltip";
 import { client } from "@/lib/api";
 import {
+  fileKnowledgeCancelMutation,
   fileKnowledgeGetStatusOptions,
   fileKnowledgeRegenerateMutation,
 } from "@/lib/client/@tanstack/react-query.gen";
@@ -17,7 +18,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import type { FileKnowledgeArtifact, FileProjectSummary } from "@/lib/client";
 import { extractionStatus, hasActiveExtraction } from "@/lib/knowledge";
-import { RotateCcw } from "lucide-react";
+import { CircleStop, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 
 type BadgeVariant = "secondary" | "destructive" | "outline";
@@ -56,9 +57,14 @@ export function KnowledgeStatus({
     },
     onError: () => toast.error("Unable to regenerate embedding and caption."),
   });
+  const cancel = useMutation({
+    ...fileKnowledgeCancelMutation({ client }),
+    onError: () => toast.error("Unable to cancel processing."),
+  });
   const embeddingStatus = extractionStatus(data?.extractions, "embedding");
   const captionStatus = extractionStatus(data?.extractions, "captioning");
-  const busy = regenerate.isPending || hasActiveExtraction(data);
+  const active = hasActiveExtraction(data);
+  const busy = regenerate.isPending || active;
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1 text-xs [&_[data-slot=badge]]:max-w-full [&_[data-slot=badge]]:[overflow-wrap:anywhere] [&_[data-slot=badge]]:whitespace-normal">
       {error && (
@@ -92,6 +98,22 @@ export function KnowledgeStatus({
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Regenerate embedding and caption</TooltipContent>
+            </Tooltip>
+          )}
+          {canRegenerate && active && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  size="icon-xs"
+                  variant="ghost"
+                  aria-label="Cancel processing"
+                  onClick={() => cancel.mutate({ path: { filename } })}
+                  disabled={cancel.isPending || !!error}
+                >
+                  <CircleStop />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Cancel processing</TooltipContent>
             </Tooltip>
           )}
         </>

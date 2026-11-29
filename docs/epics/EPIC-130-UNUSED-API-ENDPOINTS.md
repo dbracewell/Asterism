@@ -51,20 +51,28 @@ ADRs.
 
 ### US-130.1: Remove the dead routes
 
-- [ ] For each route in the second table, check once more that nothing calls
+- [x] For each route in the second table, check once more that nothing calls
       it, and that the UI already does what it offers another way. For
       `chatDraftModelUpdate` and `fileKnowledgeCancel`, find how the UI picks a
       draft's model and whether it can cancel processing; if a route backs a
       capability the UI should have but doesn't, list it for the user instead
       of removing it.
-- [ ] Remove each confirmed route, then any service, schema or query that only
+- [x] Remove each confirmed route, then any service, schema or query that only
       it used, and the tests of the removed route. Keep shared functions.
-- [ ] Update the architecture guides and ADR references that name a removed
+- [x] Update the architecture guides and ADR references that name a removed
       route.
-- [ ] Regenerate the frontend client and the developer docs; frontend
+- [x] Regenerate the frontend client and the developer docs; frontend
       typecheck, backend and frontend tests pass.
-- [ ] Release note under Behavior only if a removed route was documented for
+- [x] Release note under Behavior only if a removed route was documented for
       administrators.
+
+Outcome (2026-11-28): eleven routes removed. `fileKnowledgeCancel` stayed and
+the file manager gained a Cancel button, as the guide already described. The
+draft model route was redundant: the frontend creates drafts without a model
+and sends the model with the first message, so the send-time mismatch check
+never fires for it. `BulkUpdateSettingRequest` and the services only these
+routes used were removed; tests that went through the removed routes now use
+the ones the app uses.
 
 ### US-130.2: Record the other callers, and keep the list empty
 

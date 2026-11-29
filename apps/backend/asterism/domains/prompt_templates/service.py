@@ -142,10 +142,3 @@ def list_frameworks() -> PromptFrameworkCatalog:
     return PromptFrameworkCatalog(
         version=CATALOG_VERSION, items=[_to_framework(framework) for framework in FRAMEWORKS.values()]
     )
-
-
-def read_framework(framework_id: str) -> PromptFramework:
-    framework = FRAMEWORKS.get(framework_id)
-    if framework is None:
-        raise NotFoundException("Prompt framework not found")
-    return _to_framework(framework)

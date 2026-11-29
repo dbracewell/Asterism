@@ -149,7 +149,10 @@ async def test_record_is_hidden_until_reveal_and_selections_are_graded(produced)
     assert late.status_code == 409
 
     # A removed source turns unavailable on read.
-    assert (await p.client.delete(f"/files/{notes['filename']}", headers=auth())).status_code in (200, 204)
+    assert (await p.client.request("DELETE", "/files/", json=[notes["filename"]], headers=auth())).status_code in (
+        200,
+        204,
+    )
     body = (await p.client.get(f"/chat/{chat_id}", headers=auth())).json()
     saved = next(m for m in body["messages"] if m["id"] == str(step.id))
     assert saved["exercise"]["source"]["available"] is False

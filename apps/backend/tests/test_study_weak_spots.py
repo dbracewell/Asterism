@@ -72,8 +72,10 @@ async def add_card(api, project_id, front="What is ATP?", back="Energy currency"
 
 
 async def rate(api, project_id, deck, card, rating):
-    path = f"/projects/{project_id}/study/decks/{deck['id']}/cards/{card['id']}"
-    reps = (await api.client.get(path, headers=auth())).json()["reps"]
+    cards = f"/projects/{project_id}/study/decks/{deck['id']}/cards"
+    listed = (await api.client.get(cards, params={"page_size": 100}, headers=auth())).json()["items"]
+    reps = next(item["reps"] for item in listed if item["id"] == card["id"])
+    path = f"{cards}/{card['id']}"
     response = await api.client.post(f"{path}/reviews", headers=auth(), json={"rating": rating, "expected_reps": reps})
     assert response.status_code == 200, response.text
 

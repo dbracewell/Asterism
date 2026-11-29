@@ -22,7 +22,6 @@ Foreign and missing IDs return the same 404 body.
 | Route                                               | Contract                                                         |
 | --------------------------------------------------- | ---------------------------------------------------------------- |
 | `GET /prompt-templates/frameworks`                  | `{version, items}`: every bundled framework with its document    |
-| `GET /prompt-templates/frameworks/{id}`             | One framework, 404 if unknown                                    |
 | `GET /prompt-templates/`                            | Owner-scoped metadata page; `query`, `page`, `page_size` (1–100) |
 | `POST /prompt-templates/`                           | Create from `{document}`, 201 with the full template             |
 | `GET /prompt-templates/{id}`                        | Full template including `document`                               |
@@ -232,7 +231,6 @@ Draft feedback mode that uses them are decided in
 | Route                                      | Contract                                                         |
 | ------------------------------------------ | ---------------------------------------------------------------- |
 | `GET /rubrics/bundled`                     | `{version, items}`: every bundled rubric with its document       |
-| `GET /rubrics/bundled/{id}`                | One bundled rubric, 404 if unknown                               |
 | `GET /rubrics/`                            | Owner-scoped metadata page; `query`, `page`, `page_size` (1–100) |
 | `POST /rubrics/`                           | Create from `{document}`, 201 with the full rubric               |
 | `GET /rubrics/{id}`                        | Full rubric including `document`                                 |

@@ -370,7 +370,7 @@ async def test_deleted_draft_source_is_removed_before_send_and_never_retargeted(
     file = await upload(client, "same.txt")
     staged = await draft(client)
     await stage(client, staged, [file["id"]])
-    await client.delete(f"/files/{file['filename']}", headers=auth())
+    await client.request("DELETE", "/files/", json=[file["filename"]], headers=auth())
     replacement = await upload(client, "same.txt")
     assert replacement["id"] != file["id"]
     missing = (await client.get(f"/chat/drafts/{staged['id']}", headers=auth())).json()

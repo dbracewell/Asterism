@@ -181,7 +181,10 @@ async def test_deleted_files_turn_unavailable_and_share_the_missing_404(produced
     step = await save_step(p, chat_id, request_id, execution, f"{token(kept['id'])} {token(gone['id'])}")
     assert [ref.available for ref in step.inline_files] == [True, True]
 
-    assert (await p.client.delete(f"/files/{gone['filename']}", headers=auth())).status_code in (200, 204)
+    assert (await p.client.request("DELETE", "/files/", json=[gone["filename"]], headers=auth())).status_code in (
+        200,
+        204,
+    )
     body = (await p.client.get(f"/chat/{chat_id}", headers=auth())).json()
     saved = next(m for m in body["messages"] if m["id"] == str(step.id))["inline_files"]
     assert [ref["available"] for ref in saved] == [True, False]
