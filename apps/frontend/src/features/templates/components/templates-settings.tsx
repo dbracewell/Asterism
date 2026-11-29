@@ -1,255 +1,62 @@
 "use client";
 
-import { HelpTopic } from "@/features/help/components/help-topic";
-import { EmptyState } from "@/components/empty-state";
-import { ListSkeleton } from "@/components/loading-skeletons";
-import { QueryError } from "@/components/query-error";
-import { Button } from "@/components/ui/button";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { useUser } from "@/features/auth/components/user-context";
-import {
-  SettingsPane,
-  SettingsSection,
-} from "@/features/settings/ui/settings-section";
+import { HelpTopic } from "@/features/help/components/help-topic";
 import { useQuery } from "@tanstack/react-query";
-import { useRef, useState, type MouseEvent, type ReactNode } from "react";
-import {
-  frameworkCatalogOptions,
-  LIBRARY_PAGE_SIZE,
-  templateLibraryOptions,
-} from "../queries";
+import { frameworkCatalogOptions, templateLibraryOptions } from "../queries";
+import { LibrarySettings, type LibraryTarget } from "./library-settings";
 import {
   TemplateEditorDialog,
   type EditorTarget,
 } from "./template-editor-dialog";
-import { Pager, useClampedPage } from "@/components/pager";
 
+const editorTarget = (target: LibraryTarget): EditorTarget =>
+  target.type === "duplicate"
+    ? {
+        type: "duplicate",
+        source: target.from === "catalog" ? "framework" : "template",
+        id: target.id,
+      }
+    : target;
+
+/** User Settings → Templates: prompt frameworks and the user's own templates. */
 export function TemplatesSettings() {
   const user = useUser();
   return <OwnedTemplatesSettings key={user.id} owner={user.id} />;
 }
 
 function OwnedTemplatesSettings({ owner }: { owner: string }) {
-  const [query, setQuery] = useState("");
-  const [page, setPage] = useState(1);
-  const [editing, setEditing] = useState<EditorTarget | null>(null);
-  const returnFocus = useRef<HTMLElement | null>(null);
-  const newButton = useRef<HTMLButtonElement>(null);
   const frameworks = useQuery(frameworkCatalogOptions());
-  const templates = useQuery(templateLibraryOptions(owner, query, page));
-  useClampedPage(page, templates.data?.total, LIBRARY_PAGE_SIZE, setPage);
-  const open = (event: MouseEvent<HTMLElement>, target: EditorTarget) => {
-    returnFocus.current = event.currentTarget;
-    setEditing(target);
-  };
-  const search = (value: string) => {
-    setQuery(value);
-    setPage(1);
-  };
+  const useOwned = (query: string, page: number) =>
+    useQuery(templateLibraryOptions(owner, query, page));
   return (
-    <SettingsPane
-      title="Templates"
-      description="Prompt frameworks and your own templates for the composer's template builder."
-      actions={
-        <Button
-          ref={newButton}
-          onClick={(event) => open(event, { type: "new" })}
-        >
-          New template
-        </Button>
-      }
-    >
-      <SettingsSection
-        title="Frameworks"
-        description="Bundled and read-only. Duplicate one to customize it."
-      >
-        {frameworks.isPending && (
-          <ListSkeleton label="Loading frameworks…" rows={3} detail />
-        )}
-        {frameworks.error && (
-          <QueryError
-            query={frameworks}
-
-            message="Could not load frameworks."
-          />
-        )}
-        {frameworks.data && (
-          <TemplateRows label="Frameworks">
-            {frameworks.data.items.map((framework) => (
-              <TemplateRow
-                key={framework.id}
-                name={framework.name}
-                description={framework.description}
-                meta={`Framework · revision ${framework.revision}`}
-              >
-                <Button
-                  variant="outline"
-                  aria-label={`Duplicate ${framework.name}`}
-                  onClick={(event) =>
-                    open(event, {
-                      type: "duplicate",
-                      source: "framework",
-                      id: framework.id,
-                    })
-                  }
-                >
-                  Duplicate
-                </Button>
-              </TemplateRow>
-            ))}
-          </TemplateRows>
-        )}
-      </SettingsSection>
-      <SettingsSection title="Your templates">
-        <Field>
-          <FieldLabel htmlFor="template-search">Search templates</FieldLabel>
-          <Input
-            id="template-search"
-            maxLength={200}
-            value={query}
-            onChange={(event) => search(event.target.value)}
-          />
-        </Field>
-        {templates.isPending && (
-          <ListSkeleton label="Loading templates…" rows={3} detail />
-        )}
-        {templates.error && (
-          <QueryError
-            query={templates}
-
-            message={
-              templates.data
-                ? "Could not refresh templates. Showing saved results."
-                : "Could not load templates."
-            }
-          />
-        )}
-        {templates.data?.total === 0 && (
-          <EmptyState
-            title={query ? "No matching templates" : "No templates yet"}
-            help={query ? undefined : <HelpTopic id="concept.template" />}
-            description={
-              query
-                ? "Try a different name or description."
-                : "Duplicate a framework above, or create a template from scratch."
-            }
-            action={
-              query ? (
-                <Button variant="outline" onClick={() => search("")}>
-                  Clear search
-                </Button>
-              ) : (
-                <Button
-                  variant="outline"
-                  onClick={(event) => open(event, { type: "new" })}
-                >
-                  Create a template
-                </Button>
-              )
-            }
-          />
-        )}
-        {!!templates.data?.items.length && (
-          <TemplateRows label="Your templates">
-            {templates.data.items.map((template) => (
-              <TemplateRow
-                key={template.id}
-                name={template.name}
-                description={template.description}
-                meta={`Revision ${template.revision}`}
-              >
-                <Button
-                  variant="outline"
-                  aria-label={`Duplicate ${template.name}`}
-                  onClick={(event) =>
-                    open(event, {
-                      type: "duplicate",
-                      source: "template",
-                      id: template.id,
-                    })
-                  }
-                >
-                  Duplicate
-                </Button>
-                <Button
-                  variant="outline"
-                  aria-label={`Edit ${template.name}`}
-                  onClick={(event) =>
-                    open(event, { type: "edit", id: template.id })
-                  }
-                >
-                  Edit
-                </Button>
-              </TemplateRow>
-            ))}
-          </TemplateRows>
-        )}
-        {templates.data && (
-          <Pager
-            page={page}
-            total={templates.data.total}
-            pageSize={LIBRARY_PAGE_SIZE}
-            onPageChange={setPage}
-            noun="templates"
-            label="Template pages"
-            busy={templates.isFetching}
-          />
-        )}
-      </SettingsSection>
-      {editing && (
+    <LibrarySettings
+      copy={{
+        title: "Templates",
+        description:
+          "Prompt frameworks and your own templates for the composer's template builder.",
+        noun: "template",
+        catalogTitle: "Frameworks",
+        catalogDescription:
+          "Bundled and read-only. Duplicate one to customize it.",
+        catalogLoading: "Loading frameworks…",
+        catalogError: "Could not load frameworks.",
+        ownedLoading: "Loading templates…",
+        ownedError: "Could not load templates.",
+        emptyDescription:
+          "Duplicate a framework above, or create a template from scratch.",
+        help: <HelpTopic id="concept.template" />,
+      }}
+      catalog={frameworks}
+      catalogMeta={(framework) => `Framework · revision ${framework.revision}`}
+      useOwned={useOwned}
+      renderEditor={({ target, ...props }) => (
         <TemplateEditorDialog
           owner={owner}
-          target={editing}
-          onClose={(deleted) => {
-            if (deleted) returnFocus.current = null;
-            setEditing(null);
-          }}
-          restoreFocus={() => {
-            if (returnFocus.current?.isConnected) returnFocus.current.focus();
-            else newButton.current?.focus();
-          }}
+          target={editorTarget(target)}
+          {...props}
         />
       )}
-    </SettingsPane>
-  );
-}
-
-export function TemplateRows({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <ul aria-label={label} className="min-w-0 divide-y border-y">
-      {children}
-    </ul>
-  );
-}
-
-export function TemplateRow({
-  name,
-  description,
-  meta,
-  children,
-}: {
-  name: string;
-  description: string;
-  meta: string;
-  children: ReactNode;
-}) {
-  return (
-    <li className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-      <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
-        <p className="font-medium wrap-anywhere">{name}</p>
-        <p className="text-muted-foreground text-sm wrap-anywhere">
-          {description}
-        </p>
-        <p className="text-muted-foreground text-xs">{meta}</p>
-      </div>
-      <div className="flex flex-wrap gap-2">{children}</div>
-    </li>
+    />
   );
 }
