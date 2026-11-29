@@ -66,7 +66,6 @@ def test_openapi_preserves_supported_context_and_processing_contracts():
         "/files/{filename}/knowledge",
         "/settings/app/providers",
         "/settings/app/captioning",
-        "/settings/app/knowledge-processing-profile",
     } <= paths.keys()
     schemas = schema["components"]["schemas"]
     assert not any("Folder" in name or "KnowledgeBase" in name or name == "UserAgents" for name in schemas)

@@ -23,15 +23,10 @@ from .policy import get_captioning_configuration as load_captioning_configuratio
 from .processing import (
     update_captioning_configuration as apply_captioning_configuration,
 )
-from .processing import (
-    update_processing_profile_and_reprocess,
-)
 from .processing_schemas import (
     ImageSearchStatus,
     KnowledgeCaptionConfiguration,
     KnowledgeCaptionConfigurationUpdate,
-    KnowledgeProcessingProfileUpdate,
-    KnowledgeReprocessSummary,
 )
 from .queries import select_uncaptioned_image_counts
 
@@ -74,20 +69,6 @@ async def update_captioning_configuration(
 ) -> KnowledgeCaptionConfiguration:
     """Set the image captioning mode and selected provider model."""
     return await apply_captioning_configuration(payload=payload, session=session)
-
-
-@knowledge_router.put(
-    "/app/knowledge-processing-profile",
-    response_model=KnowledgeReprocessSummary,
-    operation_id="appKnowledgeProcessingProfileUpdate",
-)
-async def update_knowledge_processing_profile(
-    payload: KnowledgeProcessingProfileUpdate,
-    user: AdminUserDep,
-    session: DBSessionDep,
-) -> KnowledgeReprocessSummary:
-    """Update the knowledge processing profile and reprocess affected files."""
-    return await update_processing_profile_and_reprocess(payload=payload, session=session)
 
 
 @knowledge_router.get(

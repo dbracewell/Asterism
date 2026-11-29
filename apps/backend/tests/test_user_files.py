@@ -15,7 +15,7 @@ from asterism.domains.files.models import FileContentStatus, FileKind, UserFileM
 from asterism.domains.files.processor import MarkItDownFileProcessor
 from asterism.domains.files.service import (
     cancel_file_knowledge_processing,
-    delete_user_file,
+    delete_user_files,
     ensure_file_processed,
     get_file_knowledge_status,
     get_similar_files,
@@ -153,8 +153,8 @@ async def test_delete_is_user_scoped_and_download_remains_available(file_session
     )
     filename = uploaded.files[0].filename
 
-    with pytest.raises(NotFoundException):
-        await delete_user_file(user_id="user-b", filename=filename, session=file_session)
+    # Another person's file is not theirs to delete: the name is ignored.
+    assert (await delete_user_files(user_id="user-b", filenames=[filename], session=file_session)).files == []
 
     response = await get_user_file("user-a", filename, session=file_session)
     assert response.path == await source_path(file_session, uploaded.files[0])
@@ -169,8 +169,8 @@ async def test_delete_is_user_scoped_and_download_remains_available(file_session
     assert not_modified.headers["Cache-Control"] == "private, no-cache"
 
     path = response.path
-    deleted = await delete_user_file(user_id="user-a", filename=filename, session=file_session)
-    assert deleted.filename == filename
+    deleted = await delete_user_files(user_id="user-a", filenames=[filename], session=file_session)
+    assert [file.filename for file in deleted.files] == [filename]
     assert not path.exists()
     assert await file_session.scalar(select(UserFileModel.id)) is None
 
@@ -204,7 +204,7 @@ async def test_delete_file_cancels_artifacts_and_removes_vectors_and_bytes(file_
     )
     assert artifact is not None
     path = await source_path(file_session, file)
-    await delete_user_file(user_id="user-a", filename=file.filename, session=file_session)
+    await delete_user_files(user_id="user-a", filenames=[file.filename], session=file_session)
 
     assert cancelled == [str(artifact.id)]
     assert vectors.deleted == [("user-a", str(file.id))]

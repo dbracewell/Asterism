@@ -38,44 +38,6 @@ class KnowledgeProcessingProfile(BaseModel):
     updated_at: int
 
 
-class KnowledgeProcessingProfileUpdate(BaseModel):
-    """Administrator edit of the processing policy.
-
-    Every field is required: an update replaces the policy as a whole rather
-    than patching individual keys.
-
-    Attributes:
-        extraction_policy: Identifier of the text-extraction strategy.
-        chunking_policy: Identifier of the chunking strategy.
-        embedding_model: Identifier of the embedding model.
-        captioning_policy: Identifier of the captioning strategy.
-    """
-
-    extraction_policy: str = Field(min_length=1, max_length=128)
-    chunking_policy: str = Field(min_length=1, max_length=128)
-    embedding_model: str = Field(min_length=1, max_length=512)
-    captioning_policy: str = Field(min_length=1, max_length=512)
-
-    @field_validator("extraction_policy", "chunking_policy", "embedding_model", "captioning_policy")
-    @classmethod
-    def normalize_policy_identifier(cls, value: str) -> str:
-        """Strip surrounding whitespace and reject empty identifiers.
-
-        Args:
-            value: Raw identifier as supplied by the client.
-
-        Returns:
-            The trimmed identifier.
-
-        Raises:
-            ValueError: If the identifier is empty after trimming.
-        """
-        normalized = value.strip()
-        if not normalized:
-            raise ValueError("Policy identifier is required")
-        return normalized
-
-
 class KnowledgeProcessingCaptioningConfiguration(BaseModel):
     """Captioning selection persisted within the knowledge-processing setting.
 

@@ -299,14 +299,6 @@ export const zChatDraftFiles = z.object({
 });
 
 /**
- * ChatDraftModelUpdate
- */
-export const zChatDraftModelUpdate = z.object({
-  model_id: z.uuid().nullable(),
-  expected_model_id: z.uuid().nullable(),
-});
-
-/**
  * ChatFilePassage
  *
  * One retrieved passage of a scoped file, for the source page (US-90.4).
@@ -1733,15 +1725,6 @@ export const zJoinedClassPage = z.object({
 export const zJsonValue = z.unknown();
 
 /**
- * BulkUpdateSettingRequest
- *
- * Payload for updating several settings at once, keyed by setting name.
- */
-export const zBulkUpdateSettingRequest = z.object({
-  values: z.record(z.string(), zJsonValue),
-});
-
-/**
  * ComponentProviderParameters
  *
  * A named component provider (e.g. web search) plus its parameters.
@@ -1835,68 +1818,6 @@ export const zEmbedding = z.object({
   payload: zEmbeddingPayload.optional(),
   started_at: z.int().nullish(),
   completed_at: z.int().nullish(),
-});
-
-/**
- * KnowledgeProcessingProfile
- *
- * The globally active processing policy recorded by every artifact.
- *
- * Attributes:
- * generation: Monotonic version of the policy. Every artifact records
- * the generation it was produced under.
- * identity: SHA-256 fingerprint (64 hex characters) of every
- * processing-relevant input.
- * extraction_policy: Identifier of the text-extraction strategy.
- * chunking_policy: Identifier of the chunking strategy.
- * embedding_model: Identifier of the embedding model.
- * captioning_policy: Identifier of the captioning strategy.
- * updated_at: Last-write time of the persisted setting (Unix seconds).
- */
-export const zKnowledgeProcessingProfile = z.object({
-  generation: z.int().gte(1),
-  identity: z.string().length(64),
-  extraction_policy: z.string().min(1).max(128),
-  chunking_policy: z.string().min(1).max(128),
-  embedding_model: z.string().min(1).max(512),
-  captioning_policy: z.string().min(1).max(512),
-  updated_at: z.int(),
-});
-
-/**
- * KnowledgeProcessingProfileUpdate
- *
- * Administrator edit of the processing policy.
- *
- * Every field is required: an update replaces the policy as a whole rather
- * than patching individual keys.
- *
- * Attributes:
- * extraction_policy: Identifier of the text-extraction strategy.
- * chunking_policy: Identifier of the chunking strategy.
- * embedding_model: Identifier of the embedding model.
- * captioning_policy: Identifier of the captioning strategy.
- */
-export const zKnowledgeProcessingProfileUpdate = z.object({
-  extraction_policy: z.string().min(1).max(128),
-  chunking_policy: z.string().min(1).max(128),
-  embedding_model: z.string().min(1).max(512),
-  captioning_policy: z.string().min(1).max(512),
-});
-
-/**
- * KnowledgeReprocessSummary
- *
- * Outcome of a processing-policy transition.
- *
- * Attributes:
- * profile: The policy that is now active.
- * queued_file_count: Number of files whose artifact generation was
- * replaced and scheduled for reprocessing.
- */
-export const zKnowledgeReprocessSummary = z.object({
-  profile: zKnowledgeProcessingProfile,
-  queued_file_count: z.int().gte(0),
 });
 
 /**
@@ -3099,17 +3020,6 @@ export const zProviderChange = z.object({
 });
 
 /**
- * ProviderDiscoveryResponse
- *
- * Merged model list plus non-fatal warnings and, for OpenAI, the catalog version.
- */
-export const zProviderDiscoveryResponse = z.object({
-  models: z.array(zLlm),
-  catalog_version: z.string().nullish(),
-  warnings: z.array(z.string()).optional(),
-});
-
-/**
  * ProviderModelUpdate
  *
  * Full-replacement payload for one model's flags and capabilities.
@@ -3277,23 +3187,6 @@ export const zApplicationSettings = z.object({
   web_search_provider: zComponentProviderParameters.nullish(),
   image_search_provider: zComponentProviderParameters.nullish(),
   active_tools: z.array(z.string()),
-});
-
-/**
- * ProviderDiscoveryRequest
- *
- * Inputs for one discovery run.
- *
- * ``api_key`` is write-only in the OpenAPI schema; ``existing_models`` carries
- * the current catalog so results can be merged without clobbering manual
- * metadata or model identity.
- */
-export const zProviderDiscoveryRequest = z.object({
-  provider_type: zProviderType,
-  base_url: z.string().optional().default(""),
-  provider_id: z.uuid(),
-  existing_models: z.array(zLlm).optional(),
-  draft_model_id: z.uuid().nullish(),
 });
 
 /**
@@ -4929,29 +4822,6 @@ export const zSubAgentList = z.object({
 });
 
 /**
- * SubAgentTrace
- */
-export const zSubAgentTrace = z.object({
-  context_provenance: zContextProvenance.nullish(),
-  prompt_provenance: zPromptProvenance.nullish(),
-  id: z.uuid(),
-  created_at: z.int(),
-  user_id: z.string(),
-  parent_message_id: z.uuid().nullish(),
-  sub_agent_id: z.uuid(),
-  sub_agent_name: z.string(),
-  task_digest: z.string(),
-  caller_context_digest: z.string().nullish(),
-  message_roles: z.array(z.string()).optional(),
-  result_digest: z.string().nullish(),
-  step_count: z.int().optional().default(0),
-  total_tokens: z.int().optional().default(0),
-  elapsed_ms: z.int().optional().default(0),
-  delegation_scope: z.enum(["general", "project"]).nullish(),
-  depth: z.int().optional().default(0),
-});
-
-/**
  * TaughtClass
  *
  * The educator's view.
@@ -5854,24 +5724,6 @@ export const zApplicationSettingsWritable = z.object({
 });
 
 /**
- * ProviderDiscoveryRequest
- *
- * Inputs for one discovery run.
- *
- * ``api_key`` is write-only in the OpenAPI schema; ``existing_models`` carries
- * the current catalog so results can be merged without clobbering manual
- * metadata or model identity.
- */
-export const zProviderDiscoveryRequestWritable = z.object({
-  provider_type: zProviderType,
-  base_url: z.string().optional().default(""),
-  api_key: z.string().min(1),
-  provider_id: z.uuid(),
-  existing_models: z.array(zLlm).optional(),
-  draft_model_id: z.uuid().nullish(),
-});
-
-/**
  * ProviderSummary
  *
  * Provider configuration returned by the Providers settings landing page.
@@ -5946,24 +5798,6 @@ export const zFileGetFileInfoPath = z.object({
  */
 export const zFileGetFileInfoResponse = zUserFile;
 
-export const zFileDeletePath = z.object({
-  filename: z.string(),
-});
-
-/**
- * Successful Response
- */
-export const zFileDeleteResponse = zUserFile;
-
-export const zFileGetOnePath = z.object({
-  filename: z.string(),
-});
-
-/**
- * File download
- */
-export const zFileGetOneResponse = z.string();
-
 export const zFileKnowledgeGetStatusPath = z.object({
   filename: z.string(),
 });
@@ -6003,6 +5837,15 @@ export const zFileSimilarGetManyQuery = z.object({
  * Successful Response
  */
 export const zFileSimilarGetManyResponse = zSimilarFileList;
+
+export const zFileGetOnePath = z.object({
+  filename: z.string(),
+});
+
+/**
+ * File download
+ */
+export const zFileGetOneResponse = z.string();
 
 /**
  * Response Chatmodelslist
@@ -6186,17 +6029,6 @@ export const zChatFileDownloadPath = z.object({
  * Authorized original source download
  */
 export const zChatFileDownloadResponse = z.string();
-
-export const zChatDraftModelUpdateBody = zChatDraftModelUpdate;
-
-export const zChatDraftModelUpdatePath = z.object({
-  draft_id: z.uuid(),
-});
-
-/**
- * Successful Response
- */
-export const zChatDraftModelUpdateResponse = zChatDraft;
 
 export const zChatDraftCreateBody = zChatDraftCreate;
 
@@ -7011,17 +6843,6 @@ export const zStudyCardDeletePath = z.object({
  */
 export const zStudyCardDeleteResponse = z.void();
 
-export const zStudyCardGetOnePath = z.object({
-  project_id: z.uuid(),
-  deck_id: z.uuid(),
-  card_id: z.uuid(),
-});
-
-/**
- * Successful Response
- */
-export const zStudyCardGetOneResponse = zStudyCard;
-
 export const zStudyCardUpdateBody = zStudyCardUpdate;
 
 export const zStudyCardUpdatePath = z.object({
@@ -7328,15 +7149,6 @@ export const zAppCaptioningUpdateBody = zKnowledgeCaptionConfigurationUpdate;
  * Successful Response
  */
 export const zAppCaptioningUpdateResponse = zKnowledgeCaptionConfiguration;
-
-export const zAppKnowledgeProcessingProfileUpdateBody =
-  zKnowledgeProcessingProfileUpdate;
-
-/**
- * Successful Response
- */
-export const zAppKnowledgeProcessingProfileUpdateResponse =
-  zKnowledgeReprocessSummary;
 
 /**
  * Successful Response
@@ -7724,15 +7536,6 @@ export const zLearningModeGetManyResponse = zLearningModeCatalog;
  */
 export const zPromptFrameworkGetManyResponse = zPromptFrameworkCatalog;
 
-export const zPromptFrameworkGetOnePath = z.object({
-  framework_id: z.string().max(64),
-});
-
-/**
- * Successful Response
- */
-export const zPromptFrameworkGetOneResponse = zPromptFramework;
-
 /**
  * Successful Response
  */
@@ -7800,15 +7603,6 @@ export const zPromptTemplateUpdateResponse = zPromptTemplate;
  * Successful Response
  */
 export const zRubricBundledGetManyResponse = zRubricCatalog;
-
-export const zRubricBundledGetOnePath = z.object({
-  rubric_id: z.string().max(64),
-});
-
-/**
- * Successful Response
- */
-export const zRubricBundledGetOneResponse = zBundledRubricView;
 
 export const zRubricGetManyQuery = z.object({
   query: z.string().max(200).optional().default(""),
@@ -8134,10 +7928,6 @@ export const zUserSettingsBulkUpdateBody = z.record(z.string(), zJsonValue);
  */
 export const zUserSettingsBulkUpdateResponse = zUserSettings;
 
-export const zUserSettingDeletePath = z.object({
-  key: z.string(),
-});
-
 export const zUserSettingUpdateBody = zUpdateSettingValue;
 
 export const zUserSettingUpdatePath = z.object({
@@ -8148,13 +7938,6 @@ export const zUserSettingUpdatePath = z.object({
  * Successful Response
  */
 export const zUserSettingUpdateResponse = zSetting;
-
-export const zAppProviderModelsDiscoverBody = zProviderDiscoveryRequestWritable;
-
-/**
- * Successful Response
- */
-export const zAppProviderModelsDiscoverResponse = zProviderDiscoveryResponse;
 
 /**
  * Response Appproviderserviceslist
@@ -8246,17 +8029,6 @@ export const zAppCompactionUpdateResponse = zCompactionPolicy;
  * Successful Response
  */
 export const zAppSettingsGetResponse = zApplicationSettings;
-
-export const zAppSettingsBulkUpdateBody = zBulkUpdateSettingRequest;
-
-/**
- * Successful Response
- */
-export const zAppSettingsBulkUpdateResponse = zApplicationSettings;
-
-export const zAppSettingDeletePath = z.object({
-  key: z.string(),
-});
 
 export const zAppSettingUpdateBody = zUpdateSettingValue;
 
@@ -8571,14 +8343,3 @@ export const zSubAgentInstructionsUpdatePath = z.object({
  * Successful Response
  */
 export const zSubAgentInstructionsUpdateResponse = zSubAgentDefinition;
-
-export const zAgentsGetSubAgentTracesPath = z.object({
-  parent_message_id: z.uuid(),
-});
-
-/**
- * Response Agentsgetsubagenttraces
- *
- * Successful Response
- */
-export const zAgentsGetSubAgentTracesResponse = z.array(zSubAgentTrace);

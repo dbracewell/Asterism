@@ -460,45 +460,6 @@ async def upload_files(
 """How many candidate chunks to pull per requested similar file."""
 
 
-async def delete_user_file(*, user_id: str, filename: str, session: AsyncSession) -> UserFile:
-    """Delete one of the caller's files and everything derived from it.
-
-    The file's knowledge artifacts, chat and project references and stored
-    bytes are removed, and its vectors are purged.
-
-    Args:
-        user_id: Owner of the file.
-        filename: Display name of the file.
-        session: Active async session; the deletion is committed here.
-
-    Returns:
-        The deleted file's metadata as it was just before deletion.
-
-    Raises:
-        NotFoundException: If the caller owns no file with that name.
-    """
-    file = await _owned_file(user_id=user_id, filename=filename, session=session)
-    await require_not_course_managed(user_id=user_id, record_ids=[file.id], session=session)
-    response = (await describe_files(user_id=user_id, files=[file], session=session))[0]
-    await _remove_file_knowledge_records(file_id=file.id, session=session)
-    file_id = file.id
-    await session.delete(file)
-    await session.commit()
-    try:
-        await delete_file_vectors(user_id=user_id, file_id=file_id)
-    except Exception:
-        # Database/source deletion remains authoritative; a restarted worker
-        # cannot restore vectors because its file/artifact row is gone.
-        logger.warning("Could not remove knowledge vectors for deleted file", extra={"file_id": str(file_id)})
-    try:
-        get_file_store().delete(user_id, file.storage_key)
-    except Exception:
-        # The row is already gone, so the deletion succeeded. A source that
-        # cannot be removed must not turn a completed delete into a failure.
-        logger.warning("Could not remove stored source for deleted file", extra={"file_id": str(file_id)})
-    return response
-
-
 async def _remove_file_knowledge_records(*, file_id: uuid.UUID, session: AsyncSession) -> None:
     """Cancel and remove file-owned knowledge state before deleting its source.
 
@@ -611,7 +572,6 @@ __all__ = [
     "SOURCE_RESPONSE_HEADERS",
     "cancel_file_knowledge_processing",
     "classify_file",
-    "delete_user_file",
     "delete_user_files",
     "detect_mime_type",
     "download_file_by_id",

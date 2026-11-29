@@ -21,7 +21,6 @@ Conventions shared by all three:
 
 from .app_settings import (
     _validate_non_provider_app_setting,
-    bulk_update_app_setting,
     delete_app_setting,
     get_app_settings,
     update_tool_settings,
@@ -60,7 +59,6 @@ __all__ = [
     "FONT_SIZES",
     "_validate_non_provider_app_setting",
     "_validate_user_setting",
-    "bulk_update_app_setting",
     "bulk_upsert_providers",
     "bulk_upsert_user_settings",
     "delete_app_setting",

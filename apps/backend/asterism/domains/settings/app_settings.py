@@ -22,7 +22,6 @@ from .models import (
 from .providers import bulk_upsert_providers, get_all_providers
 from .schemas import (
     ApplicationSettings,
-    BulkUpdateSettingRequest,
     CompactionSettings,
     ComponentProviderParameters,
     Provider,
@@ -376,72 +375,3 @@ async def delete_app_setting(
         stmt = delete(ApplicationSettingsModel).where(ApplicationSettingsModel.key == key)
         await session.execute(stmt)
         await session.commit()
-
-
-async def bulk_update_app_setting(
-    updates: BulkUpdateSettingRequest,
-    session: AsyncSession | None = None,
-) -> ApplicationSettings:
-    """Apply several application setting updates in one transaction."""
-    for key in updates.values:
-        _validate_app_setting_key(key)
-
-    async with get_async_db_session(session) as session:
-        draft_model_updated = False
-
-        for key, value in updates.values.items():
-            # Special case that the llm providers are being updated
-            if key == "llm_providers":
-                llm_providers = _parse_llm_providers_setting(value)
-                await bulk_upsert_providers(
-                    llm_providers,
-                    session=session,
-                )
-                continue
-
-            normalized_value, validated_component = _validate_non_provider_app_setting(key, value)
-            if key == "draft_model_id":
-                draft_model_updated = True
-
-            stored_value: JsonValue = normalized_value
-            if validated_component is not None:
-                existing_val = await session.scalar(
-                    select(ApplicationSettingsModel.value).where(ApplicationSettingsModel.key == key),
-                )
-                stored_value = encrypt_component_provider_dict(
-                    validated_component.model_dump(),
-                    cast(dict[str, Any] | None, existing_val),
-                )
-
-            # A normalized ``None`` clears the setting: delete its row, since
-            # the value column is NOT NULL and an absent row means "unset".
-            if stored_value is None:
-                await session.execute(delete(ApplicationSettingsModel).where(ApplicationSettingsModel.key == key))
-                continue
-
-            stmt = (
-                insert(ApplicationSettingsModel)
-                .values(
-                    {
-                        "value": stored_value,
-                        "key": key,
-                    },
-                )
-                .on_conflict_do_update(
-                    index_elements=["key"],
-                    set_={
-                        "value": stored_value,
-                    },
-                )
-            )
-            await session.execute(stmt)
-
-        await session.commit()
-
-    app_settings = await get_app_settings(session)
-
-    if draft_model_updated:
-        """Send a signal that the draft model has been updated"""
-        event_bus.emit(NoArgEvent(type=EventType.DRAFT_MODEL_UPDATED))
-
-    return app_settings

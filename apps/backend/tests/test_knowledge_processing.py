@@ -6,18 +6,16 @@ import pytest_asyncio
 from asterism.core import config
 from asterism.db.model_registry import Base
 from asterism.domains.files.models import FileContentStatus, FileKind, UserFileModel
-from asterism.domains.knowledge.embedding import EMBEDDING_MODEL_KEY
 from asterism.domains.knowledge.ingestion import ingest_file
 from asterism.domains.knowledge.model_download import DownloadNotReadyError
 from asterism.domains.knowledge.models import KnowledgeExtractionStatus
-from asterism.domains.knowledge.policy import get_captioning_configuration
+from asterism.domains.knowledge.policy import get_captioning_configuration, load_processing_configuration
 from asterism.domains.knowledge.processing import (
+    _transition_processing_configuration,
     update_captioning_configuration,
-    update_processing_profile_and_reprocess,
 )
 from asterism.domains.knowledge.processing_schemas import (
     KnowledgeCaptionConfigurationUpdate,
-    KnowledgeProcessingProfileUpdate,
 )
 from asterism.domains.knowledge.runtime import recover_interrupted
 from asterism.domains.knowledge.sources import SourceUnavailableError
@@ -26,6 +24,15 @@ from asterism.domains.user.models import UserModel
 from knowledge_doubles import FakeSourceReader
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+
+async def transition_policies(session):
+    """Move to new extraction, chunking and captioning policies, as an upgrade would."""
+    _, current = await load_processing_configuration(session=session)
+    candidate = current.model_copy(
+        update={"extraction_policy": "extract-v2", "chunking_policy": "chunk-v2", "captioning_policy": "caption-v2"}
+    )
+    return await _transition_processing_configuration(candidate=candidate, session=session)
 
 
 @pytest_asyncio.fixture
@@ -79,15 +86,7 @@ async def test_malformed_processing_setting_falls_back_and_is_healed_by_an_updat
     assert default.mode == "disabled"
     assert default.provider_model_id is None
 
-    result = await update_processing_profile_and_reprocess(
-        payload=KnowledgeProcessingProfileUpdate(
-            extraction_policy="extract-v2",
-            chunking_policy="chunk-v2",
-            embedding_model=EMBEDDING_MODEL_KEY,
-            captioning_policy="caption-v2",
-        ),
-        session=processing_session,
-    )
+    result = await transition_policies(processing_session)
     setting = await processing_session.get(ApplicationSettingsModel, "knowledge.processing")
     assert setting is not None
     assert setting.value["schema_version"] == 1
@@ -189,15 +188,7 @@ async def test_profile_change_queues_replacements_without_retiring_ready_generat
     )
     processing_session.add(ready)
     await processing_session.commit()
-    result = await update_processing_profile_and_reprocess(
-        payload=KnowledgeProcessingProfileUpdate(
-            extraction_policy="extract-v2",
-            chunking_policy="chunk-v2",
-            embedding_model=EMBEDDING_MODEL_KEY,
-            captioning_policy="caption-v2",
-        ),
-        session=processing_session,
-    )
+    result = await transition_policies(processing_session)
     artifacts = list(
         await processing_session.scalars(
             select(FileKnowledgeArtifactModel).where(FileKnowledgeArtifactModel.file_id == file.id),
@@ -685,20 +676,3 @@ async def test_a_verified_caption_bundle_resumes_captions_left_pending(processin
     await download.on_bundle_ready("bundle-sha256")
     await asyncio.sleep(0.05)
     assert resume_runtime.captioned == [pending.id]
-
-
-@pytest.mark.asyncio
-async def test_a_profile_edit_cannot_name_another_embedding_model(processing_session):
-    """ADR-0079: the code's model is the only one that can embed."""
-    from asterism.core.exceptions import BadDataException
-
-    with pytest.raises(BadDataException, match=EMBEDDING_MODEL_KEY):
-        await update_processing_profile_and_reprocess(
-            payload=KnowledgeProcessingProfileUpdate(
-                extraction_policy="extract-v2",
-                chunking_policy="chunk-v2",
-                embedding_model="another-model",
-                captioning_policy="caption-v2",
-            ),
-            session=processing_session,
-        )

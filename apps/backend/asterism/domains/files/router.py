@@ -150,34 +150,6 @@ async def get_file_info(
     )
 
 
-@file_router.delete(
-    "/{filename}",
-    response_model=UserFile,
-    status_code=status.HTTP_200_OK,
-    operation_id="fileDelete",
-)
-async def delete_file(
-    filename: str,
-    user: AuthedUserDep,
-    db: DBSessionDep,
-) -> UserFile:
-    """Delete one file from the caller's library.
-
-    Args:
-        filename: Display name of the file to delete.
-        user: The authenticated caller.
-        db: Request-scoped database session.
-
-    Returns:
-        The deleted file's metadata as it was just before deletion.
-    """
-    return await file_service.delete_user_file(
-        user_id=user.id,
-        filename=filename,
-        session=db,
-    )
-
-
 @file_router.get(
     "/{filename}/knowledge",
     response_model=FileKnowledgeArtifact,

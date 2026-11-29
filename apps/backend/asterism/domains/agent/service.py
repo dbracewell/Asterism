@@ -346,24 +346,6 @@ async def create_sub_agent_trace(
         return SubAgentTrace.model_validate(model)
 
 
-async def get_sub_agent_traces_by_parent_message(
-    user_id: str,
-    parent_message_id: uuid.UUID,
-    session: AsyncSession | None = None,
-) -> list[SubAgentTrace]:
-    async with get_async_db_session(session) as session:
-        stmt = (
-            select(SubAgentTraceModel)
-            .where(
-                SubAgentTraceModel.user_id == user_id,
-                SubAgentTraceModel.parent_message_id == parent_message_id,
-            )
-            .order_by(SubAgentTraceModel.created_at.asc())
-        )
-        results = await session.scalars(stmt)
-        return [SubAgentTrace.model_validate(r) for r in results]
-
-
 async def get_general_sub_agents(user_id: str, session: AsyncSession) -> GeneralSubAgents:
     """The General chat set (ADR-0059) with each definition's live model availability."""
     from asterism.domains.settings.tool_settings import get_tool_settings

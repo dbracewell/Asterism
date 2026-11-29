@@ -2,7 +2,7 @@
 
 import uuid
 
-from fastapi import APIRouter, Path, Query, Response
+from fastapi import APIRouter, Query, Response
 
 from asterism.core.schemas import ErrorDetail
 from asterism.db.dependencies import DBSessionDep
@@ -12,7 +12,6 @@ from . import coach, service
 from .schemas import (
     MAX_REVISION,
     PromptCoachStatus,
-    PromptFramework,
     PromptFrameworkCatalog,
     PromptReview,
     PromptReviewRequest,
@@ -38,11 +37,6 @@ prompt_templates_router = APIRouter(
 @prompt_templates_router.get("/frameworks", operation_id="promptFrameworkGetMany")
 async def list_frameworks(user: AuthedUserDep) -> PromptFrameworkCatalog:
     return service.list_frameworks()
-
-
-@prompt_templates_router.get("/frameworks/{framework_id}", operation_id="promptFrameworkGetOne")
-async def get_framework(user: AuthedUserDep, framework_id: str = Path(max_length=64)) -> PromptFramework:
-    return service.read_framework(framework_id)
 
 
 # The coach is ephemeral: neither the draft nor the review is stored or cached.

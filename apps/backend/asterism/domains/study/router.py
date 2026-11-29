@@ -130,13 +130,6 @@ async def create_card(
     )
 
 
-@study_router.get("/decks/{deck_id}/cards/{card_id}", operation_id="studyCardGetOne")
-async def get_card(
-    project_id: uuid.UUID, deck_id: uuid.UUID, card_id: uuid.UUID, user: AuthedUserDep, db: DBSessionDep
-) -> StudyCard:
-    return await service.read_card(user_id=user.id, project_id=project_id, deck_id=deck_id, card_id=card_id, session=db)
-
-
 @study_router.patch("/decks/{deck_id}/cards/{card_id}", operation_id="studyCardUpdate")
 async def update_card(
     project_id: uuid.UUID,

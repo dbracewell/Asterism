@@ -222,7 +222,7 @@ async def test_source_deletion_preserves_history_and_never_substitutes_same_name
     agent = await seed_agent(sessions)
     original = await upload(client, "same.txt")
     record = await chat(client, agent, [original["id"]])
-    assert (await client.delete(f"/files/{original['filename']}", headers=auth())).status_code == 200
+    assert (await client.request("DELETE", "/files/", json=[original["filename"]], headers=auth())).status_code == 200
     replacement = await upload(client, "same.txt")
     assert replacement["id"] != original["id"]
     current = await scope(client, record)
@@ -323,7 +323,7 @@ async def test_reopen_and_runtime_assembly_recheck_persisted_branch_and_deleted_
     assert f"### Attached file: left.txt (reference: asterism-file:{left['id']})\nleft.txt" in text_content(
         current_assembly[-1]
     )
-    await client.delete(f"/files/{left['filename']}", headers=auth())
+    await client.request("DELETE", "/files/", json=[left["filename"]], headers=auth())
     replacement = await upload(client, "left.txt")
     assert replacement["id"] != left["id"]
     async with sessions() as session:

@@ -2,14 +2,14 @@
 
 import uuid
 
-from fastapi import APIRouter, Path, Query, Response
+from fastapi import APIRouter, Query, Response
 
 from asterism.core.schemas import ErrorDetail
 from asterism.db.dependencies import DBSessionDep
 from asterism.domains.user.dependencies import AuthedUserDep
 
 from . import rubric_service as service
-from .rubric_schemas import BundledRubricView, Rubric, RubricCatalog, RubricCreate, RubricPage, RubricUpdate
+from .rubric_schemas import Rubric, RubricCatalog, RubricCreate, RubricPage, RubricUpdate
 from .schemas import MAX_REVISION
 
 rubrics_router = APIRouter(
@@ -28,11 +28,6 @@ rubrics_router = APIRouter(
 @rubrics_router.get("/bundled", operation_id="rubricBundledGetMany")
 async def list_bundled(user: AuthedUserDep) -> RubricCatalog:
     return service.list_bundled_rubrics()
-
-
-@rubrics_router.get("/bundled/{rubric_id}", operation_id="rubricBundledGetOne")
-async def get_bundled(user: AuthedUserDep, rubric_id: str = Path(max_length=64)) -> BundledRubricView:
-    return service.read_bundled_rubric(rubric_id)
 
 
 @rubrics_router.get("/", operation_id="rubricGetMany")

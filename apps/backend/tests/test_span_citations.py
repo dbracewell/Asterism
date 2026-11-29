@@ -186,7 +186,10 @@ async def test_removed_files_turn_unavailable_on_read_and_forks_re_resolve(produ
     step = await save(p, chat_id, request_id, execution, text, [search(*hits)])
     assert [c.available for c in step.citations] == [True, True]
 
-    assert (await p.client.delete(f"/files/{gone['filename']}", headers=auth())).status_code in (200, 204)
+    assert (await p.client.request("DELETE", "/files/", json=[gone["filename"]], headers=auth())).status_code in (
+        200,
+        204,
+    )
     body = (await p.client.get(f"/chat/{chat_id}", headers=auth())).json()
     saved = next(m for m in body["messages"] if m["id"] == str(step.id))["citations"]
     assert [c["available"] for c in saved] == [True, False]

@@ -26,8 +26,8 @@ Provider/model deletion cannot silently rebind a definition; restrictive foreign
 keys require explicit removal or rebinding first.
 
 `GET /chat/models` supplies the authenticated catalog. Model changes use
-`PUT /chat/{chat_id}/model` with `expected_model_revision`, and draft model changes
-use `PUT /chat/drafts/{draft_id}/model`. A user default model only prefills the
+`PUT /chat/{chat_id}/model` with `expected_model_revision`; a new chat's model is
+sent with its first message. A user default model only prefills the
 picker. Updates and send acceptance check revisions and reject unavailable models;
 changes are blocked during active work. Historical assistant messages retain the
 actual model/provider used even after the chat selection changes.

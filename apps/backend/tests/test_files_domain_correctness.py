@@ -24,7 +24,7 @@ from asterism.domains.agent.execution_scope import ExecutionScope
 from asterism.domains.files.models import FileContentStatus, UserFileModel
 from asterism.domains.files.processor import ensure_file_processed
 from asterism.domains.files.runtime_access import RuntimeFileReader
-from asterism.domains.files.service import delete_user_file, upload_files
+from asterism.domains.files.service import delete_user_files, upload_files
 from asterism.domains.files.store import get_file_store
 from asterism.domains.user.models import UserModel
 from sqlalchemy import select
@@ -187,9 +187,9 @@ async def test_delete_succeeds_when_the_stored_source_cannot_be_removed(file_ses
 
     monkeypatch.setattr("asterism.domains.files.service.get_file_store", lambda: FailingStore())
 
-    deleted = await delete_user_file(user_id="user-a", filename=filename, session=file_session)
+    deleted = await delete_user_files(user_id="user-a", filenames=[filename], session=file_session)
 
-    assert deleted.filename == filename
+    assert [file.filename for file in deleted.files] == [filename]
     assert await file_session.scalar(select(UserFileModel.id)) is None
 
 

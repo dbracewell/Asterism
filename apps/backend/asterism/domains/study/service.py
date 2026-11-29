@@ -215,13 +215,6 @@ async def list_cards(
     )
 
 
-async def read_card(
-    *, user_id: str, project_id: uuid.UUID, deck_id: uuid.UUID, card_id: uuid.UUID, session: AsyncSession
-) -> StudyCard:
-    card = await require_card(user_id=user_id, project_id=project_id, deck_id=deck_id, card_id=card_id, session=session)
-    return (await to_cards(user_id=user_id, project_id=project_id, rows=[card], session=session))[0]
-
-
 async def create_card(
     *, user_id: str, project_id: uuid.UUID, deck_id: uuid.UUID, payload: StudyCardCreate, session: AsyncSession
 ) -> StudyCard:

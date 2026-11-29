@@ -591,12 +591,6 @@ class ChatSendRequest(BaseModel):
     files: list[uuid.UUID] = Field(default_factory=list, max_length=100)
 
 
-class ChatDraftModelUpdate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    model_id: uuid.UUID | None
-    expected_model_id: uuid.UUID | None
-
-
 class ChatLearningModeUpdate(BaseModel):
     """Select the chat's learning mode and optionally lock or unlock it.
 

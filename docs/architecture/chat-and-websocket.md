@@ -241,7 +241,6 @@ agent lookup, and `This chat has no assigned main agent`.
 | `POST`, `DELETE /chat/drafts/{draft_id}/files`           | Add or remove library files by `file_ids`                                                                                                |
 | `DELETE /chat/drafts/{draft_id}`                         | Discard a draft, keeping the library files                                                                                               |
 | `PUT /chat/{chat_id}/model`                              | Change the model for the next turn, with `expected_model_revision`                                                                       |
-| `PUT /chat/drafts/{draft_id}/model`                      | Change a draft's model, with `expected_model_id`                                                                                         |
 | `POST /chat/{chat_id}/message/{message_id}/compare`      | Turn an answered message into column 0 of a comparison and queue one or two more targets                                                 |
 | `GET /chat/{chat_id}/comparisons/{comparison_id}`        | A comparison's columns, replies, models, status and usage                                                                                |
 | `PUT /chat/{chat_id}/comparisons/{comparison_id}/active` | Continue the chat from one column                                                                                                        |

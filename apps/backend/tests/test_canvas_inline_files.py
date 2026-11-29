@@ -96,7 +96,10 @@ async def test_references_follow_the_live_scope_and_edits(produced):
         True,
     ]
 
-    assert (await p.client.delete(f"/files/{gone['filename']}", headers=auth())).status_code in (200, 204)
+    assert (await p.client.request("DELETE", "/files/", json=[gone["filename"]], headers=auth())).status_code in (
+        200,
+        204,
+    )
     refs = (await read_version(p, chat_id, item_id)).json()["inline_files"]
     assert [ref["available"] for ref in refs] == [True, False]
     # Resolved on read, so nothing about the removed file is kept.

@@ -10,9 +10,6 @@ import {
 import { client } from "../client.gen";
 import { ApiClient, type Options } from "../sdk.gen";
 import type {
-  AgentsGetSubAgentTracesData,
-  AgentsGetSubAgentTracesError,
-  AgentsGetSubAgentTracesResponse,
   AppCaptioningGetData,
   AppCaptioningGetError,
   AppCaptioningGetResponse,
@@ -43,15 +40,9 @@ import type {
   AppKnowledgeEmbeddingStatusData,
   AppKnowledgeEmbeddingStatusError,
   AppKnowledgeEmbeddingStatusResponse,
-  AppKnowledgeProcessingProfileUpdateData,
-  AppKnowledgeProcessingProfileUpdateError,
-  AppKnowledgeProcessingProfileUpdateResponse,
   AppProviderModelsDiscoverAndSyncData,
   AppProviderModelsDiscoverAndSyncError,
   AppProviderModelsDiscoverAndSyncResponse,
-  AppProviderModelsDiscoverData,
-  AppProviderModelsDiscoverError,
-  AppProviderModelsDiscoverResponse,
   AppProviderModelsListData,
   AppProviderModelsListError,
   AppProviderModelsListResponse,
@@ -67,11 +58,6 @@ import type {
   AppProviderSettingsUpdateData,
   AppProviderSettingsUpdateError,
   AppProviderSettingsUpdateResponse,
-  AppSettingDeleteData,
-  AppSettingDeleteError,
-  AppSettingsBulkUpdateData,
-  AppSettingsBulkUpdateError,
-  AppSettingsBulkUpdateResponse,
   AppSettingsExportData,
   AppSettingsExportError,
   AppSettingsExportResponse,
@@ -162,9 +148,6 @@ import type {
   ChatDraftGetOneData,
   ChatDraftGetOneError,
   ChatDraftGetOneResponse,
-  ChatDraftModelUpdateData,
-  ChatDraftModelUpdateError,
-  ChatDraftModelUpdateResponse,
   ChatDraftRemoveFilesData,
   ChatDraftRemoveFilesError,
   ChatDraftRemoveFilesResponse,
@@ -381,12 +364,9 @@ import type {
   EducatorRequestGetManyData,
   EducatorRequestGetManyError,
   EducatorRequestGetManyResponse,
-  FileDeleteData,
-  FileDeleteError,
   FileDeleteManyData,
   FileDeleteManyError,
   FileDeleteManyResponse,
-  FileDeleteResponse,
   FileGetFileInfoData,
   FileGetFileInfoError,
   FileGetFileInfoResponse,
@@ -591,9 +571,6 @@ import type {
   PromptFrameworkGetManyData,
   PromptFrameworkGetManyError,
   PromptFrameworkGetManyResponse,
-  PromptFrameworkGetOneData,
-  PromptFrameworkGetOneError,
-  PromptFrameworkGetOneResponse,
   PromptTemplateCreateData,
   PromptTemplateCreateError,
   PromptTemplateCreateResponse,
@@ -627,9 +604,6 @@ import type {
   RubricBundledGetManyData,
   RubricBundledGetManyError,
   RubricBundledGetManyResponse,
-  RubricBundledGetOneData,
-  RubricBundledGetOneError,
-  RubricBundledGetOneResponse,
   RubricCreateData,
   RubricCreateError,
   RubricCreateResponse,
@@ -696,9 +670,6 @@ import type {
   StudyCardGetManyData,
   StudyCardGetManyError,
   StudyCardGetManyResponse,
-  StudyCardGetOneData,
-  StudyCardGetOneError,
-  StudyCardGetOneResponse,
   StudyCardReviewData,
   StudyCardReviewError,
   StudyCardReviewResponse,
@@ -873,8 +844,6 @@ import type {
   UserReactivateData,
   UserReactivateError,
   UserReactivateResponse,
-  UserSettingDeleteData,
-  UserSettingDeleteError,
   UserSettingsBulkUpdateData,
   UserSettingsBulkUpdateError,
   UserSettingsBulkUpdateResponse,
@@ -1179,80 +1148,6 @@ export const fileGetFileInfoOptions = (options: Options<FileGetFileInfoData>) =>
     queryKey: fileGetFileInfoQueryKey(options),
   });
 
-/**
- * Delete File
- *
- * Delete one file from the caller's library.
- *
- * Args:
- * filename: Display name of the file to delete.
- * user: The authenticated caller.
- * db: Request-scoped database session.
- *
- * Returns:
- * The deleted file's metadata as it was just before deletion.
- */
-export const fileDeleteMutation = (
-  options?: Partial<Options<FileDeleteData>>,
-): UseMutationOptions<
-  FileDeleteResponse,
-  FileDeleteError,
-  Options<FileDeleteData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    FileDeleteResponse,
-    FileDeleteError,
-    Options<FileDeleteData>
-  > = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await ApiClient.__registry.get().fileDelete({
-        ...options,
-        ...fnOptions,
-        throwOnError: true,
-      });
-      return data;
-    },
-  };
-  return mutationOptions;
-};
-
-export const fileGetOneQueryKey = (options: Options<FileGetOneData>) =>
-  createQueryKey("fileGetOne", options);
-
-/**
- * Get File
- *
- * Download the original bytes of one of the caller's files.
- *
- * Args:
- * request: The incoming request, used for conditional-request headers.
- * user: The authenticated caller.
- * filename: Display name of the file.
- * db: Request-scoped database session.
- *
- * Returns:
- * A ``200`` file response, or a ``304`` when the client's ``ETag``
- * already matches the stored content.
- */
-export const fileGetOneOptions = (options: Options<FileGetOneData>) =>
-  queryOptions<
-    FileGetOneResponse,
-    FileGetOneError,
-    FileGetOneResponse,
-    ReturnType<typeof fileGetOneQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await ApiClient.__registry.get().fileGetOne({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: fileGetOneQueryKey(options),
-  });
-
 export const fileKnowledgeGetStatusQueryKey = (
   options: Options<FileKnowledgeGetStatusData>,
 ) => createQueryKey("fileKnowledgeGetStatus", options);
@@ -1404,6 +1299,43 @@ export const fileSimilarGetManyOptions = (
       return data;
     },
     queryKey: fileSimilarGetManyQueryKey(options),
+  });
+
+export const fileGetOneQueryKey = (options: Options<FileGetOneData>) =>
+  createQueryKey("fileGetOne", options);
+
+/**
+ * Get File
+ *
+ * Download the original bytes of one of the caller's files.
+ *
+ * Args:
+ * request: The incoming request, used for conditional-request headers.
+ * user: The authenticated caller.
+ * filename: Display name of the file.
+ * db: Request-scoped database session.
+ *
+ * Returns:
+ * A ``200`` file response, or a ``304`` when the client's ``ETag``
+ * already matches the stored content.
+ */
+export const fileGetOneOptions = (options: Options<FileGetOneData>) =>
+  queryOptions<
+    FileGetOneResponse,
+    FileGetOneError,
+    FileGetOneResponse,
+    ReturnType<typeof fileGetOneQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await ApiClient.__registry.get().fileGetOne({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: fileGetOneQueryKey(options),
   });
 
 export const chatModelsListQueryKey = (options?: Options<ChatModelsListData>) =>
@@ -2030,33 +1962,6 @@ export const chatFileDownloadOptions = (
     },
     queryKey: chatFileDownloadQueryKey(options),
   });
-
-/**
- * Select Draft Model
- */
-export const chatDraftModelUpdateMutation = (
-  options?: Partial<Options<ChatDraftModelUpdateData>>,
-): UseMutationOptions<
-  ChatDraftModelUpdateResponse,
-  ChatDraftModelUpdateError,
-  Options<ChatDraftModelUpdateData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    ChatDraftModelUpdateResponse,
-    ChatDraftModelUpdateError,
-    Options<ChatDraftModelUpdateData>
-  > = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await ApiClient.__registry.get().chatDraftModelUpdate({
-        ...options,
-        ...fnOptions,
-        throwOnError: true,
-      });
-      return data;
-    },
-  };
-  return mutationOptions;
-};
 
 /**
  * Create Draft
@@ -4947,32 +4852,6 @@ export const studyCardDeleteMutation = (
   return mutationOptions;
 };
 
-export const studyCardGetOneQueryKey = (
-  options: Options<StudyCardGetOneData>,
-) => createQueryKey("studyCardGetOne", options);
-
-/**
- * Get Card
- */
-export const studyCardGetOneOptions = (options: Options<StudyCardGetOneData>) =>
-  queryOptions<
-    StudyCardGetOneResponse,
-    StudyCardGetOneError,
-    StudyCardGetOneResponse,
-    ReturnType<typeof studyCardGetOneQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await ApiClient.__registry.get().studyCardGetOne({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: studyCardGetOneQueryKey(options),
-  });
-
 /**
  * Update Card
  */
@@ -5928,37 +5807,6 @@ export const appCaptioningUpdateMutation = (
         ...fnOptions,
         throwOnError: true,
       });
-      return data;
-    },
-  };
-  return mutationOptions;
-};
-
-/**
- * Update Knowledge Processing Profile
- *
- * Update the knowledge processing profile and reprocess affected files.
- */
-export const appKnowledgeProcessingProfileUpdateMutation = (
-  options?: Partial<Options<AppKnowledgeProcessingProfileUpdateData>>,
-): UseMutationOptions<
-  AppKnowledgeProcessingProfileUpdateResponse,
-  AppKnowledgeProcessingProfileUpdateError,
-  Options<AppKnowledgeProcessingProfileUpdateData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    AppKnowledgeProcessingProfileUpdateResponse,
-    AppKnowledgeProcessingProfileUpdateError,
-    Options<AppKnowledgeProcessingProfileUpdateData>
-  > = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await ApiClient.__registry
-        .get()
-        .appKnowledgeProcessingProfileUpdate({
-          ...options,
-          ...fnOptions,
-          throwOnError: true,
-        });
       return data;
     },
   };
@@ -7426,34 +7274,6 @@ export const promptFrameworkGetManyOptions = (
     queryKey: promptFrameworkGetManyQueryKey(options),
   });
 
-export const promptFrameworkGetOneQueryKey = (
-  options: Options<PromptFrameworkGetOneData>,
-) => createQueryKey("promptFrameworkGetOne", options);
-
-/**
- * Get Framework
- */
-export const promptFrameworkGetOneOptions = (
-  options: Options<PromptFrameworkGetOneData>,
-) =>
-  queryOptions<
-    PromptFrameworkGetOneResponse,
-    PromptFrameworkGetOneError,
-    PromptFrameworkGetOneResponse,
-    ReturnType<typeof promptFrameworkGetOneQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await ApiClient.__registry.get().promptFrameworkGetOne({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: promptFrameworkGetOneQueryKey(options),
-  });
-
 export const promptCoachStatusGetQueryKey = (
   options?: Options<PromptCoachStatusGetData>,
 ) => createQueryKey("promptCoachStatusGet", options);
@@ -7726,34 +7546,6 @@ export const rubricBundledGetManyOptions = (
       return data;
     },
     queryKey: rubricBundledGetManyQueryKey(options),
-  });
-
-export const rubricBundledGetOneQueryKey = (
-  options: Options<RubricBundledGetOneData>,
-) => createQueryKey("rubricBundledGetOne", options);
-
-/**
- * Get Bundled
- */
-export const rubricBundledGetOneOptions = (
-  options: Options<RubricBundledGetOneData>,
-) =>
-  queryOptions<
-    RubricBundledGetOneResponse,
-    RubricBundledGetOneError,
-    RubricBundledGetOneResponse,
-    ReturnType<typeof rubricBundledGetOneQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await ApiClient.__registry.get().rubricBundledGetOne({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: rubricBundledGetOneQueryKey(options),
   });
 
 export const rubricGetManyQueryKey = (options?: Options<RubricGetManyData>) =>
@@ -9035,35 +8827,6 @@ export const userSettingsBulkUpdateMutation = (
 };
 
 /**
- * Delete a single user setting by key
- *
- * Delete one user setting.
- */
-export const userSettingDeleteMutation = (
-  options?: Partial<Options<UserSettingDeleteData>>,
-): UseMutationOptions<
-  unknown,
-  UserSettingDeleteError,
-  Options<UserSettingDeleteData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    unknown,
-    UserSettingDeleteError,
-    Options<UserSettingDeleteData>
-  > = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await ApiClient.__registry.get().userSettingDelete({
-        ...options,
-        ...fnOptions,
-        throwOnError: true,
-      });
-      return data;
-    },
-  };
-  return mutationOptions;
-};
-
-/**
  * Update a single user setting by key
  *
  * Set one user setting (a ``null`` value deletes it).
@@ -9086,37 +8849,6 @@ export const userSettingUpdateMutation = (
         ...fnOptions,
         throwOnError: true,
       });
-      return data;
-    },
-  };
-  return mutationOptions;
-};
-
-/**
- * Discover provider models and capabilities
- *
- * Run model discovery against a candidate endpoint without persisting anything.
- */
-export const appProviderModelsDiscoverMutation = (
-  options?: Partial<Options<AppProviderModelsDiscoverData>>,
-): UseMutationOptions<
-  AppProviderModelsDiscoverResponse,
-  AppProviderModelsDiscoverError,
-  Options<AppProviderModelsDiscoverData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    AppProviderModelsDiscoverResponse,
-    AppProviderModelsDiscoverError,
-    Options<AppProviderModelsDiscoverData>
-  > = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await ApiClient.__registry
-        .get()
-        .appProviderModelsDiscover({
-          ...options,
-          ...fnOptions,
-          throwOnError: true,
-        });
       return data;
     },
   };
@@ -9539,64 +9271,6 @@ export const appSettingsGetOptions = (options?: Options<AppSettingsGetData>) =>
     },
     queryKey: appSettingsGetQueryKey(options),
   });
-
-/**
- * Bulk update multiple application settings
- *
- * Apply several application setting updates in one transaction.
- */
-export const appSettingsBulkUpdateMutation = (
-  options?: Partial<Options<AppSettingsBulkUpdateData>>,
-): UseMutationOptions<
-  AppSettingsBulkUpdateResponse,
-  AppSettingsBulkUpdateError,
-  Options<AppSettingsBulkUpdateData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    AppSettingsBulkUpdateResponse,
-    AppSettingsBulkUpdateError,
-    Options<AppSettingsBulkUpdateData>
-  > = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await ApiClient.__registry.get().appSettingsBulkUpdate({
-        ...options,
-        ...fnOptions,
-        throwOnError: true,
-      });
-      return data;
-    },
-  };
-  return mutationOptions;
-};
-
-/**
- * Delete a single application setting by key
- *
- * Delete one application setting (required keys cannot be deleted).
- */
-export const appSettingDeleteMutation = (
-  options?: Partial<Options<AppSettingDeleteData>>,
-): UseMutationOptions<
-  unknown,
-  AppSettingDeleteError,
-  Options<AppSettingDeleteData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    unknown,
-    AppSettingDeleteError,
-    Options<AppSettingDeleteData>
-  > = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await ApiClient.__registry.get().appSettingDelete({
-        ...options,
-        ...fnOptions,
-        throwOnError: true,
-      });
-      return data;
-    },
-  };
-  return mutationOptions;
-};
 
 /**
  * Update a single application setting by key
@@ -10902,33 +10576,3 @@ export const subAgentInstructionsUpdateMutation = (
   };
   return mutationOptions;
 };
-
-export const agentsGetSubAgentTracesQueryKey = (
-  options: Options<AgentsGetSubAgentTracesData>,
-) => createQueryKey("agentsGetSubAgentTraces", options);
-
-/**
- * Get sub-agent execution traces for a parent message
- */
-export const agentsGetSubAgentTracesOptions = (
-  options: Options<AgentsGetSubAgentTracesData>,
-) =>
-  queryOptions<
-    AgentsGetSubAgentTracesResponse,
-    AgentsGetSubAgentTracesError,
-    AgentsGetSubAgentTracesResponse,
-    ReturnType<typeof agentsGetSubAgentTracesQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await ApiClient.__registry
-        .get()
-        .agentsGetSubAgentTraces({
-          ...options,
-          ...queryKey[0],
-          signal,
-          throwOnError: true,
-        });
-      return data;
-    },
-    queryKey: agentsGetSubAgentTracesQueryKey(options),
-  });

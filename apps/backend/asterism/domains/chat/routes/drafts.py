@@ -13,22 +13,9 @@ from ..schemas import (
     ChatDraft,
     ChatDraftCreate,
     ChatDraftFiles,
-    ChatDraftModelUpdate,
 )
 
 router = APIRouter()
-
-
-@router.put("/drafts/{draft_id}/model", response_model=ChatDraft, operation_id="chatDraftModelUpdate")
-async def select_draft_model(
-    draft_id: uuid.UUID,
-    payload: ChatDraftModelUpdate,
-    user: AuthedUserDep,
-    session: DBSessionDep,
-) -> ChatDraft:
-    from ..drafts import change_draft_model
-
-    return await change_draft_model(user_id=user.id, draft_id=draft_id, payload=payload, session=session)
 
 
 @router.post("/drafts", response_model=ChatDraft, operation_id="chatDraftCreate")

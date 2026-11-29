@@ -48,6 +48,15 @@ Unreleased into its version and date.
 
 ### Behavior
 
+- The file manager offers **Cancel** next to Retry while a file is being
+  processed, as the file knowledge guide describes.
+- The backend no longer serves eleven routes that nothing called: a single
+  file delete (`DELETE /files/{filename}`; the app deletes with
+  `DELETE /files/`), a single study card, framework or bundled rubric read
+  (the lists carry them), the bulk `PATCH /settings/app`, deleting a setting by
+  key (set it to `null` instead), a draft's model, the older provider model
+  discovery, sub-agent traces by message, and replacing the knowledge
+  processing profile. Scripts that called them need the routes the app uses.
 - Thumbnails of uploaded and generated images no longer enlarge an image that
   is already smaller than 128 px; it keeps its own size. Existing thumbnails
   don't change.

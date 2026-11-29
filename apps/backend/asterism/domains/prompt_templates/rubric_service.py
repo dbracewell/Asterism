@@ -138,10 +138,3 @@ def _to_bundled(rubric: BundledRubric) -> BundledRubricView:
 
 def list_bundled_rubrics() -> RubricCatalog:
     return RubricCatalog(version=RUBRIC_CATALOG_VERSION, items=[_to_bundled(item) for item in RUBRICS.values()])
-
-
-def read_bundled_rubric(rubric_id: str) -> BundledRubricView:
-    rubric = RUBRICS.get(rubric_id)
-    if rubric is None:
-        raise NotFoundException("Rubric not found")
-    return _to_bundled(rubric)

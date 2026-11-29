@@ -222,7 +222,7 @@ async def test_generic_policy_routes_validate_boolean_and_do_not_bypass_admin(sk
     assert (await client.put(url, headers=auth(), json={"value": True})).status_code == 403
     assert (await client.put(url, headers=auth("admin"), json={"value": True})).status_code == 200
     assert (await client.get(POLICY, headers=auth("admin"))).json()["enabled"] is True
-    assert (await client.delete(url, headers=auth("admin"))).status_code == 200
+    assert (await client.put(url, headers=auth("admin"), json={"value": None})).status_code == 200
     assert (await client.get(POLICY, headers=auth("admin"))).json()["enabled"] is False
     async with sessions() as db:
         db.add(ApplicationSettingsModel(key="skills_enabled", value="true"))
@@ -329,11 +329,11 @@ async def test_canonical_source_roundtrips_with_crlf_and_generic_bulk_policy_is_
     assert skill["content"] == source and skill["description"] == "Review code carefully."
     assert (await client.get(f"/skills/{skill['id']}", headers=auth())).json()["content"] == source
     assert (
-        await client.patch("/settings/app", headers=auth("admin"), json={"values": {"skills_enabled": "true"}})
+        await client.put("/settings/app/skills_enabled", headers=auth("admin"), json={"value": "true"})
     ).status_code == 400
     assert (await client.get(POLICY, headers=auth("admin"))).json() == {"enabled": False}
     assert (
-        await client.patch("/settings/app", headers=auth("admin"), json={"values": {"skills_enabled": True}})
+        await client.put("/settings/app/skills_enabled", headers=auth("admin"), json={"value": True})
     ).status_code == 200
     assert (await client.get(POLICY, headers=auth("admin"))).json() == {"enabled": True}
 

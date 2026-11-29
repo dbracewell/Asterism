@@ -17,14 +17,14 @@ Decks belong to one user and one project; cards belong to one deck. Composite
 foreign keys pin each row to its owner, and deleting a project (or its user)
 deletes its decks and cards.
 
-| Route                                                               | Behavior                                                |
-| ------------------------------------------------------------------- | ------------------------------------------------------- |
-| `GET /projects/{project_id}/study/decks`                            | Deck page with `card_count`; newest update first        |
-| `POST /projects/{project_id}/study/decks`                           | Create (`name` 1–120, `description` ≤ 2,000)            |
-| `GET`/`PATCH`/`DELETE /projects/{project_id}/study/decks/{deck_id}` | Read, partial update (no nulls), delete with its cards  |
-| `GET /projects/{project_id}/study/decks/{deck_id}/cards`            | Card page in creation order, citations resolved         |
-| `POST /projects/{project_id}/study/decks/{deck_id}/cards`           | Create (`front`, `back` 1–4,000; up to 8 `citations`)   |
-| `GET`/`PATCH`/`DELETE …/cards/{card_id}`                            | Read, partial update (an empty `citations` list clears) |
+| Route                                                               | Behavior                                                  |
+| ------------------------------------------------------------------- | --------------------------------------------------------- |
+| `GET /projects/{project_id}/study/decks`                            | Deck page with `card_count`; newest update first          |
+| `POST /projects/{project_id}/study/decks`                           | Create (`name` 1–120, `description` ≤ 2,000)              |
+| `GET`/`PATCH`/`DELETE /projects/{project_id}/study/decks/{deck_id}` | Read, partial update (no nulls), delete with its cards    |
+| `GET /projects/{project_id}/study/decks/{deck_id}/cards`            | Card page in creation order, citations resolved           |
+| `POST /projects/{project_id}/study/decks/{deck_id}/cards`           | Create (`front`, `back` 1–4,000; up to 8 `citations`)     |
+| `PATCH`/`DELETE …/cards/{card_id}`                                  | Partial update (an empty `citations` list clears), delete |
 
 A foreign or missing project, a deck reached through another project and a card
 reached through another deck all return 404.

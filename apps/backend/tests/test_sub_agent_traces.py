@@ -7,15 +7,13 @@ import pytest
 from asterism.core.schemas import AuthedUser
 from asterism.db.model_registry import Base
 from asterism.domains.agent.agent import Agent
-from asterism.domains.agent.models import AgentProfileModel
-from asterism.domains.agent.router import get_traces_for_parent_message
+from asterism.domains.agent.models import AgentProfileModel, SubAgentTraceModel
 from asterism.domains.agent.schemas import (
     AgentProfile,
     SubAgentTraceCreate,
 )
 from asterism.domains.agent.service import (
     create_sub_agent_trace,
-    get_sub_agent_traces_by_parent_message,
 )
 from asterism.domains.chat.models import ChatModel, MessageModel
 from asterism.domains.chat.schemas import Chat, ChatInfo, Message
@@ -223,12 +221,12 @@ class TestSubAgentTraces:
                 assert created_trace.elapsed_ms == 320
                 assert created_trace.message_roles == ["user", "assistant"]
 
-                # Query by parent message
-                retrieved = await get_sub_agent_traces_by_parent_message(
-                    user_id=user_id,
-                    parent_message_id=msg.id,
-                    session=session,
-                )
+                # The stored row carries digests, not the text.
+                retrieved = (
+                    await session.scalars(
+                        select(SubAgentTraceModel).where(SubAgentTraceModel.parent_message_id == msg.id)
+                    )
+                ).all()
                 assert len(retrieved) == 1
                 assert retrieved[0].id == created_trace.id
                 assert retrieved[0].result_digest == hashlib.sha256(b"Asterism is a multi-agent system.").hexdigest()
@@ -444,67 +442,6 @@ class TestSubAgentTraces:
             assert "user" in roles
             assert "assistant" in roles
             assert "tool" in roles
-
-    @pytest.mark.asyncio
-    async def test_get_traces_router_endpoint(self, test_user):
-        """
-        Verify the GET /agents/traces/{parent_message_id} router handler
-        returns list of traces for the authorized user.
-        """
-        engine, session_maker = await setup_test_db()
-        try:
-            async with session_maker() as session:
-                user_id = test_user.id
-
-                from sqlalchemy import select
-
-                msg = (
-                    await session.scalars(
-                        select(MessageModel).where(
-                            MessageModel.user_id == user_id,
-                        ),
-                    )
-                ).first()
-                agent = (
-                    await session.scalars(
-                        select(AgentProfileModel).where(
-                            AgentProfileModel.user_id == user_id,
-                        ),
-                    )
-                ).first()
-                assert msg is not None
-                assert agent is not None
-
-                # Insert 2 traces for this message
-                for i in range(2):
-                    await create_sub_agent_trace(
-                        SubAgentTraceCreate(
-                            user_id=user_id,
-                            parent_message_id=msg.id,
-                            sub_agent_id=agent.id,
-                            sub_agent_name=agent.name,
-                            task_digest=hashlib.sha256(f"Task {i}".encode()).hexdigest(),
-                            message_roles=["user"],
-                            result_digest=hashlib.sha256(f"Done {i}".encode()).hexdigest(),
-                            step_count=1,
-                            total_tokens=10 * (i + 1),
-                        ),
-                        session=session,
-                    )
-
-                # Call the router endpoint handler
-                traces = await get_traces_for_parent_message(
-                    parent_message_id=msg.id,
-                    user=test_user,
-                    session=session,
-                )
-                assert len(traces) == 2
-                assert traces[0].task_digest == hashlib.sha256(b"Task 0").hexdigest()
-                assert traces[1].task_digest == hashlib.sha256(b"Task 1").hexdigest()
-                assert traces[0].total_tokens == 10
-                assert traces[1].total_tokens == 20
-        finally:
-            await engine.dispose()
 
 
 isolated_tool_policy = _isolated_tool_policy

@@ -132,7 +132,7 @@ async def test_the_personal_setting_turns_memory_off_for_that_person(memory):
     }
     assert (await availability(memory, user="b"))["available"] is True
     # Clearing the setting goes back to the default, on.
-    assert (await client.delete("/settings/user/memory_enabled", headers=auth())).status_code in (200, 204)
+    assert (await client.put("/settings/user/memory_enabled", headers=auth(), json={"value": None})).status_code == 200
     assert (await availability(memory))["available"] is True
 
 

@@ -108,17 +108,12 @@ async def test_disabled_deleted_selection_remains_readable_without_fallback(proj
 
 
 @pytest.mark.asyncio
-async def test_draft_selection_validation_and_atomic_consumption(project_api):
+async def test_draft_model_mismatch_and_atomic_consumption(project_api):
     client, _, _ = project_api
-    draft = (await client.post("/chat/drafts", headers=auth(), json={"model_id": A})).json()
-    path = f"/chat/drafts/{draft['id']}/model"
-    assert draft["model_id"] == A
-    assert (await client.put(path, headers=auth("b"), json={"model_id": B, "expected_model_id": A})).status_code == 404
-    assert (await client.put(path, headers=auth(), json={"model_id": B, "expected_model_id": None})).status_code == 409
-    assert (await client.put(path, headers=auth(), json={"model_id": B, "expected_model_id": A})).json()[
-        "model_id"
-    ] == B
+    draft = (await client.post("/chat/drafts", headers=auth(), json={"model_id": B})).json()
+    assert draft["model_id"] == B
     body = {"request_id": str(uuid.uuid4()), "user_prompt": "Draft", "model_id": A, "draft_id": draft["id"]}
+    # A send with a different model than the draft recorded is refused and leaves the draft.
     assert (await client.post("/chat/", headers=auth(), json=body)).status_code == 409
     assert (await client.get(f"/chat/drafts/{draft['id']}", headers=auth())).status_code == 200
     body["model_id"] = B

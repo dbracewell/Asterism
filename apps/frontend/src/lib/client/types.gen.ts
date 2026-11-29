@@ -257,20 +257,6 @@ export type BulkDeleteChatResponse = {
 };
 
 /**
- * BulkUpdateSettingRequest
- *
- * Payload for updating several settings at once, keyed by setting name.
- */
-export type BulkUpdateSettingRequest = {
-  /**
-   * Values
-   */
-  values: {
-    [key: string]: JsonValue;
-  };
-};
-
-/**
  * BundledRubricView
  */
 export type BundledRubricView = {
@@ -841,20 +827,6 @@ export type ChatDraftFiles = {
    * File Ids
    */
   file_ids: Array<string>;
-};
-
-/**
- * ChatDraftModelUpdate
- */
-export type ChatDraftModelUpdate = {
-  /**
-   * Model Id
-   */
-  model_id: string | null;
-  /**
-   * Expected Model Id
-   */
-  expected_model_id: string | null;
 };
 
 /**
@@ -4201,104 +4173,6 @@ export type KnowledgeExtractionStatus =
   "pending" | "running" | "ready" | "failed" | "canceled";
 
 /**
- * KnowledgeProcessingProfile
- *
- * The globally active processing policy recorded by every artifact.
- *
- * Attributes:
- * generation: Monotonic version of the policy. Every artifact records
- * the generation it was produced under.
- * identity: SHA-256 fingerprint (64 hex characters) of every
- * processing-relevant input.
- * extraction_policy: Identifier of the text-extraction strategy.
- * chunking_policy: Identifier of the chunking strategy.
- * embedding_model: Identifier of the embedding model.
- * captioning_policy: Identifier of the captioning strategy.
- * updated_at: Last-write time of the persisted setting (Unix seconds).
- */
-export type KnowledgeProcessingProfile = {
-  /**
-   * Generation
-   */
-  generation: number;
-  /**
-   * Identity
-   */
-  identity: string;
-  /**
-   * Extraction Policy
-   */
-  extraction_policy: string;
-  /**
-   * Chunking Policy
-   */
-  chunking_policy: string;
-  /**
-   * Embedding Model
-   */
-  embedding_model: string;
-  /**
-   * Captioning Policy
-   */
-  captioning_policy: string;
-  /**
-   * Updated At
-   */
-  updated_at: number;
-};
-
-/**
- * KnowledgeProcessingProfileUpdate
- *
- * Administrator edit of the processing policy.
- *
- * Every field is required: an update replaces the policy as a whole rather
- * than patching individual keys.
- *
- * Attributes:
- * extraction_policy: Identifier of the text-extraction strategy.
- * chunking_policy: Identifier of the chunking strategy.
- * embedding_model: Identifier of the embedding model.
- * captioning_policy: Identifier of the captioning strategy.
- */
-export type KnowledgeProcessingProfileUpdate = {
-  /**
-   * Extraction Policy
-   */
-  extraction_policy: string;
-  /**
-   * Chunking Policy
-   */
-  chunking_policy: string;
-  /**
-   * Embedding Model
-   */
-  embedding_model: string;
-  /**
-   * Captioning Policy
-   */
-  captioning_policy: string;
-};
-
-/**
- * KnowledgeReprocessSummary
- *
- * Outcome of a processing-policy transition.
- *
- * Attributes:
- * profile: The policy that is now active.
- * queued_file_count: Number of files whose artifact generation was
- * replaced and scheduled for reprocessing.
- */
-export type KnowledgeReprocessSummary = {
-  profile: KnowledgeProcessingProfile;
-  /**
-   * Queued File Count
-   */
-  queued_file_count: number;
-};
-
-/**
  * LastBackup
  */
 export type LastBackup = {
@@ -7047,55 +6921,6 @@ export type ProviderChange = {
    * Models Updated
    */
   models_updated: number;
-};
-
-/**
- * ProviderDiscoveryRequest
- *
- * Inputs for one discovery run.
- *
- * ``api_key`` is write-only in the OpenAPI schema; ``existing_models`` carries
- * the current catalog so results can be merged without clobbering manual
- * metadata or model identity.
- */
-export type ProviderDiscoveryRequest = {
-  provider_type: ProviderType;
-  /**
-   * Base Url
-   */
-  base_url?: string;
-  /**
-   * Provider Id
-   */
-  provider_id: string;
-  /**
-   * Existing Models
-   */
-  existing_models?: Array<Llm>;
-  /**
-   * Draft Model Id
-   */
-  draft_model_id?: string | null;
-};
-
-/**
- * ProviderDiscoveryResponse
- *
- * Merged model list plus non-fatal warnings and, for OpenAI, the catalog version.
- */
-export type ProviderDiscoveryResponse = {
-  /**
-   * Models
-   */
-  models: Array<Llm>;
-  /**
-   * Catalog Version
-   */
-  catalog_version?: string | null;
-  /**
-   * Warnings
-   */
-  warnings?: Array<string>;
 };
 
 /**
@@ -10277,74 +10102,6 @@ export type SubAgentList = {
 };
 
 /**
- * SubAgentTrace
- */
-export type SubAgentTrace = {
-  context_provenance?: ContextProvenance | null;
-  prompt_provenance?: PromptProvenance | null;
-  /**
-   * Id
-   */
-  id: string;
-  /**
-   * Created At
-   */
-  created_at: number;
-  /**
-   * User Id
-   */
-  user_id: string;
-  /**
-   * Parent Message Id
-   */
-  parent_message_id?: string | null;
-  /**
-   * Sub Agent Id
-   */
-  sub_agent_id: string;
-  /**
-   * Sub Agent Name
-   */
-  sub_agent_name: string;
-  /**
-   * Task Digest
-   */
-  task_digest: string;
-  /**
-   * Caller Context Digest
-   */
-  caller_context_digest?: string | null;
-  /**
-   * Message Roles
-   */
-  message_roles?: Array<string>;
-  /**
-   * Result Digest
-   */
-  result_digest?: string | null;
-  /**
-   * Step Count
-   */
-  step_count?: number;
-  /**
-   * Total Tokens
-   */
-  total_tokens?: number;
-  /**
-   * Elapsed Ms
-   */
-  elapsed_ms?: number;
-  /**
-   * Delegation Scope
-   */
-  delegation_scope?: "general" | "project" | null;
-  /**
-   * Depth
-   */
-  depth?: number;
-};
-
-/**
  * TaughtClass
  *
  * The educator's view.
@@ -11465,39 +11222,6 @@ export type ProviderWritable = {
 };
 
 /**
- * ProviderDiscoveryRequest
- *
- * Inputs for one discovery run.
- *
- * ``api_key`` is write-only in the OpenAPI schema; ``existing_models`` carries
- * the current catalog so results can be merged without clobbering manual
- * metadata or model identity.
- */
-export type ProviderDiscoveryRequestWritable = {
-  provider_type: ProviderType;
-  /**
-   * Base Url
-   */
-  base_url?: string;
-  /**
-   * Api Key
-   */
-  api_key: string;
-  /**
-   * Provider Id
-   */
-  provider_id: string;
-  /**
-   * Existing Models
-   */
-  existing_models?: Array<Llm>;
-  /**
-   * Draft Model Id
-   */
-  draft_model_id?: string | null;
-};
-
-/**
  * ProviderSettings
  *
  * Provider landing-page payload: provider summaries plus the selected draft model.
@@ -11763,98 +11487,6 @@ export type FileGetFileInfoResponses = {
 export type FileGetFileInfoResponse =
   FileGetFileInfoResponses[keyof FileGetFileInfoResponses];
 
-export type FileDeleteData = {
-  body?: never;
-  path: {
-    /**
-     * Filename
-     */
-    filename: string;
-  };
-  query?: never;
-  url: "/files/{filename}";
-};
-
-export type FileDeleteErrors = {
-  /**
-   * Bad Request
-   */
-  400: ErrorDetail;
-  /**
-   * Unauthorized
-   */
-  401: ErrorDetail;
-  /**
-   * Forbidden
-   */
-  403: ErrorDetail;
-  /**
-   * Not found
-   */
-  404: ErrorDetail;
-  /**
-   * Validation Error
-   */
-  422: ErrorDetail;
-};
-
-export type FileDeleteError = FileDeleteErrors[keyof FileDeleteErrors];
-
-export type FileDeleteResponses = {
-  /**
-   * Successful Response
-   */
-  200: UserFile;
-};
-
-export type FileDeleteResponse = FileDeleteResponses[keyof FileDeleteResponses];
-
-export type FileGetOneData = {
-  body?: never;
-  path: {
-    /**
-     * Filename
-     */
-    filename: string;
-  };
-  query?: never;
-  url: "/files/{filename}";
-};
-
-export type FileGetOneErrors = {
-  /**
-   * Bad Request
-   */
-  400: ErrorDetail;
-  /**
-   * Unauthorized
-   */
-  401: ErrorDetail;
-  /**
-   * Forbidden
-   */
-  403: ErrorDetail;
-  /**
-   * Not found
-   */
-  404: ErrorDetail;
-  /**
-   * Validation Error
-   */
-  422: ErrorDetail;
-};
-
-export type FileGetOneError = FileGetOneErrors[keyof FileGetOneErrors];
-
-export type FileGetOneResponses = {
-  /**
-   * File download
-   */
-  200: Blob | File;
-};
-
-export type FileGetOneResponse = FileGetOneResponses[keyof FileGetOneResponses];
-
 export type FileKnowledgeGetStatusData = {
   body?: never;
   path: {
@@ -12051,6 +11683,52 @@ export type FileSimilarGetManyResponses = {
 
 export type FileSimilarGetManyResponse =
   FileSimilarGetManyResponses[keyof FileSimilarGetManyResponses];
+
+export type FileGetOneData = {
+  body?: never;
+  path: {
+    /**
+     * Filename
+     */
+    filename: string;
+  };
+  query?: never;
+  url: "/files/{filename}";
+};
+
+export type FileGetOneErrors = {
+  /**
+   * Bad Request
+   */
+  400: ErrorDetail;
+  /**
+   * Unauthorized
+   */
+  401: ErrorDetail;
+  /**
+   * Forbidden
+   */
+  403: ErrorDetail;
+  /**
+   * Not found
+   */
+  404: ErrorDetail;
+  /**
+   * Validation Error
+   */
+  422: ErrorDetail;
+};
+
+export type FileGetOneError = FileGetOneErrors[keyof FileGetOneErrors];
+
+export type FileGetOneResponses = {
+  /**
+   * File download
+   */
+  200: Blob | File;
+};
+
+export type FileGetOneResponse = FileGetOneResponses[keyof FileGetOneResponses];
 
 export type ChatModelsListData = {
   body?: never;
@@ -12779,42 +12457,6 @@ export type ChatFileDownloadResponses = {
 
 export type ChatFileDownloadResponse =
   ChatFileDownloadResponses[keyof ChatFileDownloadResponses];
-
-export type ChatDraftModelUpdateData = {
-  body: ChatDraftModelUpdate;
-  path: {
-    /**
-     * Draft Id
-     */
-    draft_id: string;
-  };
-  query?: never;
-  url: "/chat/drafts/{draft_id}/model";
-};
-
-export type ChatDraftModelUpdateErrors = {
-  /**
-   * Not found
-   */
-  404: ErrorDetail;
-  /**
-   * Validation Error
-   */
-  422: ErrorDetail;
-};
-
-export type ChatDraftModelUpdateError =
-  ChatDraftModelUpdateErrors[keyof ChatDraftModelUpdateErrors];
-
-export type ChatDraftModelUpdateResponses = {
-  /**
-   * Successful Response
-   */
-  200: ChatDraft;
-};
-
-export type ChatDraftModelUpdateResponse =
-  ChatDraftModelUpdateResponses[keyof ChatDraftModelUpdateResponses];
 
 export type ChatDraftCreateData = {
   body: ChatDraftCreate;
@@ -16481,58 +16123,6 @@ export type StudyCardDeleteResponses = {
 export type StudyCardDeleteResponse =
   StudyCardDeleteResponses[keyof StudyCardDeleteResponses];
 
-export type StudyCardGetOneData = {
-  body?: never;
-  path: {
-    /**
-     * Project Id
-     */
-    project_id: string;
-    /**
-     * Deck Id
-     */
-    deck_id: string;
-    /**
-     * Card Id
-     */
-    card_id: string;
-  };
-  query?: never;
-  url: "/projects/{project_id}/study/decks/{deck_id}/cards/{card_id}";
-};
-
-export type StudyCardGetOneErrors = {
-  /**
-   * Bad Request
-   */
-  400: ErrorDetail;
-  /**
-   * Unauthorized
-   */
-  401: ErrorDetail;
-  /**
-   * Not Found
-   */
-  404: ErrorDetail;
-  /**
-   * Validation Error
-   */
-  422: ErrorDetail;
-};
-
-export type StudyCardGetOneError =
-  StudyCardGetOneErrors[keyof StudyCardGetOneErrors];
-
-export type StudyCardGetOneResponses = {
-  /**
-   * Successful Response
-   */
-  200: StudyCard;
-};
-
-export type StudyCardGetOneResponse =
-  StudyCardGetOneResponses[keyof StudyCardGetOneResponses];
-
 export type StudyCardUpdateData = {
   body: StudyCardUpdate;
   path: {
@@ -17878,37 +17468,6 @@ export type AppCaptioningUpdateResponses = {
 
 export type AppCaptioningUpdateResponse =
   AppCaptioningUpdateResponses[keyof AppCaptioningUpdateResponses];
-
-export type AppKnowledgeProcessingProfileUpdateData = {
-  body: KnowledgeProcessingProfileUpdate;
-  path?: never;
-  query?: never;
-  url: "/settings/app/knowledge-processing-profile";
-};
-
-export type AppKnowledgeProcessingProfileUpdateErrors = {
-  /**
-   * Not found
-   */
-  404: ErrorDetail;
-  /**
-   * Validation Error
-   */
-  422: ErrorDetail;
-};
-
-export type AppKnowledgeProcessingProfileUpdateError =
-  AppKnowledgeProcessingProfileUpdateErrors[keyof AppKnowledgeProcessingProfileUpdateErrors];
-
-export type AppKnowledgeProcessingProfileUpdateResponses = {
-  /**
-   * Successful Response
-   */
-  200: KnowledgeReprocessSummary;
-};
-
-export type AppKnowledgeProcessingProfileUpdateResponse =
-  AppKnowledgeProcessingProfileUpdateResponses[keyof AppKnowledgeProcessingProfileUpdateResponses];
 
 export type AppImageSearchStatusData = {
   body?: never;
@@ -20021,54 +19580,6 @@ export type PromptFrameworkGetManyResponses = {
 export type PromptFrameworkGetManyResponse =
   PromptFrameworkGetManyResponses[keyof PromptFrameworkGetManyResponses];
 
-export type PromptFrameworkGetOneData = {
-  body?: never;
-  path: {
-    /**
-     * Framework Id
-     */
-    framework_id: string;
-  };
-  query?: never;
-  url: "/prompt-templates/frameworks/{framework_id}";
-};
-
-export type PromptFrameworkGetOneErrors = {
-  /**
-   * Bad Request
-   */
-  400: ErrorDetail;
-  /**
-   * Unauthorized
-   */
-  401: ErrorDetail;
-  /**
-   * Not Found
-   */
-  404: ErrorDetail;
-  /**
-   * Conflict
-   */
-  409: ErrorDetail;
-  /**
-   * Validation Error
-   */
-  422: ErrorDetail;
-};
-
-export type PromptFrameworkGetOneError =
-  PromptFrameworkGetOneErrors[keyof PromptFrameworkGetOneErrors];
-
-export type PromptFrameworkGetOneResponses = {
-  /**
-   * Successful Response
-   */
-  200: PromptFramework;
-};
-
-export type PromptFrameworkGetOneResponse =
-  PromptFrameworkGetOneResponses[keyof PromptFrameworkGetOneResponses];
-
 export type PromptCoachStatusGetData = {
   body?: never;
   path?: never;
@@ -20449,54 +19960,6 @@ export type RubricBundledGetManyResponses = {
 
 export type RubricBundledGetManyResponse =
   RubricBundledGetManyResponses[keyof RubricBundledGetManyResponses];
-
-export type RubricBundledGetOneData = {
-  body?: never;
-  path: {
-    /**
-     * Rubric Id
-     */
-    rubric_id: string;
-  };
-  query?: never;
-  url: "/rubrics/bundled/{rubric_id}";
-};
-
-export type RubricBundledGetOneErrors = {
-  /**
-   * Bad Request
-   */
-  400: ErrorDetail;
-  /**
-   * Unauthorized
-   */
-  401: ErrorDetail;
-  /**
-   * Not Found
-   */
-  404: ErrorDetail;
-  /**
-   * Conflict
-   */
-  409: ErrorDetail;
-  /**
-   * Validation Error
-   */
-  422: ErrorDetail;
-};
-
-export type RubricBundledGetOneError =
-  RubricBundledGetOneErrors[keyof RubricBundledGetOneErrors];
-
-export type RubricBundledGetOneResponses = {
-  /**
-   * Successful Response
-   */
-  200: BundledRubricView;
-};
-
-export type RubricBundledGetOneResponse =
-  RubricBundledGetOneResponses[keyof RubricBundledGetOneResponses];
 
 export type RubricGetManyData = {
   body?: never;
@@ -22192,39 +21655,6 @@ export type UserSettingsBulkUpdateResponses = {
 export type UserSettingsBulkUpdateResponse =
   UserSettingsBulkUpdateResponses[keyof UserSettingsBulkUpdateResponses];
 
-export type UserSettingDeleteData = {
-  body?: never;
-  path: {
-    /**
-     * Key
-     */
-    key: string;
-  };
-  query?: never;
-  url: "/settings/user/{key}";
-};
-
-export type UserSettingDeleteErrors = {
-  /**
-   * Not found
-   */
-  404: ErrorDetail;
-  /**
-   * Validation Error
-   */
-  422: ErrorDetail;
-};
-
-export type UserSettingDeleteError =
-  UserSettingDeleteErrors[keyof UserSettingDeleteErrors];
-
-export type UserSettingDeleteResponses = {
-  /**
-   * Successful Response
-   */
-  200: unknown;
-};
-
 export type UserSettingUpdateData = {
   body: UpdateSettingValue;
   path: {
@@ -22260,45 +21690,6 @@ export type UserSettingUpdateResponses = {
 
 export type UserSettingUpdateResponse =
   UserSettingUpdateResponses[keyof UserSettingUpdateResponses];
-
-export type AppProviderModelsDiscoverData = {
-  body: ProviderDiscoveryRequestWritable;
-  path?: never;
-  query?: never;
-  url: "/settings/app/providers/discover";
-};
-
-export type AppProviderModelsDiscoverErrors = {
-  /**
-   * Not found
-   */
-  404: ErrorDetail;
-  /**
-   * Validation Error
-   */
-  422: ErrorDetail;
-  /**
-   * Provider discovery failed
-   */
-  502: ErrorDetail;
-  /**
-   * Provider discovery timed out
-   */
-  504: ErrorDetail;
-};
-
-export type AppProviderModelsDiscoverError =
-  AppProviderModelsDiscoverErrors[keyof AppProviderModelsDiscoverErrors];
-
-export type AppProviderModelsDiscoverResponses = {
-  /**
-   * Successful Response
-   */
-  200: ProviderDiscoveryResponse;
-};
-
-export type AppProviderModelsDiscoverResponse =
-  AppProviderModelsDiscoverResponses[keyof AppProviderModelsDiscoverResponses];
 
 export type AppProviderServicesListData = {
   body?: never;
@@ -22691,70 +22082,6 @@ export type AppSettingsGetResponses = {
 
 export type AppSettingsGetResponse =
   AppSettingsGetResponses[keyof AppSettingsGetResponses];
-
-export type AppSettingsBulkUpdateData = {
-  body: BulkUpdateSettingRequest;
-  path?: never;
-  query?: never;
-  url: "/settings/app";
-};
-
-export type AppSettingsBulkUpdateErrors = {
-  /**
-   * Not found
-   */
-  404: ErrorDetail;
-  /**
-   * Validation Error
-   */
-  422: ErrorDetail;
-};
-
-export type AppSettingsBulkUpdateError =
-  AppSettingsBulkUpdateErrors[keyof AppSettingsBulkUpdateErrors];
-
-export type AppSettingsBulkUpdateResponses = {
-  /**
-   * Successful Response
-   */
-  200: ApplicationSettings;
-};
-
-export type AppSettingsBulkUpdateResponse =
-  AppSettingsBulkUpdateResponses[keyof AppSettingsBulkUpdateResponses];
-
-export type AppSettingDeleteData = {
-  body?: never;
-  path: {
-    /**
-     * Key
-     */
-    key: string;
-  };
-  query?: never;
-  url: "/settings/app/{key}";
-};
-
-export type AppSettingDeleteErrors = {
-  /**
-   * Not found
-   */
-  404: ErrorDetail;
-  /**
-   * Validation Error
-   */
-  422: ErrorDetail;
-};
-
-export type AppSettingDeleteError =
-  AppSettingDeleteErrors[keyof AppSettingDeleteErrors];
-
-export type AppSettingDeleteResponses = {
-  /**
-   * Successful Response
-   */
-  200: unknown;
-};
 
 export type AppSettingUpdateData = {
   body: UpdateSettingValue;
@@ -24198,41 +23525,3 @@ export type SubAgentInstructionsUpdateResponses = {
 
 export type SubAgentInstructionsUpdateResponse =
   SubAgentInstructionsUpdateResponses[keyof SubAgentInstructionsUpdateResponses];
-
-export type AgentsGetSubAgentTracesData = {
-  body?: never;
-  path: {
-    /**
-     * Parent Message Id
-     */
-    parent_message_id: string;
-  };
-  query?: never;
-  url: "/agents/traces/{parent_message_id}";
-};
-
-export type AgentsGetSubAgentTracesErrors = {
-  /**
-   * Not found
-   */
-  404: ErrorDetail;
-  /**
-   * Validation Error
-   */
-  422: ErrorDetail;
-};
-
-export type AgentsGetSubAgentTracesError =
-  AgentsGetSubAgentTracesErrors[keyof AgentsGetSubAgentTracesErrors];
-
-export type AgentsGetSubAgentTracesResponses = {
-  /**
-   * Response Agentsgetsubagenttraces
-   *
-   * Successful Response
-   */
-  200: Array<SubAgentTrace>;
-};
-
-export type AgentsGetSubAgentTracesResponse =
-  AgentsGetSubAgentTracesResponses[keyof AgentsGetSubAgentTracesResponses];

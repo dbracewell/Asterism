@@ -265,7 +265,7 @@ erDiagram
 
 ## API
 
-The 37 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+The 36 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
 
 | Method | Path | Operation | Access | Frontend callers |
 | --- | --- | --- | --- | --- |
@@ -278,7 +278,6 @@ The 37 routes this domain's routers serve, with the frontend code that calls eac
 | GET | `/projects/{project_id}/study/decks/{deck_id}/cards` | `studyCardGetMany` | signed in | [study](../frontend/study.md) |
 | POST | `/projects/{project_id}/study/decks/{deck_id}/cards` | `studyCardCreate` | signed in | [study](../frontend/study.md) |
 | DELETE | `/projects/{project_id}/study/decks/{deck_id}/cards/{card_id}` | `studyCardDelete` | signed in | [study](../frontend/study.md) |
-| GET | `/projects/{project_id}/study/decks/{deck_id}/cards/{card_id}` | `studyCardGetOne` | signed in | — |
 | PATCH | `/projects/{project_id}/study/decks/{deck_id}/cards/{card_id}` | `studyCardUpdate` | signed in | [study](../frontend/study.md) |
 | POST | `/projects/{project_id}/study/decks/{deck_id}/cards/{card_id}/reviews` | `studyCardReview` | signed in | [study](../frontend/study.md) |
 | GET | `/projects/{project_id}/study/decks/{deck_id}/review` | `studyReviewQueueGet` | signed in | [study](../frontend/study.md) |
