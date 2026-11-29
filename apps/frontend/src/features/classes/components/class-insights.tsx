@@ -6,8 +6,7 @@ import { client } from "@/lib/api";
 import { classInsightsGetOptions } from "@/lib/client/@tanstack/react-query.gen";
 import { useQuery } from "@tanstack/react-query";
 import { HelpHeading } from "@/features/help/components/help-heading";
-
-const percent = (value: number) => `${Math.round(value * 100)}%`;
+import { formatPercent } from "@/lib/formatters";
 
 /** Where consenting students struggle, by course file; totals only (US-60.5). */
 export function ClassInsights({ classId }: { classId: string }) {
@@ -63,8 +62,8 @@ export function ClassInsights({ classId }: { classId: string }) {
                   <li key={topic.name} className="border-b pb-2 text-sm">
                     <p className="font-medium wrap-anywhere">{topic.name}</p>
                     <p className="text-muted-foreground">
-                      Average score {percent(topic.average_score)} ·{" "}
-                      {percent(topic.needs_work_share)} need more work ·{" "}
+                      Average score {formatPercent(topic.average_score)} ·{" "}
+                      {formatPercent(topic.needs_work_share)} need more work ·{" "}
                       {topic.students} students
                     </p>
                   </li>

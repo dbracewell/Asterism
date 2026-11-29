@@ -14,7 +14,7 @@ import {
   classCourseApplyMutation,
   classCourseGetOptions,
 } from "@/lib/client/@tanstack/react-query.gen";
-import { formatFileSize } from "@/lib/formatters";
+import { formatBytes } from "@/lib/formatters";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { HelpTopic } from "@/features/help/components/help-topic";
 import Link from "next/link";
@@ -72,7 +72,7 @@ function OfferSummary({ offer }: { offer: CourseOffer }) {
               <li key={file.name} className="wrap-anywhere">
                 {file.name}{" "}
                 <span className="text-muted-foreground">
-                  ({formatFileSize(file.size)})
+                  ({formatBytes(file.size)})
                 </span>
               </li>
             ))}

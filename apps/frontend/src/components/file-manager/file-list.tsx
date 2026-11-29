@@ -9,7 +9,7 @@ import { KnowledgeStatus } from "@/components/file-manager/knowledge-status";
 import { QueryError } from "@/components/query-error";
 import { buttonVariants } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { formatFileSize } from "@/lib/formatters";
+import { formatBytes } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { ExternalLink, FileIcon } from "lucide-react";
 import Link from "next/link";
@@ -158,7 +158,7 @@ export const FileList = () => {
                     <span
                       className={cn(view === "grid" && "flex-1 text-center")}
                     >
-                      {file.kind} · {formatFileSize(file.size, 2, false)}
+                      {file.kind} · {formatBytes(file.size)}
                       {!isSelectable(file) && (
                         <>
                           <br /> {unavailableReason}

@@ -1,4 +1,3 @@
-import type { ErrorDetail } from "@/lib/client";
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
@@ -31,13 +30,4 @@ export function errorDetail(error: unknown, fallback: string): string {
 /** A thrown `Error`'s message, else the API's error text (see `errorDetail`). */
 export function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : errorDetail(error, fallback);
-}
-
-export function isErrorDetail(err: unknown): err is ErrorDetail {
-  return (
-    err != null &&
-    typeof err === "object" &&
-    "code" in (err as object) &&
-    "detail" in (err as object)
-  );
 }

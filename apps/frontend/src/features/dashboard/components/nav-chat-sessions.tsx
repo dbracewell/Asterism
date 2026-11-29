@@ -39,6 +39,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { formatPlural } from "@/lib/formatters";
 
 export const NavChatSessions = ({
   defaultIsOpen,
@@ -123,7 +124,7 @@ function ScopedNavChatSessions({
   }
 
   const { confirm, dialog } = useConfirmationDialog({
-    title: `Delete ${selectedIds.size} chat${selectedIds.size === 1 ? "" : "s"}?`,
+    title: `Delete ${formatPlural(selectedIds.size, "chat")}?`,
     description:
       "This permanently deletes the selected chats and their messages.",
     confirmVariant: "destructive",
@@ -139,7 +140,7 @@ function ScopedNavChatSessions({
       setSelectedIds(new Set());
       setSelectionMode(false);
       toast.success(
-        `Deleted ${result.deleted_chat_ids.length} chat${result.deleted_chat_ids.length === 1 ? "" : "s"}`,
+        `Deleted ${formatPlural(result.deleted_chat_ids.length, "chat")}`,
       );
     },
     onError: (mutationError) =>

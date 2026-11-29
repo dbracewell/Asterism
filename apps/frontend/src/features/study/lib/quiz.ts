@@ -1,4 +1,5 @@
 import type { StudyQuizResult } from "@/lib/client";
+import { formatPercent, formatPlural } from "@/lib/formatters";
 
 export type StudyVerdict = StudyQuizResult["verdict"];
 
@@ -13,12 +14,10 @@ export function pointsLabel(score: number, questionCount: number) {
 }
 
 /** A 0–1 fraction as a whole percentage, such as "63%". */
-export function percentLabel(fraction: number) {
-  return `${Math.round(fraction * 100)}%`;
-}
+export const percentLabel = formatPercent;
 
 export function questionCountLabel(count: number) {
-  return count === 1 ? "1 question" : `${count} questions`;
+  return formatPlural(count, "question");
 }
 
 export const VERDICT_LABELS: Record<StudyVerdict, string> = {

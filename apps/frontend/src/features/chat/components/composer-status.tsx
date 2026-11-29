@@ -21,6 +21,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ActivityIcon, BotIcon, BotOffIcon } from "lucide-react";
 import Link from "next/link";
 import { generalDelegationState } from "../lib/general-delegation";
+import { formatNumber } from "@/lib/formatters";
 
 /**
  * The composer's status indicator (US-73.2): a ring for context usage and a
@@ -125,8 +126,8 @@ export function ComposerStatus({
               </div>
               <p className="text-muted-foreground text-xs">
                 The next request is estimated at about{" "}
-                {usage.total_tokens.toLocaleString()} of{" "}
-                {contextWindow.toLocaleString()} tokens ({percent}%). Near the
+                {formatNumber(usage.total_tokens)} of{" "}
+                {formatNumber(contextWindow)} tokens ({percent}%). Near the
                 limit, earlier turns are summarized automatically so the chat
                 keeps working.
               </p>

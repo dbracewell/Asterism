@@ -15,6 +15,7 @@ import { activitySteps } from "@/features/chat/lib/delegations";
 import { SubAgentActivity } from "@/features/chat/types";
 import { cn } from "@/lib/utils";
 import React from "react";
+import { formatPlural } from "@/lib/formatters";
 
 // Before the first measurement: the narrowest supported pane.
 const INITIAL_WIDTH = 320;
@@ -249,7 +250,7 @@ export const AgentConstellation = ({
   const running = activities.filter((a) => a.status === "running").length;
   const failed = activities.filter((a) => a.status === "error").length;
   const summary = [
-    `Delegation graph: main agent and ${activities.length} sub-agent${activities.length === 1 ? "" : "s"}`,
+    `Delegation graph: main agent and ${formatPlural(activities.length, "sub-agent")}`,
     running && `${running} running`,
     failed && `${failed} failed`,
   ]

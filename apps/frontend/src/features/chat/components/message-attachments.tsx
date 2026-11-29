@@ -3,16 +3,7 @@ import { APIImage } from "@/components/api-image";
 import { Badge } from "@/components/ui/badge";
 import { MessageFileReference } from "@/lib/client";
 import { FileWarningIcon, PaperclipIcon } from "lucide-react";
-
-const KIB = 1024;
-const MIB = KIB * 1024;
-
-const formatSize = (size: number) =>
-  size < KIB
-    ? `${size} B`
-    : size < MIB
-      ? `${(size / KIB).toFixed(1)} KB`
-      : `${(size / MIB).toFixed(1)} MB`;
+import { formatBytes } from "@/lib/formatters";
 
 export function MessageAttachments({
   files,
@@ -74,7 +65,7 @@ export function MessageAttachments({
             <PaperclipIcon size={14} />
             <span className="truncate">{file.name}</span>
             <span className="text-muted-foreground">
-              {formatSize(file.size)}
+              {formatBytes(file.size)}
             </span>
             <APIDownload
               className="min-w-0 break-all underline"

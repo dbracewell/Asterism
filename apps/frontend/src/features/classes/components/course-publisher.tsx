@@ -21,10 +21,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { HelpHeading } from "@/features/help/components/help-heading";
 import { errorDetail } from "@/lib/utils";
-
-function count(n: number, word: string) {
-  return `${n} ${word}${n === 1 ? "" : "s"}`;
-}
+import { formatPlural } from "@/lib/formatters";
 
 function formatDate(seconds: number) {
   return new Date(seconds * 1000).toLocaleDateString(undefined, {
@@ -151,10 +148,10 @@ export function CoursePublisher({ classId }: { classId: string }) {
               </p>
               {version.note && <p className="wrap-anywhere">{version.note}</p>}
               <p className="text-muted-foreground wrap-anywhere">
-                {count(version.sub_agent_names.length, "sub-agent")}
+                {formatPlural(version.sub_agent_names.length, "sub-agent")}
                 {version.sub_agent_names.length > 0 &&
                   ` (${version.sub_agent_names.join(", ")})`}
-                , {count(version.file_names.length, "file")}
+                , {formatPlural(version.file_names.length, "file")}
               </p>
             </li>
           ))}

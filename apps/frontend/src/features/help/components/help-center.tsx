@@ -24,6 +24,7 @@ import { GUIDE_ROUTE, walkthroughHref } from "@/features/guide/links";
 import Link from "next/link";
 import React from "react";
 import { flushSync } from "react-dom";
+import { formatPlural } from "@/lib/formatters";
 
 // A related link focuses its target entry; tabIndex -1 makes it focusable and
 // the ring shows which entry the link landed on.
@@ -98,9 +99,7 @@ export function HelpCenter() {
           aria-live="polite"
           aria-atomic="true"
         >
-          {searching
-            ? `${total} ${total === 1 ? "result" : "results"}`
-            : `${total} topics`}
+          {searching ? formatPlural(total, "result") : `${total} topics`}
         </p>
       </search>
       {total === 0 ? (

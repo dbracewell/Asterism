@@ -24,7 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { SettingsSection } from "@/features/settings/ui/settings-section";
-import { dayInZone, formatCost, formatTokens } from "@/features/usage/format";
+import { dayInZone } from "@/features/usage/format";
 import { useSetupDraft } from "@/features/setup/setup-draft";
 import { client } from "@/lib/api";
 import type { UsageReport, UsageUserRow } from "@/lib/client";
@@ -34,6 +34,12 @@ import {
   usageSettingsUpdateMutation,
 } from "@/lib/client/@tanstack/react-query.gen";
 import { errorDetail } from "@/lib/utils";
+import {
+  formatCost,
+  formatNumber,
+  formatPlural,
+  formatTokenCount,
+} from "@/lib/formatters";
 
 /** Admin Settings → Usage: tokens and estimated cost per user, model and group (US-86.3). */
 export function UsageSettings() {
@@ -253,7 +259,7 @@ function ReportTables({
   return (
     <div className="grid gap-6">
       <p className="text-sm">
-        {formatTokens(report.total_tokens)} · estimated{" "}
+        {formatTokenCount(report.total_tokens)} · estimated{" "}
         {formatCost(report.cost_usd)}
       </p>
       <Table aria-label="Usage per group">
@@ -272,7 +278,7 @@ function ReportTables({
               <TableCell>{group.group_name ?? "No group"}</TableCell>
               <TableCell className="text-right">{group.users}</TableCell>
               <TableCell className="text-right">
-                {group.total_tokens.toLocaleString("en-US")}
+                {formatNumber(group.total_tokens)}
               </TableCell>
               <TableCell className="text-right">{group.images}</TableCell>
               <TableCell className="text-right">
@@ -326,7 +332,7 @@ function ReportTables({
         <span className="text-muted-foreground text-sm">
           {report.users.length > 0
             ? `Users ${first}–${last} of ${report.total_users}, most tokens first`
-            : `${report.total_users} ${report.total_users === 1 ? "user" : "users"}`}
+            : formatPlural(report.total_users, "user")}
         </span>
         <Button
           type="button"
@@ -362,16 +368,16 @@ function UserRows({ user }: { user: UsageUserRow }) {
               )}
               <span className="text-muted-foreground block">
                 {user.group_name ?? "No group"} ·{" "}
-                {formatTokens(user.total_tokens)}
+                {formatTokenCount(user.total_tokens)}
               </span>
             </TableCell>
           )}
           <TableCell>{model.model_name || "Unknown model"}</TableCell>
           <TableCell className="text-right">
-            {model.input_tokens.toLocaleString("en-US")}
+            {formatNumber(model.input_tokens)}
           </TableCell>
           <TableCell className="text-right">
-            {model.output_tokens.toLocaleString("en-US")}
+            {formatNumber(model.output_tokens)}
           </TableCell>
           <TableCell className="text-right">{model.images}</TableCell>
           <TableCell className="text-right">

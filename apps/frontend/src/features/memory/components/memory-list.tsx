@@ -24,6 +24,7 @@ import {
   sourceLabel,
 } from "../lib";
 import { MemoryEditorDialog } from "./memory-editor-dialog";
+import { formatPlural, truncate } from "@/lib/formatters";
 
 const PAGE_SIZE = 100;
 
@@ -58,7 +59,7 @@ export function MemoryList({ scope }: { scope: Scope }) {
   const total = memories.data?.total ?? 0;
   const where = scope.kind === "user" ? "about you" : "for this project";
   const deleteEvery = useConfirmationDialog({
-    title: `Delete all ${total} ${total === 1 ? "memory" : "memories"} ${where}?`,
+    title: `Delete all ${formatPlural(total, "memory", "memories")} ${where}?`,
     description:
       "Asterism stops using them in every chat, including replies you resume. This can't be undone.",
     confirmText: "Delete all",
@@ -250,7 +251,7 @@ function MemoryItem({
 }
 
 function preview(text: string) {
-  return text.length > 40 ? `${text.slice(0, 40)}…` : text;
+  return truncate(text, 40);
 }
 
 /** A `?memory=<id>` link (from a reply's details) scrolls to that memory and focuses it. */

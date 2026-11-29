@@ -1,3 +1,9 @@
+/**
+ * Display formatting for numbers, money, sizes and counts. The UI is English,
+ * so everything formats with one locale; a translation changes `APP_LOCALE`.
+ */
+export const APP_LOCALE = "en-US";
+
 export function prettyText(text: string) {
   return text
     .split(/[_-]+/)
@@ -5,31 +11,78 @@ export function prettyText(text: string) {
     .join(" ");
 }
 
-export function formatPlural(count: number, singular: string, plural?: string) {
-  if (count === 1) {
-    return `${count} ${singular}`;
-  } else {
-    return `${count} ${plural ?? singular + "s"}`;
-  }
+const integer = new Intl.NumberFormat(APP_LOCALE);
+
+/** A number with thousands separators: "1,234". */
+export function formatNumber(value: number): string {
+  return integer.format(value);
 }
 
-export function formatFileSize(
-  bytes: number,
-  decimalPlaces = 2,
-  useBinary = true,
-): string {
-  if (bytes === 0) return "0 Bytes";
+/** "1 file", "1,234 files"; `plural` defaults to `singular + "s"`. */
+export function formatPlural(count: number, singular: string, plural?: string) {
+  return `${formatNumber(count)} ${count === 1 ? singular : (plural ?? singular + "s")}`;
+}
 
-  const base = useBinary ? 1024 : 1000;
-  const units = useBinary
-    ? ["Bytes", "KiB", "MiB", "GiB", "TiB", "PiB"]
-    : ["Bytes", "KB", "MB", "GB", "TB", "PB"];
+/** "1,234 tokens". */
+export function formatTokenCount(tokens: number): string {
+  return formatPlural(tokens, "token");
+}
 
-  const exponent = Math.floor(Math.log(bytes) / Math.log(base));
-  const size = bytes / Math.pow(base, exponent);
+/** Token use as "1,234 in · 56 out". */
+export function formatTokenFlow(input: number, output: number): string {
+  return `${formatNumber(input)} in · ${formatNumber(output)} out`;
+}
 
-  if (exponent === 0) {
-    return `${size.toFixed(0)} ${units[exponent]}`;
+const cents = new Intl.NumberFormat(APP_LOCALE, {
+  style: "currency",
+  currency: "USD",
+});
+
+/** Estimated US dollars to the cent; small non-zero amounts read "< $0.01". */
+export function formatCost(usd: number | null | undefined): string {
+  if (usd == null) return "—";
+  if (usd > 0 && usd < 0.01) return "< $0.01";
+  return cents.format(usd);
+}
+
+// Significant digits never switch to exponent form, as toPrecision does.
+const twoDigits = new Intl.NumberFormat(APP_LOCALE, {
+  style: "currency",
+  currency: "USD",
+  minimumSignificantDigits: 2,
+  maximumSignificantDigits: 2,
+});
+
+/** One run's cost: two significant digits under a dollar ("$0.0042", "$0.50"), cents above. */
+export function formatPreciseCost(usd: number): string {
+  if (usd === 0) return "$0.00";
+  return (usd < 1 ? twoDigits : cents).format(usd);
+}
+
+const BYTE_UNITS = ["B", "KB", "MB", "GB", "TB"];
+
+/** Bytes in binary units with one decimal: "512 B", "2.0 KB", "5.0 MB". */
+export function formatBytes(bytes: number): string {
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < BYTE_UNITS.length - 1) {
+    value /= 1024;
+    unit += 1;
   }
-  return `${size.toFixed(decimalPlaces)} ${units[exponent]}`;
+  return unit === 0 ? `${bytes} B` : `${value.toFixed(1)} ${BYTE_UNITS[unit]}`;
+}
+
+/** A size the backend gives in decimal gigabytes: "0.8 GB", "2.3 GB", "12 GB". */
+export function formatGigabytes(gb: number): string {
+  return `${gb >= 10 ? Math.round(gb) : Math.round(gb * 10) / 10} GB`;
+}
+
+/** A 0–1 ratio as a whole percent: "42%". */
+export function formatPercent(ratio: number): string {
+  return `${Math.round(ratio * 100)}%`;
+}
+
+/** `text` cut to at most `max` characters, the ellipsis included. */
+export function truncate(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 }

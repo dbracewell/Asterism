@@ -56,10 +56,10 @@ empty error message as missing, which `errorMessage` doesn't. The study
 pagers were worse than the audit said: they hide when one page is left, so the
 empty page had no way back. The two previews are aria-labels and move to
 US-132.1's shared `truncate` rather than being edited twice.
-`lib/utils.ts` now imports `ErrorDetail` as a type: the value import pulled the
-generated client into the auth server actions once they used `errorDetail`,
-which broke sign-in, sign-up and account resets in the E2E suite (React error
-441).
+`lib/utils.ts` now imports `ErrorDetail` as a type. (The E2E failures first
+blamed on that import, React error 441 in sign-in, sign-up and account resets,
+were a `database is locked` error in the Better Auth SQLite database under
+parallel E2E workers, which `main` shows too; see the US-132.1 outcome.)
 
 ### US-131.3: Fix the connection and URL bugs
 

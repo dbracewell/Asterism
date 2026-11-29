@@ -15,15 +15,16 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DeckFormDialog } from "./deck-form-dialog";
 import { HelpHeading } from "@/features/help/components/help-heading";
+import { formatPlural } from "@/lib/formatters";
 
 const PAGE_SIZE = 20;
 
 export function cardCountLabel(count: number) {
-  return count === 1 ? "1 card" : `${count} cards`;
+  return formatPlural(count, "card");
 }
 
 export function dueLabel(count: number) {
-  return count === 1 ? "1 card due" : `${count} cards due`;
+  return `${formatPlural(count, "card")} due`;
 }
 
 export function ProjectStudyDecks({ projectId }: { projectId: string }) {

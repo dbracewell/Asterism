@@ -22,7 +22,7 @@ import {
   chatComparisonDisagreementsFindMutation,
   chatDelegationDisagreementsFindMutation,
 } from "@/lib/client/@tanstack/react-query.gen";
-import { formatPlural } from "@/lib/formatters";
+import { formatPlural, formatTokenFlow } from "@/lib/formatters";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowUpRightIcon, SplitIcon } from "lucide-react";
 import { useState } from "react";
@@ -211,7 +211,7 @@ export function DisagreementsPanel({
         This does not say which is correct.{" "}
         {[
           (usage.input_tokens ?? 0) + (usage.output_tokens ?? 0) > 0 &&
-            `${(usage.input_tokens ?? 0).toLocaleString()} in / ${(usage.output_tokens ?? 0).toLocaleString()} out tokens`,
+            `${formatTokenFlow(usage.input_tokens ?? 0, usage.output_tokens ?? 0)} tokens`,
           formatDuration(usage.duration_ms ?? 0),
         ]
           .filter(Boolean)

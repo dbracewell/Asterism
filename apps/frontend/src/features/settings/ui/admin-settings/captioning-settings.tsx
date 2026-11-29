@@ -32,6 +32,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { TriangleAlertIcon } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { errorMessage } from "@/lib/utils";
+import { formatBytes } from "@/lib/formatters";
 
 const MODES: { mode: string; label: string; description?: string }[] = [
   {
@@ -125,7 +126,7 @@ function CaptioningSettingsPane() {
           Model status:{" "}
           <strong>{embeddingStatus.data?.status ?? "unknown"}</strong>
           {embeddingStatus.data?.total_bytes
-            ? ` (${embeddingStatus.data.bytes_downloaded} / ${embeddingStatus.data.total_bytes} bytes)`
+            ? ` (${formatBytes(embeddingStatus.data.bytes_downloaded ?? 0)} of ${formatBytes(embeddingStatus.data.total_bytes)})`
             : ""}
         </p>
         {embeddingStatus.data?.error ? (
@@ -271,7 +272,7 @@ function CaptioningSettingsPane() {
             <p className="text-sm">
               Model status: <strong>{localStatus?.status ?? "unknown"}</strong>
               {localStatus?.total_bytes
-                ? ` (${localStatus.bytes_downloaded} / ${localStatus.total_bytes} bytes)`
+                ? ` (${formatBytes(localStatus.bytes_downloaded ?? 0)} of ${formatBytes(localStatus.total_bytes)})`
                 : ""}
             </p>
             {localStatus?.error && (

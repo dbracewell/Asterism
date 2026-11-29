@@ -68,6 +68,13 @@ Unreleased into its version and date.
   empty page with no way back.
 - An open chat no longer re-renders for each server heartbeat and each
   streamed text packet it has already handled.
+- Numbers format the same way everywhere ("1,234"), whatever the browser's
+  language. File and storage sizes use one style, binary units with short
+  labels and one decimal ("2.0 KB", "5.0 MB", "40.0 GB"): the file manager
+  showed decimal "KB", and settings showed "KiB" with two decimals. Model
+  download progress in captioning settings shows sizes instead of raw byte
+  counts. Token use reads "1,200 in · 80 out" in verification, disagreements
+  and comparisons, as it does under each reply.
 - Thumbnails of uploaded and generated images no longer enlarge an image that
   is already smaller than 128 px; it keeps its own size. Existing thumbnails
   don't change.

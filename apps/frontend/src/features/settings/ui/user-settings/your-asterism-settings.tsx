@@ -25,6 +25,7 @@ import { client } from "@/lib/api";
 import type { AboutYou } from "@/lib/client";
 import { userAboutUpdateMutation } from "@/lib/client/@tanstack/react-query.gen";
 import { errorDetail } from "@/lib/utils";
+import { formatNumber } from "@/lib/formatters";
 
 /** The backend limit, counted in characters (code points). */
 export const ABOUT_MAX_CHARACTERS = 16000;
@@ -153,14 +154,14 @@ function AboutYouSection({
             <FieldDescription id="about-you-help">
               To change how Asterism responds, use a learning mode in the chat
               or your main agent&apos;s instructions in Agents.{" "}
-              {characters.toLocaleString()} /{" "}
-              {ABOUT_MAX_CHARACTERS.toLocaleString()} characters.
+              {formatNumber(characters)} / {formatNumber(ABOUT_MAX_CHARACTERS)}{" "}
+              characters.
             </FieldDescription>
           </Field>
         </FieldGroup>
         {tooLong && (
           <p role="alert" className="text-destructive text-sm">
-            About you can be at most {ABOUT_MAX_CHARACTERS.toLocaleString()}{" "}
+            About you can be at most {formatNumber(ABOUT_MAX_CHARACTERS)}{" "}
             characters.
           </p>
         )}

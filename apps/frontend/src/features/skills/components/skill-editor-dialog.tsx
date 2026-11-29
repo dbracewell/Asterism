@@ -34,6 +34,7 @@ import {
 import { skillDetailOptions, skillMutationInvalidates } from "../queries";
 import { SkillDescribePanel } from "./skill-describe-panel";
 import { SkillFailure } from "./skill-status";
+import { formatNumber } from "@/lib/formatters";
 
 export const SKILL_TEMPLATE =
   "---\nname: my-skill\ndescription: Describe when this skill should be used.\n---\n\n# Instructions\nDescribe the steps the agent should follow.\n";
@@ -333,7 +334,7 @@ function LoadedSkillEditor({
                       onChange={(event) => setContent(event.target.value)}
                     />
                     <FieldDescription>
-                      {bytes.toLocaleString()} / 65,536 UTF-8 bytes. The server
+                      {formatNumber(bytes)} / 65,536 UTF-8 bytes. The server
                       validates frontmatter when saving.
                     </FieldDescription>
                   </Field>

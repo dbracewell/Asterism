@@ -29,6 +29,7 @@ import { PanelRightIcon, PlusIcon } from "lucide-react";
 import React from "react";
 import { kindLabel, type CanvasKindName } from "../lib/canvas";
 import { useCanvas } from "./canvas-context";
+import { formatPlural } from "@/lib/formatters";
 
 const KINDS: { value: CanvasKindName; label: string }[] = [
   { value: "document", label: "Document" },
@@ -74,7 +75,7 @@ export function CanvasChip({
             variant="outline"
             size="sm"
             className={cn(COMPOSER_CHIP)}
-            aria-label={`Canvas, ${list.length} ${list.length === 1 ? "item" : "items"}`}
+            aria-label={`Canvas, ${formatPlural(list.length, "item")}`}
           >
             <PanelRightIcon />
             Canvas{list.length ? ` · ${list.length}` : ""}

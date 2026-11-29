@@ -1,5 +1,6 @@
 import type { ComparisonColumn, ComparisonTarget, Message } from "@/lib/client";
 import { parseSkillCommands } from "./skill-commands";
+import { formatTokenFlow } from "@/lib/formatters";
 
 export const MIN_COMPARE = 2;
 export const MAX_COMPARE = 3;
@@ -60,13 +61,10 @@ export function columnModelName(column: ComparisonColumn): string {
 export const columnLabel = (column: ComparisonColumn): string =>
   column.request.comparison_label || columnModelName(column);
 
-const count = new Intl.NumberFormat();
-
 export function usageText(column: ComparisonColumn): string | null {
   if (!column.total_tokens && !column.generation_duration_ms) return null;
   const parts = [
-    `${count.format(column.input_tokens ?? 0)} in`,
-    `${count.format(column.output_tokens ?? 0)} out`,
+    formatTokenFlow(column.input_tokens ?? 0, column.output_tokens ?? 0),
   ];
   if (column.generation_duration_ms)
     parts.push(`${(column.generation_duration_ms / 1000).toFixed(1)} s`);

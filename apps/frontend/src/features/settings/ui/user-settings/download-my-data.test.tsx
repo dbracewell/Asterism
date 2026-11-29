@@ -70,7 +70,7 @@ it("downloads a ready archive through a short-lived link", async () => {
   });
   const user = setup();
   expect(
-    await screen.findByText(/Your archive is ready \(2\.0 MiB\)/),
+    await screen.findByText(/Your archive is ready \(2\.0 MB\)/),
   ).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Download" }));
   await waitFor(() =>

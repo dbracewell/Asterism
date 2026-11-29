@@ -92,6 +92,7 @@ import {
 } from "@/features/settings/ui/provider-service-select";
 import { toast } from "sonner";
 import { z } from "zod";
+import { formatNumber } from "@/lib/formatters";
 
 const formSchemaFor = (catalog: readonly ProviderServiceInfo[] | undefined) =>
   z.object({
@@ -520,7 +521,7 @@ function ModelCatalog({
         >
           {expanded
             ? `Hide models`
-            : `Browse ${(provider.model_count ?? 0).toLocaleString()} models`}
+            : `Browse ${formatNumber(provider.model_count ?? 0)} models`}
           {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
         </Button>
         <Button
@@ -532,7 +533,7 @@ function ModelCatalog({
           Refresh catalog
         </Button>
         <span className="text-muted-foreground text-sm">
-          {(provider.active_model_count ?? 0).toLocaleString()} active
+          {formatNumber(provider.active_model_count ?? 0)} active
         </span>
       </div>
       <div className="text-muted-foreground mt-2 flex items-center gap-2 text-sm">
@@ -583,8 +584,8 @@ function ModelCatalog({
           ) : (
             <>
               <p className="text-muted-foreground text-sm">
-                {(catalog.data?.total ?? 0).toLocaleString()} matching models ·
-                50 per page
+                {formatNumber(catalog.data?.total ?? 0)} matching models · 50
+                per page
               </p>
               <div className="grid gap-2">
                 {models.map((model) => (

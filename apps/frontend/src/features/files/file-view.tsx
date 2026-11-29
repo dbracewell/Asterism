@@ -18,7 +18,7 @@ import {
   fileKnowledgeGetStatusOptions,
   fileSimilarGetManyOptions,
 } from "@/lib/client/@tanstack/react-query.gen";
-import { formatFileSize } from "@/lib/formatters";
+import { formatBytes } from "@/lib/formatters";
 import { extractionOf, extractionStatus } from "@/lib/knowledge";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
@@ -77,8 +77,7 @@ export function FileView({ filename }: { filename: string }) {
         <div className="min-w-0">
           <h1 className="text-title truncate">{file.original_name}</h1>
           <p className="text-muted-foreground text-sm capitalize">
-            {file.kind} · {file.mime_type} ·{" "}
-            {formatFileSize(file.size, 2, false)}
+            {file.kind} · {file.mime_type} · {formatBytes(file.size)}
           </p>
           {artifact && (
             <div className="mt-2 flex gap-1">

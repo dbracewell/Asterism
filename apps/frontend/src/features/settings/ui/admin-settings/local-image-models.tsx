@@ -38,6 +38,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { errorMessage } from "@/lib/utils";
+import { formatGigabytes } from "@/lib/formatters";
 
 const DEVICE_LABELS: Record<string, string> = {
   auto: "Automatic",
@@ -45,9 +46,6 @@ const DEVICE_LABELS: Record<string, string> = {
   mps: "Apple GPU (Metal)",
   cpu: "CPU",
 };
-
-const gb = (value: number) =>
-  `${value >= 10 ? Math.round(value) : Math.round(value * 10) / 10} GB`;
 
 const busy = (model: LocalModel) =>
   model.download.status === "downloading" ||
@@ -134,7 +132,7 @@ export function LocalImageModels() {
         <dl className="text-sm">
           <dt className="text-muted-foreground">Detected hardware</dt>
           <dd data-testid="hardware">
-            {hardware.name} · {gb(hardware.memory_gb)}
+            {hardware.name} · {formatGigabytes(hardware.memory_gb)}
             {hardware.device === "cuda"
               ? " GPU memory"
               : hardware.device === "mps"
@@ -208,7 +206,7 @@ export function LocalImageModels() {
                 {model.description}
               </p>
               <p className="text-sm">
-                {gb(model.disk_gb)} download · {model.license} ·{" "}
+                {formatGigabytes(model.disk_gb)} download · {model.license} ·{" "}
                 <span className={model.plan.fits ? "" : "text-destructive"}>
                   {model.plan.detail}
                 </span>
@@ -222,7 +220,7 @@ export function LocalImageModels() {
                   <p className="text-muted-foreground text-xs">
                     {model.download.status === "verifying"
                       ? "Checking the files…"
-                      : `${gb(model.download.bytes_downloaded / 1e9)} of ${gb(model.download.total_bytes / 1e9)}`}
+                      : `${formatGigabytes(model.download.bytes_downloaded / 1e9)} of ${formatGigabytes(model.download.total_bytes / 1e9)}`}
                   </p>
                 </div>
               )}

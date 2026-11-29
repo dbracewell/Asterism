@@ -77,10 +77,10 @@ it("shows readiness, uptime, work against limits, storage and the last backup", 
   expect(
     screen.getByText("File processing: 2 running, 5 waiting."),
   ).toBeInTheDocument();
-  expect(screen.getByText("40.0 GiB of 100.0 GiB")).toBeInTheDocument();
+  expect(screen.getByText("40.0 GB of 100.0 GB")).toBeInTheDocument();
   const backup = screen.getByText(/Last backup/);
   expect(backup).toHaveTextContent(
-    "asterism-backup-20261118T020000Z.tar.gz (300.0 MiB)",
+    "asterism-backup-20261118T020000Z.tar.gz (300.0 MB)",
   );
   expect(backup).not.toHaveClass("text-destructive");
 });

@@ -130,7 +130,7 @@ describe("DisagreementsPanel", () => {
     expect(panel).toHaveTextContent(
       "Compared Researcher, Critic with Checker on",
     );
-    expect(panel).toHaveTextContent("900 in / 40 out tokens · 2.1 s");
+    expect(panel).toHaveTextContent("900 in · 40 out tokens · 2.1 s");
     expect(within(panel).getByRole("note")).toHaveTextContent(
       "An answer changed after this summary was made.",
     );

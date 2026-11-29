@@ -1,5 +1,6 @@
 import type { TemplateDocument } from "@/lib/client";
 import { placeholderKeys, splitBody, type TemplateField } from "./assemble";
+import { formatNumber } from "@/lib/formatters";
 
 /**
  * Editable form of a template document. The server parser (ADR-0026) is
@@ -352,7 +353,7 @@ export function validateDraft(draft: TemplateDraft): DraftIssues {
   if (blank(draft.body)) general.push("Body is required.");
   else if (tooLong(draft.body, LIMITS.body))
     general.push(
-      `Body must be at most ${LIMITS.body.toLocaleString()} characters.`,
+      `Body must be at most ${formatNumber(LIMITS.body)} characters.`,
     );
   if (!draft.fields.length) general.push("Add at least one field.");
   const checklist = parseOptions(draft.checklist);
@@ -394,7 +395,7 @@ export function validateDraft(draft: TemplateDraft): DraftIssues {
       tooLong(field.defaultText, LIMITS.longText)
     )
       issues.push(
-        `Default must be at most ${LIMITS.longText.toLocaleString()} characters.`,
+        `Default must be at most ${formatNumber(LIMITS.longText)} characters.`,
       );
     if (field.kind === "select") {
       const options = parseOptions(field.options);
@@ -414,7 +415,7 @@ export function validateDraft(draft: TemplateDraft): DraftIssues {
         issues.push(`Use at most ${LIMITS.examples} default examples.`);
       if (examples.some((example) => tooLong(example, LIMITS.example)))
         issues.push(
-          `Each example must be at most ${LIMITS.example.toLocaleString()} characters.`,
+          `Each example must be at most ${formatNumber(LIMITS.example)} characters.`,
         );
     }
     if (issues.length) fields[field.uid] = issues;
@@ -445,7 +446,7 @@ export function validateDraft(draft: TemplateDraft): DraftIssues {
   }
   if (documentBytes(draft) > LIMITS.documentBytes)
     general.push(
-      `The template exceeds ${LIMITS.documentBytes.toLocaleString()} UTF-8 bytes.`,
+      `The template exceeds ${formatNumber(LIMITS.documentBytes)} UTF-8 bytes.`,
     );
   return { general, fields };
 }
