@@ -1,6 +1,6 @@
 # EPIC-131: Frontend dead code and bugs
 
-Status: proposed (2026-11-29). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+Status: in progress (US-131.1 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
 (2026-11-29), sections 1 and 2, and the raw `error.detail` reads in section 3.
 
 ## Objective
@@ -16,17 +16,21 @@ fix it here in place, with a test, so the fix doesn't wait for the merge.
 
 ### US-131.1: Remove unused code
 
-- [ ] Remove `nav-profile-selector.tsx` and the commented-out use in
+- [x] Remove `nav-profile-selector.tsx` and the commented-out use in
       `app-sidebar.tsx`.
-- [ ] Remove the `zustand` dependency and update the lockfile.
-- [ ] Remove the `loadTheme` server action; move its security tests to the
+- [x] Remove the `zustand` dependency and update the lockfile.
+- [x] Remove the `loadTheme` server action; move its security tests to the
       catalog read they exercise, or drop the ones only the action needed.
-- [ ] Remove the unused exports in audit section 1 (`UserAccountSchemaType`,
+- [x] Remove the unused exports in audit section 1 (`UserAccountSchemaType`,
       `CANVAS_READ`, `ToolResultSchema`, `ScrollState`, `StepState`,
       `MAX_DRAFT_FILES`, the default export of `FileManagerProvider`).
       `projectHref` stays for EPIC-133.
-- [ ] Re-run the import-graph check; lint, typecheck and tests pass;
+- [x] Re-run the import-graph check; lint, typecheck and tests pass;
       `pnpm docs:generate` if modules moved.
+
+Outcome (2026-11-29): also removed `UserAccountSchema`, which only the removed
+type used. The `loadTheme` tests now read through `readCatalogTheme`; the
+repository applies the same id check, so the traversal tests still cover it.
 
 ### US-131.2: Fix the display bugs
 
