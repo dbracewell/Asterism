@@ -236,7 +236,7 @@ def data_model(pages: dict[str, str], extra: dict[str, list[str]], domain_names:
             "## Data model",
             f"This domain owns {len(own)} table{'s' if len(own) != 1 else ''}. "
             "Each line joins a referenced table (one end) to the table holding the foreign key (many end), "
-            "labelled with that column; a circle on the one end means the column is nullable. " + note,
+            "labeled with that column; a circle on the one end means the column is nullable. " + note,
             er_diagram(own),
             "| Table | Model |\n| --- | --- |\n" + rows,
         ]
@@ -272,7 +272,7 @@ def data_model(pages: dict[str, str], extra: dict[str, list[str]], domain_names:
     )
 
 
-def backend_pages(pages: dict[str, str], api: dict[str, list[str]]) -> None:
+def backend_pages(pages: dict[str, str], api: dict[str, list[str]], part_of: dict[str, str]) -> None:
     domains, layer_edges, layer_docs = scan_backend()
     extra: dict[str, list[str]] = defaultdict(list)
     data_model(pages, extra, list(domains))
@@ -306,7 +306,7 @@ def backend_pages(pages: dict[str, str], api: dict[str, list[str]]) -> None:
         "| Layer | What it holds |\n| --- | --- |\n" + layer_rows,
         "\n".join(graph),
         "`db` imports domains only at its named composition roots (the model registry, "
-        "database initialisation and the Alembic environment), and `core` imports them in "
+        "database initialization and the Alembic environment), and `core` imports them in "
         "`lifespan.py` to start and stop them and in `event_handlers.py` to register their "
         "event handlers. `main` mounts their routers.",
         "## Domains",
@@ -332,7 +332,8 @@ def backend_pages(pages: dict[str, str], api: dict[str, list[str]]) -> None:
             f"Backend domain: {d.name}",
             (d.doc or "This domain has no package docstring yet.")
             + f"\n\nCode: [`apps/backend/asterism/domains/{d.name}/`]({rel(domain_dir, here)}). "
-            f"Shared layers it imports: {layers}. Back to the [backend module map](../backend.md).",
+            f"Shared layers it imports: {layers}. {part_of.get(d.name, '')}"
+            "Back to the [backend module map](../backend.md).",
             "## Domain dependencies",
             "An arrow means the domain at its tail imports the one at its head.",
             "\n".join(graph),
@@ -389,7 +390,7 @@ def route_of(page_file: Path) -> str:
     return "/" + "/".join(parts)
 
 
-def frontend_pages(pages: dict[str, str], api: dict[str, list[str]]) -> None:
+def frontend_pages(pages: dict[str, str], api: dict[str, list[str]], part_of: dict[str, str]) -> None:
     features = sorted(p.name for p in (FRONTEND_SRC / "features").iterdir() if p.is_dir())
     files = sorted(p for p in FRONTEND_SRC.rglob("*") if p.is_file() and is_source(p))
     feature_deps: dict[str, set[str]] = defaultdict(set)
@@ -487,7 +488,7 @@ def frontend_pages(pages: dict[str, str], api: dict[str, list[str]]) -> None:
         pages[f"frontend/{f}.md"] = page(
             f"Frontend feature: {f}",
             f"Code: [`apps/frontend/src/features/{f}/`]({rel(root, here)}). Shared folders it imports: "
-            f"{shared}. Back to the [frontend module map](../frontend.md).",
+            f"{shared}. {part_of.get(f, '')}Back to the [frontend module map](../frontend.md).",
             "**Depends on:**\n\n" + bullet_links(sorted(feature_deps[f]), lambda x: f"{x}.md"),
             "**Used by:**\n\n" + bullet_links(sorted(used_by[f]), lambda x: f"{x}.md"),
             "**Routes whose page imports it:**\n\n"
@@ -672,14 +673,133 @@ def api_map(pages: dict[str, str]) -> tuple[dict[str, list[str]], dict[str, list
     return backend, frontend
 
 
+# --- feature map -------------------------------------------------------------
+
+FEATURES_FILE = REPO / "docs" / "developer" / "features.yml"
+GUIDES = REPO / "docs" / "architecture"
+ADRS = REPO / "docs" / "adr"
+
+
+def slug(heading: str) -> str:
+    """GitHub's anchor for a heading, as `scripts/check-docs.mjs` computes it."""
+    return re.sub(r"[^a-z0-9 -]", "", heading.lower()).replace(" ", "-")
+
+
+def adr_file(number: str) -> Path | None:
+    matches = sorted(ADRS.glob(f"{number}-*.md"))
+    return matches[0] if len(matches) == 1 else None
+
+
+def adr_title(path: Path) -> str:
+    first = path.read_text(encoding="utf-8").split("\n", 1)[0].lstrip("# ").strip()
+    return first.split(":", 1)[1].strip() if ":" in first else first
+
+
+def load_features() -> list[dict]:
+    """The feature map, checked against the tree; exits naming every problem."""
+    import yaml
+
+    features = yaml.safe_load(FEATURES_FILE.read_text(encoding="utf-8"))["features"]
+    domains = {p.name for p in (PACKAGE / "domains").iterdir() if (p / "__init__.py").exists()}
+    folders = {p.name for p in (FRONTEND_SRC / "features").iterdir() if p.is_dir()}
+    problems: list[str] = []
+    names = [feature["name"] for feature in features]
+    for name in sorted({n for n in names if names.count(n) > 1}):
+        problems.append(f"the feature name {name!r} is used more than once")
+    for feature in features:
+        where = f"{feature['name']}:"
+        if not re.fullmatch(r"[A-Za-z0-9 ]+", feature["name"]):
+            problems.append(f"{where} a name may hold only letters, digits and spaces")
+        for guide in feature.get("guides", []):
+            if not (GUIDES / f"{guide}.md").exists():
+                problems.append(f"{where} no architecture guide docs/architecture/{guide}.md")
+        for number in feature.get("adrs", []):
+            if adr_file(str(number)) is None:
+                problems.append(f"{where} no single ADR docs/adr/{number}-*.md")
+        for domain in feature.get("backend", []):
+            if domain not in domains:
+                problems.append(f"{where} no backend domain {domain!r}")
+        for folder in feature.get("frontend", []):
+            if folder not in folders:
+                problems.append(f"{where} no frontend feature {folder!r}")
+        for entry in feature.get("entry_points", []):
+            if not (REPO / entry).is_file():
+                problems.append(f"{where} no file {entry}")
+    mapped_domains = {d for feature in features for d in feature.get("backend", [])}
+    mapped_folders = {f for feature in features for f in feature.get("frontend", [])}
+    problems += [f"backend domain {d!r} is in no feature" for d in sorted(domains - mapped_domains)]
+    problems += [f"frontend feature {f!r} is in no feature" for f in sorted(folders - mapped_folders)]
+    if problems:
+        raise SystemExit("docs/developer/features.yml doesn't match the code:\n  - " + "\n  - ".join(problems))
+    return features
+
+
+def feature_map(pages: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
+    features = load_features()
+    here = OUT
+    backend_part_of: dict[str, list[str]] = defaultdict(list)
+    frontend_part_of: dict[str, list[str]] = defaultdict(list)
+    rows, sections = [], []
+    for feature in features:
+        name, anchor = feature["name"], slug(feature["name"])
+        for domain in feature.get("backend", []):
+            backend_part_of[domain].append(f"[{name}](../features.md#{anchor})")
+        for folder in feature.get("frontend", []):
+            frontend_part_of[folder].append(f"[{name}](../features.md#{anchor})")
+        guides = [f"[{g}]({rel(GUIDES / f'{g}.md', here)})" for g in feature.get("guides", [])]
+        adrs = []
+        for number in feature.get("adrs", []):
+            path = adr_file(str(number))
+            adrs.append(f"[ADR-{number}]({rel(path, here)}): {adr_title(path)}")
+        backend = [f"[{d}](backend/{d}.md)" for d in feature.get("backend", [])]
+        frontend = [f"[{f}](frontend/{f}.md)" for f in feature.get("frontend", [])]
+        entries = [f"{i}. [`{e}`]({rel(REPO / e, here)})" for i, e in enumerate(feature.get("entry_points", []), 1)]
+        rows.append(
+            f"| [{name}](#{anchor}) | {', '.join(backend) or '—'} | {', '.join(frontend) or '—'} | "
+            f"{', '.join(guides) or '—'} |"
+        )
+        sections.append(
+            "\n\n".join(
+                [
+                    f"### {name}",
+                    " ".join(feature["summary"].split()),
+                    f"**Architecture guides:** {', '.join(guides) or 'none yet'}.",
+                    f"**Backend domains:** {', '.join(backend) or 'none'}. "
+                    f"**Frontend features:** {', '.join(frontend) or 'none (see the entry points)'}.",
+                    "**Decisions:**\n\n" + ("\n".join(f"- {a}" for a in adrs) if adrs else "No ADR."),
+                    "**Read first:**\n\n" + "\n".join(entries),
+                ]
+            )
+        )
+    pages["features.md"] = page(
+        "Feature map",
+        "Each product feature, with the architecture guides that explain it, the decisions behind it, the "
+        "backend domains and frontend features that implement it, and the files to read first. It is "
+        f"generated from [`features.yml`]({rel(FEATURES_FILE, here)}); edit that file, then run "
+        "`pnpm docs:generate`. Every backend domain and frontend feature belongs to at least one feature.",
+        "| Feature | Backend | Frontend | Guides |\n| --- | --- | --- | --- |\n" + "\n".join(rows),
+        "## Features",
+        *sections,
+    )
+
+    def sentence(links: list[str]) -> str:
+        return f"Part of: {', '.join(links)}. " if links else ""
+
+    return (
+        {d: sentence(v) for d, v in backend_part_of.items()},
+        {f: sentence(v) for f, v in frontend_part_of.items()},
+    )
+
+
 # --- main --------------------------------------------------------------------
 
 
 def generate() -> dict[str, str]:
     pages: dict[str, str] = {}
     backend_api, frontend_api = api_map(pages)
-    backend_pages(pages, backend_api)
-    frontend_pages(pages, frontend_api)
+    backend_part_of, frontend_part_of = feature_map(pages)
+    backend_pages(pages, backend_api, backend_part_of)
+    frontend_pages(pages, frontend_api, frontend_part_of)
     return pages
 
 

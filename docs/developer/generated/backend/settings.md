@@ -4,7 +4,7 @@
 
 Settings domain: LLM providers/models, user settings, and application settings.
 
-Code: [`apps/backend/asterism/domains/settings/`](../../../../apps/backend/asterism/domains/settings). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/settings/`](../../../../apps/backend/asterism/domains/settings). Shared layers it imports: `core`, `db`, `common`. Part of: [Settings and availability](../features.md#settings-and-availability). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -110,7 +110,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 4 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+This domain owns 4 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
 
 ```mermaid
 erDiagram

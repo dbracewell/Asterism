@@ -4,7 +4,7 @@
 
 The administrator's guided setup (EPIC-101): which steps are done or skipped.
 
-Code: [`apps/backend/asterism/domains/setup/`](../../../../apps/backend/asterism/domains/setup). Shared layers it imports: `core`, `db`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/setup/`](../../../../apps/backend/asterism/domains/setup). Shared layers it imports: `core`, `db`. Part of: [Guided setup](../features.md#guided-setup). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 

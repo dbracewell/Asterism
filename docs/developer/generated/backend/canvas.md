@@ -4,7 +4,7 @@
 
 Canvas: versioned, branch-aware documents and code beside a chat (ADR-0063).
 
-Code: [`apps/backend/asterism/domains/canvas/`](../../../../apps/backend/asterism/domains/canvas). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/canvas/`](../../../../apps/backend/asterism/domains/canvas). Shared layers it imports: `core`, `db`, `common`. Part of: [Canvas](../features.md#canvas). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -58,7 +58,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 2 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chat_executions` ([chat](chat.md)), `chats` ([chat](chat.md)), `messages` ([chat](chat.md)).
+This domain owns 2 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chat_executions` ([chat](chat.md)), `chats` ([chat](chat.md)), `messages` ([chat](chat.md)).
 
 ```mermaid
 erDiagram

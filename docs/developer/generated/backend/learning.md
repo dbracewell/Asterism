@@ -4,7 +4,7 @@
 
 Learning modes: the catalog of response modes, rubric replies, and the evaluation suites that score them.
 
-Code: [`apps/backend/asterism/domains/learning/`](../../../../apps/backend/asterism/domains/learning). Shared layers it imports: `core`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/learning/`](../../../../apps/backend/asterism/domains/learning). Shared layers it imports: `core`. Part of: [Learning modes](../features.md#learning-modes). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 

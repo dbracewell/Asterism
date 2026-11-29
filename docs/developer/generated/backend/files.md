@@ -4,7 +4,7 @@
 
 User file domain: uploaded sources, their derived content, and knowledge artifacts.
 
-Code: [`apps/backend/asterism/domains/files/`](../../../../apps/backend/asterism/domains/files). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/files/`](../../../../apps/backend/asterism/domains/files). Shared layers it imports: `core`, `db`, `common`. Part of: [Files and knowledge](../features.md#files-and-knowledge). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -72,7 +72,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
 
 ```mermaid
 erDiagram

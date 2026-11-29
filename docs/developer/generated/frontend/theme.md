@@ -2,7 +2,7 @@
 
 # Frontend feature: theme
 
-Code: [`apps/frontend/src/features/theme/`](../../../../apps/frontend/src/features/theme). Shared folders it imports: `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/theme/`](../../../../apps/frontend/src/features/theme). Shared folders it imports: `lib`. Part of: [Themes](../features.md#themes). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

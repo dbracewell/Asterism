@@ -4,7 +4,7 @@
 
 Reflections: a learner's notes on what they learned and what is unclear, optionally drafted by the model from a chat.
 
-Code: [`apps/backend/asterism/domains/reflections/`](../../../../apps/backend/asterism/domains/reflections). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/reflections/`](../../../../apps/backend/asterism/domains/reflections). Shared layers it imports: `core`, `db`, `common`. Part of: [Reflections](../features.md#reflections). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -47,7 +47,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chats` ([chat](chat.md)), `projects` ([projects](projects.md)), `users` ([user](user.md)).
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chats` ([chat](chat.md)), `projects` ([projects](projects.md)), `users` ([user](user.md)).
 
 ```mermaid
 erDiagram

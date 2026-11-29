@@ -42,7 +42,7 @@ other.
 - [x] Backend module map: the layers (`core`, `db`, `common`, `domains`,
       `backup`) and a domain dependency graph built with
       `tests/import_graph.py`, plus one page per domain listing its modules
-      with the first line of each module docstring and its domain neighbours.
+      with the first line of each module docstring and its domain neighbors.
 - [x] Frontend module map: `app/` routes, `features/`, `components/`, `lib/`,
       and which features import which.
 - [x] `docs/developer/README.md`: what's here, how to read it (for people and
@@ -69,13 +69,13 @@ other.
 
 ### US-129.4: Feature map
 
-- [ ] `docs/developer/features.yml` lists each feature (chat, projects,
+- [x] `docs/developer/features.yml` lists each feature (chat, projects,
       knowledge, study, canvas, image generation, memory, skills, classes, …)
       with its architecture guide, ADRs, backend domains, frontend features and
       entry points.
-- [ ] A generated feature index page renders it and links every entry to the
+- [x] A generated feature index page renders it and links every entry to the
       generated module, data and API pages.
-- [ ] The check fails for an unmapped backend domain or frontend feature, or a
+- [x] The check fails for an unmapped backend domain or frontend feature, or a
       missing path, guide or ADR.
 
 ### US-129.5: Backend code walkthroughs

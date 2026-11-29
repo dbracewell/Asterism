@@ -2,7 +2,7 @@
 
 # Frontend feature: templates
 
-Code: [`apps/frontend/src/features/templates/`](../../../../apps/frontend/src/features/templates). Shared folders it imports: `components`, `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/templates/`](../../../../apps/frontend/src/features/templates). Shared folders it imports: `components`, `lib`. Part of: [Prompt templates and rubrics](../features.md#prompt-templates-and-rubrics). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

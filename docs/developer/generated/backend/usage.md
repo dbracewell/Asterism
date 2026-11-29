@@ -4,7 +4,7 @@
 
 Model usage: one ledger of every model call and image, budgets, and reads (US-86.3, ADR-0073).
 
-Code: [`apps/backend/asterism/domains/usage/`](../../../../apps/backend/asterism/domains/usage). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/usage/`](../../../../apps/backend/asterism/domains/usage). Shared layers it imports: `core`, `db`, `common`. Part of: [Usage and budgets](../features.md#usage-and-budgets). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -61,7 +61,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
 
 ```mermaid
 erDiagram

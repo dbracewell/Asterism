@@ -4,7 +4,7 @@
 
 Study: decks, cards, quizzes, notes and study guides drawn from project sources, spaced review and mastery, and class insights (ADR-0056, ADR-0080).
 
-Code: [`apps/backend/asterism/domains/study/`](../../../../apps/backend/asterism/domains/study). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/study/`](../../../../apps/backend/asterism/domains/study). Shared layers it imports: `core`, `db`, `common`. Part of: [Study tools](../features.md#study-tools). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -97,7 +97,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 9 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chat_executions` ([chat](chat.md)), `chats` ([chat](chat.md)), `messages` ([chat](chat.md)), `projects` ([projects](projects.md)), `users` ([user](user.md)).
+This domain owns 9 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chat_executions` ([chat](chat.md)), `chats` ([chat](chat.md)), `messages` ([chat](chat.md)), `projects` ([projects](projects.md)), `users` ([user](user.md)).
 
 ```mermaid
 erDiagram

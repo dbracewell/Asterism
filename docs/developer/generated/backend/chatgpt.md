@@ -4,7 +4,7 @@
 
 ChatGPT plan connection: per-user Sign in with ChatGPT credentials.
 
-Code: [`apps/backend/asterism/domains/chatgpt/`](../../../../apps/backend/asterism/domains/chatgpt). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/chatgpt/`](../../../../apps/backend/asterism/domains/chatgpt). Shared layers it imports: `core`, `db`, `common`. Part of: [Models and providers](../features.md#models-and-providers). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -60,7 +60,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 3 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+This domain owns 3 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
 
 ```mermaid
 erDiagram

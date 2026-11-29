@@ -4,7 +4,7 @@
 
 Move application settings between instances in one encrypted file (EPIC-63).
 
-Code: [`apps/backend/asterism/domains/settings_transfer/`](../../../../apps/backend/asterism/domains/settings_transfer). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/settings_transfer/`](../../../../apps/backend/asterism/domains/settings_transfer). Shared layers it imports: `core`, `db`, `common`. Part of: [Settings export and import](../features.md#settings-export-and-import). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 

@@ -4,7 +4,7 @@
 
 Components: the registry of pluggable providers (search, image generation, captioning and others), their admin settings and their connection tests.
 
-Code: [`apps/backend/asterism/domains/components/`](../../../../apps/backend/asterism/domains/components). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/components/`](../../../../apps/backend/asterism/domains/components). Shared layers it imports: `core`, `db`, `common`. Part of: [Tools and components](../features.md#tools-and-components). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 

@@ -2,7 +2,7 @@
 
 # Frontend feature: setup
 
-Code: [`apps/frontend/src/features/setup/`](../../../../apps/frontend/src/features/setup). Shared folders it imports: `components`, `lib`, `hooks`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/setup/`](../../../../apps/frontend/src/features/setup). Shared folders it imports: `components`, `lib`, `hooks`. Part of: [Guided setup](../features.md#guided-setup). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

@@ -33,7 +33,7 @@ flowchart TD
   l_domains[domains] --> l_db[db]
 ```
 
-`db` imports domains only at its named composition roots (the model registry, database initialisation and the Alembic environment), and `core` imports them in `lifespan.py` to start and stop them and in `event_handlers.py` to register their event handlers. `main` mounts their routers.
+`db` imports domains only at its named composition roots (the model registry, database initialization and the Alembic environment), and `core` imports them in `lifespan.py` to start and stop them and in `event_handlers.py` to register their event handlers. `main` mounts their routers.
 
 ## Domains
 
