@@ -53,6 +53,7 @@ import { parseSkillCommands, slashSearch } from "../lib/skill-commands";
 import { isScaffoldingLevel } from "@/features/templates/lib/levels";
 import { InlineError } from "@/components/inline-error";
 import { useConfirmationDialog } from "@/components/confirmation-dialog";
+import { z } from "zod";
 
 export type SkillComposerControl = {
   prompt: string;
@@ -92,6 +93,17 @@ type Draft = {
   literal: boolean;
   template: AppliedTemplate | null;
 };
+
+// What sessionStorage may hold; anything else starts a fresh draft. A skill
+// keeps its other fields; the server re-resolves skills on send.
+const StoredDraftSchema = z.object({
+  revision: z.int(),
+  skills: z.array(z.looseObject({ id: z.string(), name: z.string() })).max(8),
+  refresh: z.array(z.string()),
+  prompt: z.string(),
+  literal: z.unknown(),
+  template: z.unknown(),
+});
 
 /** Restored labels are only a client claim; the server re-resolves them on send. */
 function restoredTemplate(value: unknown): AppliedTemplate | null {
@@ -151,23 +163,13 @@ export function SkillComposer({
     try {
       const raw = sessionStorage.getItem(storageKey);
       if (raw) {
-        const value = JSON.parse(raw);
-        if (
-          Number.isInteger(value.revision) &&
-          Array.isArray(value.skills) &&
-          value.skills.length <= 8 &&
-          value.skills.every(
-            (s: ActiveSkill) =>
-              typeof s.id === "string" && typeof s.name === "string",
-          ) &&
-          Array.isArray(value.refresh) &&
-          value.refresh.every((id: unknown) => typeof id === "string") &&
-          typeof value.prompt === "string"
-        )
+        const stored = StoredDraftSchema.safeParse(JSON.parse(raw));
+        if (stored.success)
           restored = {
-            ...value,
-            literal: value.literal === true,
-            template: restoredTemplate(value.template),
+            ...stored.data,
+            skills: stored.data.skills as ActiveSkill[],
+            literal: stored.data.literal === true,
+            template: restoredTemplate(stored.data.template),
           };
       }
     } catch {

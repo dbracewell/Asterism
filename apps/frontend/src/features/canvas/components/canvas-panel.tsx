@@ -212,7 +212,7 @@ function VersionView({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {[...history.versions].reverse().map((entry) => (
+            {history.versions.toReversed().map((entry) => (
               <SelectItem key={entry.number} value={String(entry.number)}>
                 Version {entry.number} · {authorLabel(entry.author)}
                 {entry.number === latest ? " (latest)" : ""}

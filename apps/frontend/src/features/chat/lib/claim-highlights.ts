@@ -1,4 +1,5 @@
 import type { VerifiedClaim } from "@/lib/client";
+import { appendTo } from "@/lib/arrays";
 
 export type ClaimLabel = VerifiedClaim["label"];
 
@@ -96,8 +97,7 @@ export function showClaimHighlights(
   ranges: { label: ClaimLabel; range: Range }[],
 ): () => void {
   const byLabel = new Map<ClaimLabel, Range[]>();
-  for (const { label, range } of ranges)
-    byLabel.set(label, [...(byLabel.get(label) ?? []), range]);
+  for (const { label, range } of ranges) appendTo(byLabel, label, range);
   registered.set(owner, byLabel);
   publish();
   return () => {

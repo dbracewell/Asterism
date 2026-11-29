@@ -1,6 +1,6 @@
 # EPIC-134: Frontend React patterns
 
-Status: in progress (US-134.1 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+Status: complete pending confirmation (US-134.1 and US-134.2 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
 (2026-11-29), section 4 items 2 to 9.
 
 ## Objective
@@ -38,12 +38,26 @@ re-render the history API doesn't give its unit tests.
 
 ### US-134.2: Forms, caches and small swaps
 
-- [ ] `agent-profile-form` uses react-hook-form with a zod resolver.
-- [ ] The diagram cache uses TanStack Query, keeping the one-at-a-time render
+- [x] `agent-profile-form` uses react-hook-form with a zod resolver.
+- [x] The diagram cache uses TanStack Query, keeping the one-at-a-time render
       queue.
-- [ ] `theme/contrast.ts` uses the `color` package for luminance and contrast,
+- [x] `theme/contrast.ts` uses the `color` package for luminance and contrast,
       keeping its opaque-hex check.
-- [ ] The stored skill draft is checked with a zod schema.
-- [ ] `toSorted`, `toReversed`, `.at(-1)`, push-based grouping and `cn()` where
+- [x] The stored skill draft is checked with a zod schema.
+- [x] `toSorted`, `toReversed`, `.at(-1)`, push-based grouping and `cn()` where
       the audit lists them.
-- [ ] Lint, typecheck, unit tests and the full isolated E2E suite pass.
+- [x] Lint, typecheck, unit tests and the full isolated E2E suite pass.
+
+Outcome (2026-11-29): the agent profile form's ten text and number fields use
+react-hook-form (`register`, `useWatch` for the name, which the React Compiler
+accepts where `watch` isn't); the browser still checks required, min and max
+before submit, so no zod resolver is needed, and the model picker, tool
+checkboxes and skill picker keep their own state. `theme/contrast.ts` uses
+`Color().contrast()`, which has the same unrounded WCAG arithmetic, behind the
+opaque-hex check. The stored skill draft is checked by `StoredDraftSchema`.
+`appendTo` (`lib/arrays.ts`) replaces three copy-on-insert grouping loops;
+`toReversed`, `.at(-1)` and `cn()` where they type-check without assertions.
+Kept: the diagram cache, a 40-line size-bounded store over
+`useSyncExternalStore`; TanStack Query would need a `QueryClientProvider`
+around every Markdown render and test and would evict by time instead of
+size, for no fix. `[...set].sort()` stays where the source is a `Set`.

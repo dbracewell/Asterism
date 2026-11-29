@@ -30,8 +30,7 @@ function resolvePath(base: string, target: string): string {
   const parts: string[] = [];
   for (const part of `${base}/${target}`.split("/")) {
     if (!part || part === ".") continue;
-    if (part === ".." && parts.length && parts[parts.length - 1] !== "..")
-      parts.pop();
+    if (part === ".." && parts.length && parts.at(-1) !== "..") parts.pop();
     else parts.push(part);
   }
   return parts.join("/");

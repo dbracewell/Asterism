@@ -12,6 +12,7 @@ import { turnStepsEndingAt } from "../lib/run-usage";
 import { CompactionDivider } from "./compaction-divider";
 import { ComparisonBlock } from "./comparison-block";
 import { ImageProgressStatus } from "./image-progress-status";
+import { appendTo } from "@/lib/arrays";
 
 type ChatSocket = ReturnType<typeof useChatWebSocket>;
 
@@ -67,13 +68,8 @@ export function ChatTranscript({
   );
   // Dividers sit after the last message each summary replaced.
   const compactionsByAnchor = new Map<string, ChatCompactionView[]>();
-  for (const compaction of session.compactions ?? []) {
-    const list = compactionsByAnchor.get(compaction.through_message_id) ?? [];
-    compactionsByAnchor.set(compaction.through_message_id, [
-      ...list,
-      compaction,
-    ]);
-  }
+  for (const compaction of session.compactions ?? [])
+    appendTo(compactionsByAnchor, compaction.through_message_id, compaction);
   const lastMessage = session.messages.at(-1);
 
   return (
