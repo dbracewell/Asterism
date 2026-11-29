@@ -31,7 +31,8 @@ def generate_thumbnail(content: bytes) -> str | None:
     """Render *content* as a downscaled JPEG thumbnail data URL.
 
     The image is EXIF-rotated, converted to RGB, and resized so its longest
-    side is at most 128 px while preserving the aspect ratio.
+    side is at most 128 px while preserving the aspect ratio; smaller images are
+    not enlarged.
 
     Args:
         content: Raw image bytes in any format Pillow can decode.
@@ -47,16 +48,10 @@ def generate_thumbnail(content: bytes) -> str | None:
                 return None
             img = ImageOps.exif_transpose(img)
             img = img.convert("RGB")
-            orig_w, orig_h = img.size
-            target_w = 128
-            target_h = 128
-            if orig_w > orig_h:
-                target_h = max(1, int(orig_h * (target_w / orig_w)))
-            else:
-                target_w = max(1, int(orig_w * (target_h / orig_h)))
-            thumbnail_img = img.resize((target_w, target_h), Image.Resampling.LANCZOS)
+            # In place, keeping the aspect ratio; images already within 128 px stay as they are.
+            img.thumbnail((128, 128), Image.Resampling.LANCZOS)
             buffered = io.BytesIO()
-            thumbnail_img.save(buffered, format="jpeg")
+            img.save(buffered, format="jpeg")
             encoded_img = base64.b64encode(buffered.getvalue()).decode("utf-8")
             return f"data:image/jpeg;base64,{encoded_img}"
     except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError):

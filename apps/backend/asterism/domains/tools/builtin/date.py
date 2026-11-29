@@ -21,7 +21,7 @@ async def get_current_timestamp(ctx: ToolContext[NoArgs]) -> dict[str, Any]:
     valid timezone configured; invalid zones are skipped silently rather than
     failing the tool call.
     """
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     result: dict[str, Any] = {
         "current_timestamp": int(now.timestamp()),
         "current_iso": now.isoformat(),
@@ -59,7 +59,7 @@ async def get_timestamp_at_timezone(
     Returns an ``{"error": ...}`` dict (instead of raising) when the timezone
     name is invalid, so the model can see and recover from the failure.
     """
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     try:
         tz = ZoneInfo(ctx.args.timezone)
     except Exception as e:

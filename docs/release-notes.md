@@ -48,6 +48,9 @@ Unreleased into its version and date.
 
 ### Behavior
 
+- Thumbnails of uploaded and generated images no longer enlarge an image that
+  is already smaller than 128 px; it keeps its own size. Existing thumbnails
+  don't change.
 - Stopping the backend now cancels ONNX image model downloads that are still
   running, as it already did for local image model downloads. Shutting down
   also keeps going when one image generation step fails.
