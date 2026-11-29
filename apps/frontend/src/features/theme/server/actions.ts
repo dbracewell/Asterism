@@ -1,15 +1,9 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { themeIdSchema } from "../schemas";
 import type { ThemeSaveResult } from "../results";
 import { requireThemeAdmin } from "./authorization";
-import { getThemeRepository, readCatalogTheme } from "./catalog";
+import { getThemeRepository } from "./catalog";
 import { ThemeRepositoryError } from "./repository";
-
-export async function loadTheme(id: string) {
-  await requireThemeAdmin();
-  return readCatalogTheme(themeIdSchema.parse(id));
-}
 
 export async function saveTheme(input: unknown): Promise<ThemeSaveResult> {
   await requireThemeAdmin();

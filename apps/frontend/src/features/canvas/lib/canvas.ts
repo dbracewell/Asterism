@@ -5,7 +5,6 @@ import { z } from "zod";
 /** The main agent's canvas tools (ADR-0063). */
 export const CANVAS_CREATE = "canvas_create";
 export const CANVAS_UPDATE = "canvas_update";
-export const CANVAS_READ = "canvas_read";
 const WRITERS = new Set([CANVAS_CREATE, CANVAS_UPDATE]);
 
 const written = z.object({

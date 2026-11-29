@@ -170,7 +170,7 @@ Source: [frontend cleanup audit](docs/reviews/2026-11-29-frontend-cleanup-audit.
 
 ### [EPIC-131](docs/epics/EPIC-131-FRONTEND-DEAD-CODE-AND-BUGS.md): Frontend dead code and bugs
 
-- [ ] US-131.1: Remove unused code (`nav-profile-selector`, `zustand`, `loadTheme`, unused exports)
+- [x] US-131.1: Remove unused code (`nav-profile-selector`, `zustand`, `loadTheme`, unused exports)
 - [ ] US-131.2: Fix the display bugs (cost exponent, attachment MB, raw `error.detail`, study pager clamp, previews, plurals)
 - [ ] US-131.3: Fix the connection and URL bugs (heartbeat pong, diagram timer, trailing `?`)
 

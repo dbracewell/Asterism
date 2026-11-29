@@ -17,13 +17,6 @@ export const ToolCallSchema = z.object({
   type: z.literal("function"),
 });
 
-export const ToolResultSchema = z.object({
-  content: z.string(),
-  is_empty: z.boolean(),
-  raw_result: z.any(),
-  tool_call: ToolCallSchema,
-});
-
 const AgentToolCallEvent = z.object({
   type: z.literal("tool_call"),
   tool_calls: z.array(ToolCallSchema),

@@ -32,7 +32,6 @@ import { useState } from "react";
 import { CardCitations } from "./card-citations";
 import { CARD_SIDE_MAX } from "./card-form-dialog";
 import {
-  MAX_SOURCE_FILES,
   SourceFilesFieldset,
   StudyModelField,
   useSourceFiles,
@@ -42,7 +41,6 @@ import { PendingStatus } from "./pending-status";
 import { errorDetail } from "@/lib/utils";
 
 export const MAX_DRAFT_CARDS = 30;
-export const MAX_DRAFT_FILES = MAX_SOURCE_FILES;
 
 type DraftStatus = "pending" | "saving" | "saved" | "discarded";
 

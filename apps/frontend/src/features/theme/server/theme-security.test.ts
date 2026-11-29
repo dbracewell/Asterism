@@ -19,7 +19,7 @@ const { getSession, revalidatePath } = vi.hoisted(() => ({
 vi.mock("@/lib/auth", () => ({ getAuth: () => ({ api: { getSession } }) }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath }));
-import { loadTheme, saveTheme } from "./actions";
+import { saveTheme } from "./actions";
 import { getAllThemes, readCatalogTheme } from "./catalog";
 import { GET } from "@/app/api/theme/route";
 import { GET as list } from "@/app/api/theme/list/route";
@@ -123,7 +123,6 @@ describe("direct editor actions", () => {
     async (session) => {
       getSession.mockResolvedValue(session);
       await rm(directory, { recursive: true });
-      await expect(loadTheme("atlas")).rejects.toThrow(/required/);
       await expect(saveTheme({ ...atlas, filename: "atlas" })).rejects.toThrow(
         /required/,
       );
@@ -131,7 +130,7 @@ describe("direct editor actions", () => {
     },
   );
   it("allows admin reads, updates and new catalog entries", async () => {
-    expect((await loadTheme("atlas")).name).toBe(atlas.name);
+    expect((await readCatalogTheme("atlas")).name).toBe(atlas.name);
     await saveTheme({ ...atlas, filename: "atlas", name: "Updated" });
     expect((await readCatalogTheme("atlas")).name).toBe("Updated");
     await saveTheme({ ...atlas, filename: "", name: "New" });
@@ -145,7 +144,7 @@ describe("direct editor actions", () => {
   it.each(["../sentinel", "/tmp/sentinel", "atlas.json", "..\\sentinel"])(
     "rejects editor filename %s",
     async (filename) => {
-      await expect(loadTheme(filename)).rejects.toThrow();
+      await expect(readCatalogTheme(filename)).rejects.toThrow();
       expect(await saveTheme({ ...atlas, filename })).toMatchObject({
         ok: false,
         error: { code: "INVALID_THEME" },

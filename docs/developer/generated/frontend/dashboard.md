@@ -41,7 +41,6 @@ Tests are left out.
 - [`components/nav-actions.tsx`](../../../../apps/frontend/src/features/dashboard/components/nav-actions.tsx)
 - [`components/nav-chat-sessions.tsx`](../../../../apps/frontend/src/features/dashboard/components/nav-chat-sessions.tsx)
 - [`components/nav-footer.tsx`](../../../../apps/frontend/src/features/dashboard/components/nav-footer.tsx)
-- [`components/nav-profile-selector.tsx`](../../../../apps/frontend/src/features/dashboard/components/nav-profile-selector.tsx)
 - [`components/theme-check.tsx`](../../../../apps/frontend/src/features/dashboard/components/theme-check.tsx)
 - [`components/update-timezone.tsx`](../../../../apps/frontend/src/features/dashboard/components/update-timezone.tsx)
 - [`components/workspace-navigation-row.tsx`](../../../../apps/frontend/src/features/dashboard/components/workspace-navigation-row.tsx)
