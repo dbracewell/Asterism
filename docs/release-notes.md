@@ -66,6 +66,8 @@ Unreleased into its version and date.
 - The study notes, quizzes and decks lists, and the deck and quiz pages, go
   back a page when deleting leaves the last page empty, instead of showing an
   empty page with no way back.
+- An open chat no longer re-renders for each server heartbeat and each
+  streamed text packet it has already handled.
 - Thumbnails of uploaded and generated images no longer enlarge an image that
   is already smaller than 128 px; it keeps its own size. Existing thumbnails
   don't change.

@@ -181,6 +181,14 @@ describe("renderDiagram", () => {
     await vi.advanceTimersByTimeAsync(MERMAID_RENDER_TIMEOUT_MS + 1);
     await expect(result).resolves.toEqual({ ok: false });
   });
+
+  it("clears the timeout once a diagram is drawn", async () => {
+    vi.useFakeTimers();
+    const result = renderDiagram("flowchart LR\na-->b", light);
+    await vi.advanceTimersByTimeAsync(0);
+    await expect(result).resolves.toMatchObject({ ok: true });
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
 
 it("cannot be reconfigured by callers", () => {
