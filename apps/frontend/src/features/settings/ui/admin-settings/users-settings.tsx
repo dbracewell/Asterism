@@ -23,18 +23,16 @@ import {
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useContext, useDeferredValue, useState } from "react";
 import { errorDetail } from "@/lib/utils";
-import { UserContext } from "@/features/auth/components/user-context";
+import {
+  UserContext,
+  useTimeZone,
+} from "@/features/auth/components/user-context";
 import { userDeletionRequestDismissMutation } from "@/lib/client/@tanstack/react-query.gen";
 import { UserAccountActions } from "./user-account-actions";
 import { formatPlural } from "@/lib/formatters";
+import { formatDate, fromSeconds } from "@/lib/relative-time";
 
 const PAGE_SIZE = 50;
-
-function firstSeen(seconds: number) {
-  return new Date(seconds * 1000).toLocaleDateString(undefined, {
-    dateStyle: "medium",
-  });
-}
 
 function GroupControl({
   user,
@@ -81,13 +79,15 @@ function GroupControl({
 }
 
 function DeletionRequestBadge({ user }: { user: UserSummary }) {
+  const timeZone = useTimeZone();
   const dismiss = useMutation(userDeletionRequestDismissMutation({ client }));
   if (user.deletion_requested_at == null) return null;
   const label = user.name ?? user.email ?? user.id;
   return (
     <span className="flex flex-wrap items-center gap-1">
       <Badge variant="destructive">
-        Asked for deletion {firstSeen(user.deletion_requested_at)}
+        Asked for deletion{" "}
+        {formatDate(fromSeconds(user.deletion_requested_at), timeZone)}
       </Badge>
       <Button
         type="button"
@@ -117,6 +117,7 @@ function Row({
   groups?: Group[];
   isSelf: boolean;
 }) {
+  const timeZone = useTimeZone();
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 border-b py-2 text-sm">
       <span className="grid min-w-0 gap-0.5">
@@ -133,7 +134,7 @@ function Row({
         {user.suspended && <Badge variant="outline">Suspended</Badge>}
         <DeletionRequestBadge user={user} />
         <span className="text-muted-foreground">
-          First seen {firstSeen(user.created_at)}
+          First seen {formatDate(fromSeconds(user.created_at), timeZone)}
         </span>
         {/* Admins can't suspend or delete their own account. */}
         {!isSelf && <UserAccountActions user={user} />}

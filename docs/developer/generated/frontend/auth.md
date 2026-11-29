@@ -13,6 +13,7 @@ Code: [`apps/frontend/src/features/auth/`](../../../../apps/frontend/src/feature
 - [availability](availability.md)
 - [chat](chat.md)
 - [chatgpt](chatgpt.md)
+- [classes](classes.md)
 - [dashboard](dashboard.md)
 - [help](help.md)
 - [memory](memory.md)

@@ -1,15 +1,13 @@
 import type { AiUseLog, LoggedReply, LoggedTurn } from "@/lib/client";
 import { aboutLabel } from "./about-you";
 import { formatPlural } from "@/lib/formatters";
+import { formatDateTime, fromSeconds } from "@/lib/relative-time";
 
 /** How the log states times (Unix seconds); tests pass a fixed formatter. */
 export type TimeFormatter = (seconds: number) => string;
 
 export const defaultTimeFormat: TimeFormatter = (seconds) =>
-  new Date(seconds * 1000).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  formatDateTime(fromSeconds(seconds));
 
 export const EXERCISE_NOTE =
   "Exercise: this answer contained one deliberate error (spot-the-error practice).";

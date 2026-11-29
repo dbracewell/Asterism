@@ -34,6 +34,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { errorDetail } from "@/lib/utils";
+import { modelProviderLabel } from "@/components/settings/model-identity";
 
 const CHAT_MODEL = "chat-model";
 
@@ -232,7 +233,7 @@ function CompactionForm() {
               )}
               {models.map((model) => (
                 <SelectItem key={model.id} value={model.id}>
-                  {model.display_name || model.name} ({model.provider_name})
+                  {modelProviderLabel(model)}
                 </SelectItem>
               ))}
             </SelectContent>

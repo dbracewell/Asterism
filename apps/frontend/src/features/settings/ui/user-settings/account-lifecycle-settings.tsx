@@ -15,7 +15,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { useUser } from "@/features/auth/components/user-context";
+import { useTimeZone, useUser } from "@/features/auth/components/user-context";
 import { SettingsSection } from "@/features/settings/ui/settings-section";
 import { client } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
@@ -25,6 +25,7 @@ import {
   userDeletionRequestWithdrawMutation,
 } from "@/lib/client/@tanstack/react-query.gen";
 import { errorDetail } from "@/lib/utils";
+import { formatDate, fromSeconds } from "@/lib/relative-time";
 
 function SignOutEverywhere() {
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +78,7 @@ function SignOutEverywhere() {
 }
 
 function DeletionRequest() {
+  const timeZone = useTimeZone();
   const request = useQuery(userDeletionRequestGetOptions({ client }));
   const create = useMutation(userDeletionRequestCreateMutation({ client }));
   const withdraw = useMutation(userDeletionRequestWithdrawMutation({ client }));
@@ -89,10 +91,8 @@ function DeletionRequest() {
         <>
           <p className="text-sm">
             You asked for your account to be deleted on{" "}
-            {new Date(requestedAt * 1000).toLocaleDateString(undefined, {
-              dateStyle: "medium",
-            })}
-            . An administrator will decide; until then nothing changes.
+            {formatDate(fromSeconds(requestedAt), timeZone)}. An administrator
+            will decide; until then nothing changes.
           </p>
           <Button
             type="button"

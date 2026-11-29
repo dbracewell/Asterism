@@ -37,6 +37,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useState, type RefObject } from "react";
+import { formatDateTime } from "@/lib/relative-time";
+import { useTimeZone } from "@/features/auth/components/user-context";
 
 export const LABELS: Record<
   ClaimLabel,
@@ -126,10 +128,12 @@ export function VerificationPanel({
   verification: MessageVerification;
   answerRef: RefObject<HTMLElement | null>;
 }) {
+  const timeZone = useTimeZone();
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(true);
   const contentId = useId();
-  const when = new Date(verification.created_at).toLocaleString();
+  // created_at is in milliseconds.
+  const when = formatDateTime(new Date(verification.created_at), timeZone);
 
   // Visual highlights only; the list below carries every label as text.
   useEffect(() => {

@@ -27,6 +27,8 @@ import { useMutation } from "@tanstack/react-query";
 import { ArrowUpRightIcon, SplitIcon } from "lucide-react";
 import { useState } from "react";
 import { errorDetail } from "@/lib/utils";
+import { formatDateTime } from "@/lib/relative-time";
+import { useTimeZone } from "@/features/auth/components/user-context";
 
 /** What a disagreement pass compares: a comparison's columns or a step's agents. */
 export type DisagreementTarget =
@@ -189,6 +191,7 @@ export function DisagreementsPanel({
   stale?: boolean;
   onShowSource: (source: DisagreementSource) => void;
 }) {
+  const timeZone = useTimeZone();
   const sources = new Map(summary.sources.map((s) => [s.key, s]));
   const count = summary.disagreements.length;
   const { usage } = summary;
@@ -207,8 +210,9 @@ export function DisagreementsPanel({
       </header>
       <p className="text-muted-foreground text-meta">
         Compared {summary.sources.map((s) => s.label).join(", ")} with{" "}
-        {summary.model_name} on {new Date(summary.created_at).toLocaleString()}.
-        This does not say which is correct.{" "}
+        {summary.model_name} on{" "}
+        {formatDateTime(new Date(summary.created_at), timeZone)}. This does not
+        say which is correct.{" "}
         {[
           (usage.input_tokens ?? 0) + (usage.output_tokens ?? 0) > 0 &&
             `${formatTokenFlow(usage.input_tokens ?? 0, usage.output_tokens ?? 0)} tokens`,

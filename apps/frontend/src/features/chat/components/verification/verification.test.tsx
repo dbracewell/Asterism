@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({ models: vi.fn(), verify: vi.fn() }));
 vi.mock("@/lib/api", () => ({ client: {} }));
 vi.mock("@/features/auth/components/user-context", () => ({
   useUser: () => ({ settings: { default_model_id: "m2" } }),
+  useTimeZone: () => undefined,
 }));
 vi.mock("@/components/settings/model-selector", () => ({
   ModelSelector: ({

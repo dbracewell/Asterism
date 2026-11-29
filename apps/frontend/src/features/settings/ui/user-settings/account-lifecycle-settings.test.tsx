@@ -17,6 +17,7 @@ vi.mock("@/lib/auth-client", () => ({
 }));
 vi.mock("@/features/auth/components/user-context", () => ({
   useUser: () => ({ role: mocks.role.current }),
+  useTimeZone: () => undefined,
 }));
 vi.mock("@/lib/client/@tanstack/react-query.gen", () => ({
   userDeletionRequestGetOptions: () => ({

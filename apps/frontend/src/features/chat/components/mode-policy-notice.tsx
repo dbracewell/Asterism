@@ -36,6 +36,7 @@ import {
   DelayedConfirmAction,
   LOCK_OVERRIDE_DELAY_SECONDS,
 } from "./delayed-confirm-action";
+import { formatList } from "@/lib/formatters";
 
 type PolicyLike = ModePolicy | null | undefined;
 
@@ -77,9 +78,7 @@ export function useNewChatModePolicy(projectId: string | null | undefined) {
 }
 
 function orList(items: string[]) {
-  return items.length > 1
-    ? `${items.slice(0, -1).join(", ")} or ${items[items.length - 1]}`
-    : (items[0] ?? "no");
+  return items.length ? formatList(items, "disjunction") : "no";
 }
 
 function useCourseLine(course: ModePolicySource | null) {

@@ -28,6 +28,13 @@ export const modelLabel = (model: {
   display_name?: string | null;
 }) => model.display_name ?? model.name;
 
+/** "Display name (Provider)", the label for a chosen model. */
+export const modelProviderLabel = (model: {
+  name: string;
+  display_name?: string | null;
+  provider_name: string;
+}) => `${modelLabel(model)} (${model.provider_name})`;
+
 type CapabilityModel = {
   supports_tools?: boolean | null;
   supports_vision?: boolean | null;

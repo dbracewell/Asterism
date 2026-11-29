@@ -1,3 +1,4 @@
+import { formatWait } from "@/lib/relative-time";
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -16,12 +17,11 @@ export function formatInterval(seconds: number) {
 /** The same wait in words for screen readers, such as "in 10 minutes". */
 export function describeInterval(seconds: number) {
   const value = Math.max(0, seconds);
-  const unit = (count: number, word: string) =>
-    `in ${count} ${word}${count === 1 ? "" : "s"}`;
   if (value < HOUR)
-    return unit(Math.max(1, Math.round(value / MINUTE)), "minute");
-  if (value < DAY) return unit(Math.round(value / HOUR), "hour");
-  if (value < 30 * DAY) return unit(Math.round(value / DAY), "day");
-  if (value < 365 * DAY) return unit(Math.round(value / (30 * DAY)), "month");
-  return unit(Math.round(value / (365 * DAY)), "year");
+    return formatWait(Math.max(1, Math.round(value / MINUTE)), "minute");
+  if (value < DAY) return formatWait(Math.round(value / HOUR), "hour");
+  if (value < 30 * DAY) return formatWait(Math.round(value / DAY), "day");
+  if (value < 365 * DAY)
+    return formatWait(Math.round(value / (30 * DAY)), "month");
+  return formatWait(Math.round(value / (365 * DAY)), "year");
 }

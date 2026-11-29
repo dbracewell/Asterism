@@ -31,13 +31,15 @@ import { useState } from "react";
 import { CardCitations } from "./card-citations";
 import { NOTE_TITLE_MAX } from "./save-note";
 import { errorDetail } from "@/lib/utils";
+import { formatDate, fromSeconds } from "@/lib/relative-time";
+import { useTimeZone } from "@/features/auth/components/user-context";
 
 export const NOTE_BODY_MAX = 100_000;
 
-export function noteDescription(note: StudyNoteSummary) {
+export function noteDescription(note: StudyNoteSummary, timeZone?: string) {
   const kind = note.kind === "summary" ? "Summary" : "Study guide";
   const by = note.model_name ? ` · written by ${note.model_name}` : "";
-  return `${kind}${by} · updated ${new Date(note.updated_at * 1000).toLocaleDateString()}`;
+  return `${kind}${by} · updated ${formatDate(fromSeconds(note.updated_at), timeZone)}`;
 }
 
 export function NotePage({
@@ -47,6 +49,7 @@ export function NotePage({
   projectId: string;
   noteId: string;
 }) {
+  const timeZone = useTimeZone();
   const router = useRouter();
   const path = { project_id: projectId, note_id: noteId };
   const note = useQuery({
@@ -85,7 +88,7 @@ export function NotePage({
         <>
           <PageHeader
             title={note.data.title}
-            description={noteDescription(note.data)}
+            description={noteDescription(note.data, timeZone)}
             actions={
               <>
                 <Button variant="outline" onClick={() => setEditing(true)}>

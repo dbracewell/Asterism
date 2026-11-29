@@ -11,10 +11,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { noteDescription } from "./note-page";
 import { HelpHeading } from "@/features/help/components/help-heading";
+import { useTimeZone } from "@/features/auth/components/user-context";
 
 const PAGE_SIZE = 20;
 
 export function ProjectStudyNotes({ projectId }: { projectId: string }) {
+  const timeZone = useTimeZone();
   const [page, setPage] = useState(1);
   const notes = useQuery({
     ...studyNoteGetManyOptions({
@@ -86,7 +88,7 @@ export function ProjectStudyNotes({ projectId }: { projectId: string }) {
                     {note.title}
                   </Link>
                   <span className="text-muted-foreground shrink-0 text-sm">
-                    {noteDescription(note)}
+                    {noteDescription(note, timeZone)}
                   </span>
                 </li>
               ))}

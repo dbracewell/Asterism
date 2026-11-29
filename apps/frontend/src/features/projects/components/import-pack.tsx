@@ -21,7 +21,6 @@ import { client } from "@/lib/api";
 import type {
   PackImportRequest,
   PackImportResult,
-  PackModelOption,
   PackReview,
   PackSubAgentReview,
 } from "@/lib/client";
@@ -37,6 +36,7 @@ import { type ChangeEvent, type ReactNode, useId, useState } from "react";
 import { HelpTopic } from "@/features/help/components/help-topic";
 import { errorDetail } from "@/lib/utils";
 import { formatNumber, formatPlural } from "@/lib/formatters";
+import { modelProviderLabel } from "@/components/settings/model-identity";
 
 // Mirrors the pack format limit (ADR-0051).
 const MAX_PACK_BYTES = 1_048_576;
@@ -181,7 +181,7 @@ function ModelPicker({
             <SelectGroup>
               {agent.model_options.map((option) => (
                 <SelectItem key={option.id} value={option.id}>
-                  {modelLabel(option)}
+                  {modelProviderLabel(option)}
                 </SelectItem>
               ))}
             </SelectGroup>
@@ -197,10 +197,6 @@ function ModelPicker({
       )}
     </Field>
   );
-}
-
-function modelLabel(option: PackModelOption) {
-  return `${option.name} (${option.provider_name})`;
 }
 
 function ToolApprovals({

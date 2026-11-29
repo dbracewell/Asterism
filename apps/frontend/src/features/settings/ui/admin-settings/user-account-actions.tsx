@@ -39,6 +39,8 @@ import {
   type LifecycleResult,
 } from "@/features/auth/server/account-lifecycle";
 import type { UserSummary } from "@/lib/client";
+import { useTimeZone } from "@/features/auth/components/user-context";
+import { formatTime } from "@/lib/relative-time";
 
 type Confirming = "suspend" | "delete" | null;
 
@@ -48,15 +50,9 @@ async function settle(result: Promise<LifecycleResult>) {
   if (!outcome.ok) throw new Error(outcome.error);
 }
 
-function expiry(iso: string) {
-  return new Date(iso).toLocaleTimeString(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
-
 /** Suspend, reactivate, reset and delete one account (US-86.2). */
 export function UserAccountActions({ user }: { user: UserSummary }) {
+  const timeZone = useTimeZone();
   const label = user.name ?? user.email ?? user.id;
   const [confirming, setConfirming] = useState<Confirming>(null);
   const [link, setLink] = useState<{ url: string; expiresAt: string } | null>(
@@ -212,8 +208,9 @@ export function UserAccountActions({ user }: { user: UserSummary }) {
             <DialogTitle>Password reset link for {label}</DialogTitle>
             <DialogDescription>
               Send this link to them yourself. It works once, until{" "}
-              {link && expiry(link.expiresAt)}, and signs them out everywhere.
-              It isn&apos;t shown again; create a new one if it&apos;s lost.
+              {link && formatTime(new Date(link.expiresAt), timeZone)}, and
+              signs them out everywhere. It isn&apos;t shown again; create a new
+              one if it&apos;s lost.
             </DialogDescription>
           </DialogHeader>
           <Input

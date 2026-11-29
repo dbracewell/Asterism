@@ -3,6 +3,7 @@ import {
   formatBytes,
   formatCost,
   formatGigabytes,
+  formatList,
   formatNumber,
   formatPercent,
   formatPlural,
@@ -77,5 +78,13 @@ describe("truncate", () => {
     const cut = truncate("a long sentence that keeps going", 10);
     expect(cut).toBe("a long se…");
     expect(cut.length).toBeLessThanOrEqual(10);
+  });
+});
+
+describe("lists", () => {
+  it("joins with and, or or", () => {
+    expect(formatList(["A"])).toBe("A");
+    expect(formatList(["A", "B", "C"])).toBe("A, B, and C");
+    expect(formatList(["A", "B"], "disjunction")).toBe("A or B");
   });
 });

@@ -37,6 +37,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/api", () => ({ client: {} }));
 vi.mock("@/features/auth/components/user-context", () => ({
   useUser: () => ({ id: "owner" }),
+  useTimeZone: () => undefined,
 }));
 vi.mock("@/lib/client/@tanstack/react-query.gen", () => ({
   projectGetManyOptions: ({ query }: { query: object }) => ({

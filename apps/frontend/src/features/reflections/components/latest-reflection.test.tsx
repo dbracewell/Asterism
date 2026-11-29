@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({ list: vi.fn() }));
 vi.mock("@/lib/api", () => ({ client: {} }));
 vi.mock("@/features/auth/components/user-context", () => ({
   useUser: () => ({ id: "owner" }),
+  useTimeZone: () => undefined,
 }));
 vi.mock("@/lib/client/@tanstack/react-query.gen", () => ({
   reflectionGetManyOptions: ({ query }: { query: object }) => ({

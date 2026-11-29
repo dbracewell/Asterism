@@ -2,7 +2,7 @@
 
 # Frontend feature: usage
 
-Code: [`apps/frontend/src/features/usage/`](../../../../apps/frontend/src/features/usage). Shared folders it imports: none. Part of: [Usage and budgets](../features.md#usage-and-budgets). Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/usage/`](../../../../apps/frontend/src/features/usage). Shared folders it imports: `lib`. Part of: [Usage and budgets](../features.md#usage-and-budgets). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 

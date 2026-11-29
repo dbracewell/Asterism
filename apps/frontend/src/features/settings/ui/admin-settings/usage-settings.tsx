@@ -24,7 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { SettingsSection } from "@/features/settings/ui/settings-section";
-import { dayInZone } from "@/features/usage/format";
+import { dayInZone } from "@/lib/relative-time";
 import { useSetupDraft } from "@/features/setup/setup-draft";
 import { client } from "@/lib/api";
 import type { UsageReport, UsageUserRow } from "@/lib/client";

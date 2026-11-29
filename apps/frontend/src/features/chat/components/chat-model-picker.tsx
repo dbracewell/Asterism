@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { ComposerNotice } from "./composer-notice";
 import { aboutLabel, aboutRevision } from "../lib/about-you";
 import { errorDetail } from "@/lib/utils";
+import { modelProviderLabel } from "@/components/settings/model-identity";
 
 /**
  * The composer's model chip. Capabilities show in the list; status notices
@@ -139,7 +140,7 @@ export function ExistingChatModelPicker({
         value={info.selected_model_id ?? ""}
         savedLabel={
           info.selected_model
-            ? `${info.selected_model.name} (${info.selected_model.provider_name})`
+            ? modelProviderLabel(info.selected_model)
             : undefined
         }
         disabled={

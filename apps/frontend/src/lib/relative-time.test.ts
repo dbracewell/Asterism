@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  dayInZone,
+  daysBetween,
+  formatCalendarDate,
+  formatDate,
+  formatDateTime,
   formatFullTimestamp,
+  formatRelativeDays,
   formatRelativeTime,
+  formatTime,
+  formatWait,
+  fromSeconds,
   resolveTimeZone,
 } from "./relative-time";
 
@@ -65,5 +74,55 @@ describe("formatFullTimestamp", () => {
     expect(formatFullTimestamp(now, "Asia/Tokyo", "en-US")).toBe(
       "Wednesday, October 28, 2026 at 12:00:00 AM GMT+9",
     );
+  });
+});
+
+describe("dates in the person's time zone", () => {
+  // 03:30 UTC on Nov 30 is still Nov 29 in New York.
+  const late = new Date("2026-11-30T03:30:00Z");
+
+  it("formats dates and times with the app locale and the given zone", () => {
+    expect(formatDate(late, "UTC")).toBe("Nov 30, 2026");
+    expect(formatDate(late, "America/New_York")).toBe("Nov 29, 2026");
+    expect(formatDateTime(late, "America/New_York")).toBe(
+      "Nov 29, 2026, 10:30 PM",
+    );
+    expect(formatTime(late, "UTC")).toBe("3:30 AM");
+  });
+
+  it("falls back to UTC for an unknown stored zone", () => {
+    expect(formatDate(late, "Not/AZone")).toBe("Nov 30, 2026");
+  });
+
+  it("says so instead of throwing on an invalid date", () => {
+    expect(formatDate(fromSeconds(Number.NaN), "UTC")).toBe("unknown date");
+  });
+
+  it("formats a calendar date without shifting it", () => {
+    expect(formatCalendarDate("2026-03-01")).toBe("Mar 1, 2026");
+  });
+});
+
+describe("day arithmetic", () => {
+  it("counts days between calendar dates", () => {
+    expect(daysBetween("2026-02-27", "2026-03-02")).toBe(3);
+    expect(daysBetween("2026-03-02", "2026-02-27")).toBe(-3);
+    expect(daysBetween("2026-03-02", "nope")).toBeNaN();
+  });
+
+  it("uses the zone's calendar for day boundaries", () => {
+    expect(
+      dayInZone(new Date("2026-11-30T03:30:00Z"), "America/New_York"),
+    ).toBe("2026-11-29");
+  });
+
+  it("words relative days and waits", () => {
+    expect(formatRelativeDays(0)).toBe("today");
+    expect(formatRelativeDays(1)).toBe("tomorrow");
+    expect(formatRelativeDays(-1)).toBe("yesterday");
+    expect(formatRelativeDays(5)).toBe("in 5 days");
+    expect(formatRelativeDays(-4)).toBe("4 days ago");
+    expect(formatWait(1, "minute")).toBe("in 1 minute");
+    expect(formatWait(3, "day")).toBe("in 3 days");
   });
 });

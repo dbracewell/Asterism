@@ -12,17 +12,14 @@ import {
 } from "@/lib/client/@tanstack/react-query.gen";
 import { formatBytes } from "@/lib/formatters";
 import { errorDetail } from "@/lib/utils";
+import { useTimeZone } from "@/features/auth/components/user-context";
+import { formatDate, fromSeconds } from "@/lib/relative-time";
 
 const POLL_MS = 3_000;
 
-function day(seconds: number) {
-  return new Date(seconds * 1000).toLocaleDateString(undefined, {
-    dateStyle: "medium",
-  });
-}
-
 /** Download my data: one archive of everything this account holds (US-86.8). */
 export function DownloadMyData() {
+  const timeZone = useTimeZone();
   const state = useQuery({
     ...dataExportGetOptions({ client }),
     refetchInterval: (query) => {
@@ -59,7 +56,7 @@ export function DownloadMyData() {
             {current.size_bytes != null &&
               ` (${formatBytes(current.size_bytes)})`}
             {current.expires_at != null &&
-              `. It is deleted after ${day(current.expires_at)}`}
+              `. It is deleted after ${formatDate(fromSeconds(current.expires_at), timeZone)}`}
             .
           </p>
         )}

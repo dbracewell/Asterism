@@ -26,6 +26,7 @@ vi.mock("@/lib/api", () => ({ client: {} }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock("@/features/auth/components/user-context", () => ({
   useUser: () => ({ settings: { default_model_id: "m2" } }),
+  useTimeZone: () => undefined,
 }));
 vi.mock("@/components/markdown-viewer", () => ({
   default: ({ content }: { content: string }) => (

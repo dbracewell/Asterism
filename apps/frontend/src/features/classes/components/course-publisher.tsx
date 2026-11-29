@@ -22,15 +22,12 @@ import { useId, useState } from "react";
 import { HelpHeading } from "@/features/help/components/help-heading";
 import { errorDetail } from "@/lib/utils";
 import { formatPlural } from "@/lib/formatters";
-
-function formatDate(seconds: number) {
-  return new Date(seconds * 1000).toLocaleDateString(undefined, {
-    dateStyle: "medium",
-  });
-}
+import { useTimeZone } from "@/features/auth/components/user-context";
+import { formatDate, fromSeconds } from "@/lib/relative-time";
 
 /** Publish one of the educator's projects as the class course (US-60.3). */
 export function CoursePublisher({ classId }: { classId: string }) {
+  const timeZone = useTimeZone();
   const projectId = useId();
   const noteId = useId();
   const [project, setProject] = useState("");
@@ -143,7 +140,7 @@ export function CoursePublisher({ classId }: { classId: string }) {
               <p className="font-medium">
                 Version {version.number}{" "}
                 <span className="text-muted-foreground font-normal">
-                  {formatDate(version.created_at)}
+                  {formatDate(fromSeconds(version.created_at), timeZone)}
                 </span>
               </p>
               {version.note && <p className="wrap-anywhere">{version.note}</p>}
