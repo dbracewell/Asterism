@@ -2,7 +2,7 @@
 
 # Frontend feature: guide
 
-Code: [`apps/frontend/src/features/guide/`](../../../../apps/frontend/src/features/guide). Shared folders it imports: none. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/guide/`](../../../../apps/frontend/src/features/guide). Shared folders it imports: none. Part of: [Help and the user guide](../features.md#help-and-the-user-guide). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
@@ -32,3 +32,7 @@ Tests are left out.
 ### `server/`
 
 - [`server/guide-files.ts`](../../../../apps/frontend/src/features/guide/server/guide-files.ts)
+
+## API calls
+
+This feature calls no backend operation through the generated client.

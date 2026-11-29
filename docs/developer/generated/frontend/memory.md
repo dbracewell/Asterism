@@ -2,7 +2,7 @@
 
 # Frontend feature: memory
 
-Code: [`apps/frontend/src/features/memory/`](../../../../apps/frontend/src/features/memory). Shared folders it imports: `components`, `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/memory/`](../../../../apps/frontend/src/features/memory). Shared folders it imports: `components`, `lib`. Part of: [Long term memory](../features.md#long-term-memory). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
@@ -36,3 +36,20 @@ Tests are left out.
 - [`components/memory-proposal-card.tsx`](../../../../apps/frontend/src/features/memory/components/memory-proposal-card.tsx)
 - [`components/memory-sections.tsx`](../../../../apps/frontend/src/features/memory/components/memory-sections.tsx)
 - [`components/used-memories.tsx`](../../../../apps/frontend/src/features/memory/components/used-memories.tsx)
+
+## API calls
+
+The 10 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| DELETE | `/users/me/memories/` | `memoryDeleteAll` | signed in | [memory](../backend/memory.md) |
+| GET | `/users/me/memories/` | `memoryGetMany` | signed in | [memory](../backend/memory.md) |
+| POST | `/users/me/memories/` | `memoryCreate` | signed in | [memory](../backend/memory.md) |
+| GET | `/users/me/memories/availability` | `memoryAvailability` | signed in | [memory](../backend/memory.md) |
+| DELETE | `/users/me/memories/{memory_id}` | `memoryDelete` | signed in | [memory](../backend/memory.md) |
+| GET | `/users/me/memories/{memory_id}` | `memoryGetOne` | signed in | [memory](../backend/memory.md) |
+| PUT | `/users/me/memories/{memory_id}` | `memoryUpdate` | signed in | [memory](../backend/memory.md) |
+| GET | `/users/me/memory-proposals/{proposal_id}` | `memoryProposalGetOne` | signed in | [memory](../backend/memory.md) |
+| POST | `/users/me/memory-proposals/{proposal_id}/dismiss` | `memoryProposalDismiss` | signed in | [memory](../backend/memory.md) |
+| POST | `/users/me/memory-proposals/{proposal_id}/save` | `memoryProposalSave` | signed in | [memory](../backend/memory.md) |

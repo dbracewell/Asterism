@@ -4,7 +4,7 @@
 
 Classes: educator-run groups that students join with a code (EPIC-60).
 
-Code: [`apps/backend/asterism/domains/classes/`](../../../../apps/backend/asterism/domains/classes). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/classes/`](../../../../apps/backend/asterism/domains/classes). Shared layers it imports: `core`, `db`, `common`. Part of: [Classes and courses](../features.md#classes-and-courses). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -53,7 +53,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 4 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+This domain owns 4 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
 
 ```mermaid
 erDiagram
@@ -111,3 +111,34 @@ erDiagram
 | `class_members` | [`ClassMemberModel`](../../../../apps/backend/asterism/domains/classes/models.py) |
 | `classes` | [`ClassModel`](../../../../apps/backend/asterism/domains/classes/models.py) |
 | `educator_requests` | [`EducatorRequestModel`](../../../../apps/backend/asterism/domains/classes/models.py) |
+
+## API
+
+The 24 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| POST | `/class-invites/check` | `classInviteCheck` | own check | — |
+| POST | `/class-invites/redeem` | `classInviteRedeem` | own check | — |
+| GET | `/classes` | `classGetMany` | signed in | [classes](../frontend/classes.md) |
+| POST | `/classes` | `classCreate` | signed in | [classes](../frontend/classes.md) |
+| POST | `/classes/join` | `classJoin` | signed in | [classes](../frontend/classes.md) |
+| GET | `/classes/joined` | `classJoinedGetMany` | signed in | [classes](../frontend/classes.md) |
+| DELETE | `/classes/joined/{class_id}` | `classLeave` | signed in | [classes](../frontend/classes.md) |
+| PUT | `/classes/joined/{class_id}/insights-consent` | `classInsightsConsentUpdate` | signed in | [classes](../frontend/classes.md) |
+| DELETE | `/classes/{class_id}` | `classDelete` | signed in | [classes](../frontend/classes.md) |
+| GET | `/classes/{class_id}` | `classGetOne` | signed in | [classes](../frontend/classes.md) |
+| PATCH | `/classes/{class_id}` | `classUpdate` | signed in | [classes](../frontend/classes.md) |
+| GET | `/classes/{class_id}/invites` | `classInviteGetMany` | signed in | [classes](../frontend/classes.md) |
+| POST | `/classes/{class_id}/invites` | `classInviteCreate` | signed in | [classes](../frontend/classes.md) |
+| DELETE | `/classes/{class_id}/invites/{invite_id}` | `classInviteRevoke` | signed in | [classes](../frontend/classes.md) |
+| POST | `/classes/{class_id}/join-code` | `classJoinCodeRotate` | signed in | [classes](../frontend/classes.md) |
+| GET | `/classes/{class_id}/members` | `classMemberGetMany` | signed in | [classes](../frontend/classes.md) |
+| DELETE | `/classes/{class_id}/members/{student_id}` | `classMemberRemove` | signed in | [classes](../frontend/classes.md) |
+| DELETE | `/classes/{class_id}/members/{student_id}/removal` | `classMemberAllowBack` | signed in | [classes](../frontend/classes.md) |
+| PUT | `/classes/{class_id}/mode-policy` | `classModePolicyUpdate` | signed in | [classes](../frontend/classes.md) |
+| GET | `/educator-access` | `educatorAccessGet` | signed in | [classes](../frontend/classes.md) |
+| POST | `/educator-access` | `educatorAccessRequest` | signed in | [classes](../frontend/classes.md) |
+| GET | `/educator-access/requests` | `educatorRequestGetMany` | admin | [settings](../frontend/settings.md) |
+| DELETE | `/educator-access/requests/{user_id}` | `educatorRequestDelete` | admin | [settings](../frontend/settings.md) |
+| POST | `/educator-access/requests/{user_id}/approve` | `educatorRequestApprove` | admin | [settings](../frontend/settings.md) |

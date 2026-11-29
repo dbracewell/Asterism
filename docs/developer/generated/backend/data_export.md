@@ -4,7 +4,7 @@
 
 Download my data (US-86.8, ADR-0076): one archive of everything a person owns.
 
-Code: [`apps/backend/asterism/domains/data_export/`](../../../../apps/backend/asterism/domains/data_export). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/data_export/`](../../../../apps/backend/asterism/domains/data_export). Shared layers it imports: `core`, `db`, `common`. Part of: [Data export and backup](../features.md#data-export-and-backup). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -70,7 +70,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
 
 ```mermaid
 erDiagram
@@ -90,3 +90,14 @@ erDiagram
 | Table | Model |
 | --- | --- |
 | `data_exports` | [`DataExportModel`](../../../../apps/backend/asterism/domains/data_export/models.py) |
+
+## API
+
+The 4 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/data-export` | `dataExportGet` | signed in | [settings](../frontend/settings.md) |
+| POST | `/data-export` | `dataExportCreate` | signed in | [settings](../frontend/settings.md) |
+| POST | `/data-export/link` | `dataExportLinkCreate` | signed in | [settings](../frontend/settings.md) |
+| GET | `/data-export/{export_id}/archive` | `dataExportDownload` | own check | — |

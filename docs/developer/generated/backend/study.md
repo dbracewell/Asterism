@@ -4,7 +4,7 @@
 
 Study: decks, cards, quizzes, notes and study guides drawn from project sources, spaced review and mastery, and class insights (ADR-0056, ADR-0080).
 
-Code: [`apps/backend/asterism/domains/study/`](../../../../apps/backend/asterism/domains/study). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/study/`](../../../../apps/backend/asterism/domains/study). Shared layers it imports: `core`, `db`, `common`. Part of: [Study tools](../features.md#study-tools). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -97,7 +97,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 9 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chat_executions` ([chat](chat.md)), `chats` ([chat](chat.md)), `messages` ([chat](chat.md)), `projects` ([projects](projects.md)), `users` ([user](user.md)).
+This domain owns 9 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chat_executions` ([chat](chat.md)), `chats` ([chat](chat.md)), `messages` ([chat](chat.md)), `projects` ([projects](projects.md)), `users` ([user](user.md)).
 
 ```mermaid
 erDiagram
@@ -262,3 +262,47 @@ erDiagram
 | `study_quiz_questions` | [`StudyQuizQuestionModel`](../../../../apps/backend/asterism/domains/study/models.py) |
 | `study_quizzes` | [`StudyQuizModel`](../../../../apps/backend/asterism/domains/study/models.py) |
 | `study_review_logs` | [`StudyReviewLogModel`](../../../../apps/backend/asterism/domains/study/models.py) |
+
+## API
+
+The 37 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/projects/{project_id}/study/decks` | `studyDeckGetMany` | signed in | [study](../frontend/study.md) |
+| POST | `/projects/{project_id}/study/decks` | `studyDeckCreate` | signed in | [study](../frontend/study.md) |
+| DELETE | `/projects/{project_id}/study/decks/{deck_id}` | `studyDeckDelete` | signed in | [study](../frontend/study.md) |
+| GET | `/projects/{project_id}/study/decks/{deck_id}` | `studyDeckGetOne` | signed in | [study](../frontend/study.md) |
+| PATCH | `/projects/{project_id}/study/decks/{deck_id}` | `studyDeckUpdate` | signed in | [study](../frontend/study.md) |
+| POST | `/projects/{project_id}/study/decks/{deck_id}/card-drafts` | `studyCardDraftGenerate` | signed in | [study](../frontend/study.md) |
+| GET | `/projects/{project_id}/study/decks/{deck_id}/cards` | `studyCardGetMany` | signed in | [study](../frontend/study.md) |
+| POST | `/projects/{project_id}/study/decks/{deck_id}/cards` | `studyCardCreate` | signed in | [study](../frontend/study.md) |
+| DELETE | `/projects/{project_id}/study/decks/{deck_id}/cards/{card_id}` | `studyCardDelete` | signed in | [study](../frontend/study.md) |
+| GET | `/projects/{project_id}/study/decks/{deck_id}/cards/{card_id}` | `studyCardGetOne` | signed in | — |
+| PATCH | `/projects/{project_id}/study/decks/{deck_id}/cards/{card_id}` | `studyCardUpdate` | signed in | [study](../frontend/study.md) |
+| POST | `/projects/{project_id}/study/decks/{deck_id}/cards/{card_id}/reviews` | `studyCardReview` | signed in | [study](../frontend/study.md) |
+| GET | `/projects/{project_id}/study/decks/{deck_id}/review` | `studyReviewQueueGet` | signed in | [study](../frontend/study.md) |
+| GET | `/projects/{project_id}/study/notes` | `studyNoteGetMany` | signed in | [study](../frontend/study.md) |
+| POST | `/projects/{project_id}/study/notes` | `studyNoteCreate` | signed in | [study](../frontend/study.md) |
+| DELETE | `/projects/{project_id}/study/notes/{note_id}` | `studyNoteDelete` | signed in | [study](../frontend/study.md) |
+| GET | `/projects/{project_id}/study/notes/{note_id}` | `studyNoteGetOne` | signed in | [study](../frontend/study.md) |
+| PATCH | `/projects/{project_id}/study/notes/{note_id}` | `studyNoteUpdate` | signed in | [study](../frontend/study.md) |
+| POST | `/projects/{project_id}/study/practice` | `studyPracticeCreate` | signed in | [study](../frontend/study.md) |
+| GET | `/projects/{project_id}/study/progress` | `studyProgressGet` | signed in | [study](../frontend/study.md) |
+| GET | `/projects/{project_id}/study/quizzes` | `studyQuizGetMany` | signed in | [study](../frontend/study.md) |
+| POST | `/projects/{project_id}/study/quizzes` | `studyQuizGenerate` | signed in | [study](../frontend/study.md) |
+| DELETE | `/projects/{project_id}/study/quizzes/{quiz_id}` | `studyQuizDelete` | signed in | [study](../frontend/study.md) |
+| GET | `/projects/{project_id}/study/quizzes/{quiz_id}` | `studyQuizGetOne` | signed in | [study](../frontend/study.md) |
+| PATCH | `/projects/{project_id}/study/quizzes/{quiz_id}` | `studyQuizUpdate` | signed in | [study](../frontend/study.md) |
+| GET | `/projects/{project_id}/study/quizzes/{quiz_id}/attempts` | `studyQuizAttemptGetMany` | signed in | [study](../frontend/study.md) |
+| POST | `/projects/{project_id}/study/quizzes/{quiz_id}/attempts` | `studyQuizAttemptSubmit` | signed in | [study](../frontend/study.md) |
+| GET | `/projects/{project_id}/study/quizzes/{quiz_id}/attempts/{attempt_id}` | `studyQuizAttemptGetOne` | signed in | [study](../frontend/study.md) |
+| POST | `/projects/{project_id}/study/study-guides` | `studyGuideGenerate` | signed in | [study](../frontend/study.md) |
+| POST | `/projects/{project_id}/study/summaries` | `studySummaryGenerate` | signed in | [study](../frontend/study.md) |
+| GET | `/projects/{project_id}/study/summary` | `studyProjectSummaryGet` | signed in | [study](../frontend/study.md) |
+| POST | `/projects/{project_id}/study/unclear-cards` | `studyUnclearCardCreate` | signed in | [study](../frontend/study.md) |
+| GET | `/settings/app/study-chat` | `studyChatPolicyGet` | admin | [settings](../frontend/settings.md) |
+| PUT | `/settings/app/study-chat` | `studyChatPolicyUpdate` | admin | [settings](../frontend/settings.md) |
+| GET | `/study/proposals/{proposal_id}` | `studyProposalGetOne` | signed in | [study](../frontend/study.md) |
+| POST | `/study/proposals/{proposal_id}/dismiss` | `studyProposalDismiss` | signed in | [study](../frontend/study.md) |
+| POST | `/study/proposals/{proposal_id}/save` | `studyProposalSave` | signed in | [study](../frontend/study.md) |

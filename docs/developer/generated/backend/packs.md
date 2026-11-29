@@ -4,7 +4,7 @@
 
 Shareable team packs: a versioned, inert file format (EPIC-59, ADR-0051).
 
-Code: [`apps/backend/asterism/domains/packs/`](../../../../apps/backend/asterism/domains/packs). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/packs/`](../../../../apps/backend/asterism/domains/packs). Shared layers it imports: `core`, `db`, `common`. Part of: [Team packs](../features.md#team-packs). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -55,7 +55,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 2 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+This domain owns 2 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
 
 ```mermaid
 erDiagram
@@ -83,3 +83,14 @@ erDiagram
 | --- | --- |
 | `pack_import_items` | [`PackImportItemModel`](../../../../apps/backend/asterism/domains/packs/models.py) |
 | `pack_imports` | [`PackImportModel`](../../../../apps/backend/asterism/domains/packs/models.py) |
+
+## API
+
+The 4 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| POST | `/projects/{project_id}/pack-export` | `projectPackExport` | signed in | [projects](../frontend/projects.md) |
+| POST | `/team-packs/import` | `teamPackImport` | signed in | [projects](../frontend/projects.md) |
+| POST | `/team-packs/review` | `teamPackReview` | signed in | [projects](../frontend/projects.md) |
+| GET | `/team-packs/starters` | `teamPackStarterGetMany` | signed in | [projects](../frontend/projects.md) |

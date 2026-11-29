@@ -4,7 +4,7 @@
 
 Components: the registry of pluggable providers (search, image generation, captioning and others), their admin settings and their connection tests.
 
-Code: [`apps/backend/asterism/domains/components/`](../../../../apps/backend/asterism/domains/components). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/components/`](../../../../apps/backend/asterism/domains/components). Shared layers it imports: `core`, `db`, `common`. Part of: [Tools and components](../features.md#tools-and-components). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -53,3 +53,12 @@ flowchart LR
 ## Data model
 
 This domain owns no tables.
+
+## API
+
+The 2 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/components/by_type/{component_type}` | `componentsByType` | signed in | [settings](../frontend/settings.md) |
+| POST | `/components/{component_type}/{name}/test` | `componentsTest` | admin | [settings](../frontend/settings.md) |

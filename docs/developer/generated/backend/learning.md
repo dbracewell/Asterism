@@ -4,7 +4,7 @@
 
 Learning modes: the catalog of response modes, rubric replies, and the evaluation suites that score them.
 
-Code: [`apps/backend/asterism/domains/learning/`](../../../../apps/backend/asterism/domains/learning). Shared layers it imports: `core`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/learning/`](../../../../apps/backend/asterism/domains/learning). Shared layers it imports: `core`. Part of: [Learning modes](../features.md#learning-modes). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -43,3 +43,11 @@ flowchart LR
 ## Data model
 
 This domain owns no tables.
+
+## API
+
+The 1 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/learning-modes` | `learningModeGetMany` | signed in | [chat](../frontend/chat.md) |

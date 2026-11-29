@@ -2,7 +2,7 @@
 
 # Frontend feature: classes
 
-Code: [`apps/frontend/src/features/classes/`](../../../../apps/frontend/src/features/classes). Shared folders it imports: `components`, `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/classes/`](../../../../apps/frontend/src/features/classes). Shared folders it imports: `components`, `lib`. Part of: [Classes and courses](../features.md#classes-and-courses). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
@@ -33,3 +33,35 @@ Tests are left out.
 - [`components/course-publisher.tsx`](../../../../apps/frontend/src/features/classes/components/course-publisher.tsx)
 - [`components/insights-consent.tsx`](../../../../apps/frontend/src/features/classes/components/insights-consent.tsx)
 - [`components/student-invites.tsx`](../../../../apps/frontend/src/features/classes/components/student-invites.tsx)
+
+## API calls
+
+The 25 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/classes` | `classGetMany` | signed in | [classes](../backend/classes.md) |
+| POST | `/classes` | `classCreate` | signed in | [classes](../backend/classes.md) |
+| POST | `/classes/join` | `classJoin` | signed in | [classes](../backend/classes.md) |
+| GET | `/classes/joined` | `classJoinedGetMany` | signed in | [classes](../backend/classes.md) |
+| DELETE | `/classes/joined/{class_id}` | `classLeave` | signed in | [classes](../backend/classes.md) |
+| PUT | `/classes/joined/{class_id}/insights-consent` | `classInsightsConsentUpdate` | signed in | [classes](../backend/classes.md) |
+| DELETE | `/classes/{class_id}` | `classDelete` | signed in | [classes](../backend/classes.md) |
+| GET | `/classes/{class_id}` | `classGetOne` | signed in | [classes](../backend/classes.md) |
+| PATCH | `/classes/{class_id}` | `classUpdate` | signed in | [classes](../backend/classes.md) |
+| GET | `/classes/{class_id}/invites` | `classInviteGetMany` | signed in | [classes](../backend/classes.md) |
+| POST | `/classes/{class_id}/invites` | `classInviteCreate` | signed in | [classes](../backend/classes.md) |
+| DELETE | `/classes/{class_id}/invites/{invite_id}` | `classInviteRevoke` | signed in | [classes](../backend/classes.md) |
+| POST | `/classes/{class_id}/join-code` | `classJoinCodeRotate` | signed in | [classes](../backend/classes.md) |
+| GET | `/classes/{class_id}/members` | `classMemberGetMany` | signed in | [classes](../backend/classes.md) |
+| DELETE | `/classes/{class_id}/members/{student_id}` | `classMemberRemove` | signed in | [classes](../backend/classes.md) |
+| DELETE | `/classes/{class_id}/members/{student_id}/removal` | `classMemberAllowBack` | signed in | [classes](../backend/classes.md) |
+| PUT | `/classes/{class_id}/mode-policy` | `classModePolicyUpdate` | signed in | [classes](../backend/classes.md) |
+| GET | `/educator-access` | `educatorAccessGet` | signed in | [classes](../backend/classes.md) |
+| POST | `/educator-access` | `educatorAccessRequest` | signed in | [classes](../backend/classes.md) |
+| GET | `/classes/joined/{class_id}/course` | `classCourseGet` | signed in | [courses](../backend/courses.md) |
+| POST | `/classes/joined/{class_id}/course` | `classCourseApply` | signed in | [courses](../backend/courses.md) |
+| POST | `/classes/{class_id}/course` | `classCoursePublish` | signed in | [courses](../backend/courses.md) |
+| GET | `/classes/{class_id}/course/versions` | `classCourseVersionGetMany` | signed in | [courses](../backend/courses.md) |
+| GET | `/classes/{class_id}/insights` | `classInsightsGet` | signed in | [courses](../backend/courses.md) |
+| GET | `/projects/` | `projectGetMany` | signed in | [projects](../backend/projects.md) |

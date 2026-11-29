@@ -4,7 +4,7 @@
 
 Private instruction skills; activation does not confer tool or file access.
 
-Code: [`apps/backend/asterism/domains/skills/`](../../../../apps/backend/asterism/domains/skills). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/skills/`](../../../../apps/backend/asterism/domains/skills). Shared layers it imports: `core`, `db`, `common`. Part of: [Skills](../features.md#skills). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -61,7 +61,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 2 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `agent_profiles` ([agent](agent.md)), `users` ([user](user.md)).
+This domain owns 2 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `agent_profiles` ([agent](agent.md)), `users` ([user](user.md)).
 
 ```mermaid
 erDiagram
@@ -95,3 +95,24 @@ erDiagram
 | --- | --- |
 | `agent_skills` | [`AgentSkillModel`](../../../../apps/backend/asterism/domains/skills/models.py) |
 | `skills` | [`SkillModel`](../../../../apps/backend/asterism/domains/skills/models.py) |
+
+## API
+
+The 14 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/agents/sub-agents/{agent_id}/skills` | `subAgentSkillsGet` | signed in | [skills](../frontend/skills.md) |
+| PUT | `/agents/sub-agents/{agent_id}/skills` | `subAgentSkillsUpdate` | signed in | [settings](../frontend/settings.md) |
+| GET | `/settings/app/skills` | `skillsPolicyGet` | admin | [settings](../frontend/settings.md) |
+| PUT | `/settings/app/skills` | `skillsPolicyUpdate` | admin | [settings](../frontend/settings.md) |
+| GET | `/settings/user/main-agent/skills` | `mainAgentSkillsGet` | signed in | [skills](../frontend/skills.md) |
+| PUT | `/settings/user/main-agent/skills` | `mainAgentSkillsUpdate` | signed in | [skills](../frontend/skills.md) |
+| GET | `/skills/` | `skillGetMany` | signed in | [projects](../frontend/projects.md), [skills](../frontend/skills.md) |
+| POST | `/skills/` | `skillCreate` | signed in | [skills](../frontend/skills.md) |
+| POST | `/skills/drafts` | `skillDraftCreate` | signed in | [skills](../frontend/skills.md) |
+| GET | `/skills/drafts/{chat_id}` | `skillDraftGetOne` | signed in | [skills](../frontend/skills.md) |
+| GET | `/skills/eligible` | `skillEligibleGetMany` | signed in | [skills](../frontend/skills.md) |
+| DELETE | `/skills/{skill_id}` | `skillDelete` | signed in | [skills](../frontend/skills.md) |
+| GET | `/skills/{skill_id}` | `skillGetOne` | signed in | [skills](../frontend/skills.md) |
+| PUT | `/skills/{skill_id}` | `skillUpdate` | signed in | [skills](../frontend/skills.md) |

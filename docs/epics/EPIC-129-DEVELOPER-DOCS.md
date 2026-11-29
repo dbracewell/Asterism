@@ -42,7 +42,7 @@ other.
 - [x] Backend module map: the layers (`core`, `db`, `common`, `domains`,
       `backup`) and a domain dependency graph built with
       `tests/import_graph.py`, plus one page per domain listing its modules
-      with the first line of each module docstring and its domain neighbours.
+      with the first line of each module docstring and its domain neighbors.
 - [x] Frontend module map: `app/` routes, `features/`, `components/`, `lib/`,
       and which features import which.
 - [x] `docs/developer/README.md`: what's here, how to read it (for people and
@@ -61,35 +61,37 @@ other.
 
 ### US-129.3: API map
 
-- [ ] A generated table per domain of the backend routes: method, path,
+- [x] A generated table per domain of the backend routes: method, path,
       operation ID, and whether it's admin-only, from the FastAPI app.
-- [ ] A generated table per frontend feature of the Hey API operations it
+- [x] A generated table per frontend feature of the Hey API operations it
       calls, so each screen maps to its endpoints and each endpoint to its
       callers. Operations no frontend code calls are listed.
 
 ### US-129.4: Feature map
 
-- [ ] `docs/developer/features.yml` lists each feature (chat, projects,
+- [x] `docs/developer/features.yml` lists each feature (chat, projects,
       knowledge, study, canvas, image generation, memory, skills, classes, …)
       with its architecture guide, ADRs, backend domains, frontend features and
       entry points.
-- [ ] A generated feature index page renders it and links every entry to the
+- [x] A generated feature index page renders it and links every entry to the
       generated module, data and API pages.
-- [ ] The check fails for an unmapped backend domain or frontend feature, or a
+- [x] The check fails for an unmapped backend domain or frontend feature, or a
       missing path, guide or ADR.
 
 ### US-129.5: Backend code walkthroughs
 
-- [ ] How a backend domain is laid out (router → service → queries → models,
+- [x] How a backend domain is laid out (router → service → queries → models,
       schemas, policy) and the dependency rules `test_architecture_boundaries`
       enforces, with a Mermaid class diagram of one typical domain.
-- [ ] Class diagrams of the main abstractions: the storage interfaces (file
+- [x] Class diagrams of the main abstractions: the storage interfaces (file
       store, vector store, database session), the component registry and
       providers, the LLM client and the tool registry.
-- [ ] Sequence diagrams at function level: a chat turn from the WebSocket
+- [x] Sequence diagrams at function level: a chat turn from the WebSocket
       handler through the orchestrator, agent loop, tools and streaming back;
       file upload through conversion and ingestion; a sub-agent delegation.
-- [ ] Startup and shutdown (`core/lifespan`) and background jobs.
+- [x] Startup and shutdown (`core/lifespan`) and background jobs.
+- [x] `pnpm docs:check` verifies that every code name linked from a hand-written
+      developer page is still defined in the file it links to.
 
 ### US-129.6: Frontend code walkthroughs and cross-links
 

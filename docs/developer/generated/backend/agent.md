@@ -4,7 +4,7 @@
 
 Agents: each user's main-agent configuration and sub-agent definitions, and the bounded agent loop that calls the model and its tools (ADR-0059, ADR-0062).
 
-Code: [`apps/backend/asterism/domains/agent/`](../../../../apps/backend/asterism/domains/agent). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/agent/`](../../../../apps/backend/asterism/domains/agent). Shared layers it imports: `core`, `db`, `common`. Part of: [Agents and orchestration](../features.md#agents-and-orchestration). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -100,7 +100,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 3 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `messages` ([chat](chat.md)), `models` ([settings](settings.md)), `users` ([user](user.md)).
+This domain owns 3 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `messages` ([chat](chat.md)), `models` ([settings](settings.md)), `users` ([user](user.md)).
 
 ```mermaid
 erDiagram
@@ -161,3 +161,16 @@ erDiagram
 | `agent_profiles` | [`AgentProfileModel`](../../../../apps/backend/asterism/domains/agent/models.py) |
 | `general_sub_agents` | [`GeneralSubAgentModel`](../../../../apps/backend/asterism/domains/agent/models.py) |
 | `sub_agent_traces` | [`SubAgentTraceModel`](../../../../apps/backend/asterism/domains/agent/models.py) |
+
+## API
+
+The 6 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/agents/sub-agents` | `subAgentsList` | signed in | [settings](../frontend/settings.md) |
+| POST | `/agents/sub-agents` | `subAgentCreate` | signed in | [settings](../frontend/settings.md) |
+| DELETE | `/agents/sub-agents/{agent_id}` | `subAgentDelete` | signed in | [settings](../frontend/settings.md) |
+| PUT | `/agents/sub-agents/{agent_id}` | `subAgentUpdate` | signed in | [settings](../frontend/settings.md) |
+| PUT | `/agents/sub-agents/{agent_id}/instructions` | `subAgentInstructionsUpdate` | signed in | [chat](../frontend/chat.md) |
+| GET | `/agents/traces/{parent_message_id}` | `agentsGetSubAgentTraces` | signed in | — |

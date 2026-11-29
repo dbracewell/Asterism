@@ -4,7 +4,7 @@
 
 Private prompt templates and bundled frameworks; template text grants no capabilities.
 
-Code: [`apps/backend/asterism/domains/prompt_templates/`](../../../../apps/backend/asterism/domains/prompt_templates). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/prompt_templates/`](../../../../apps/backend/asterism/domains/prompt_templates). Shared layers it imports: `core`, `db`, `common`. Part of: [Prompt templates and rubrics](../features.md#prompt-templates-and-rubrics). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -64,7 +64,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
 
 ```mermaid
 erDiagram
@@ -85,3 +85,26 @@ erDiagram
 | Table | Model |
 | --- | --- |
 | `prompt_templates` | [`PromptTemplateModel`](../../../../apps/backend/asterism/domains/prompt_templates/models.py) |
+
+## API
+
+The 16 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/prompt-templates/` | `promptTemplateGetMany` | signed in | [projects](../frontend/projects.md), [templates](../frontend/templates.md) |
+| POST | `/prompt-templates/` | `promptTemplateCreate` | signed in | [templates](../frontend/templates.md) |
+| GET | `/prompt-templates/coach` | `promptCoachStatusGet` | signed in | [templates](../frontend/templates.md) |
+| POST | `/prompt-templates/coach/review` | `promptCoachReview` | signed in | [templates](../frontend/templates.md) |
+| GET | `/prompt-templates/frameworks` | `promptFrameworkGetMany` | signed in | [templates](../frontend/templates.md) |
+| GET | `/prompt-templates/frameworks/{framework_id}` | `promptFrameworkGetOne` | signed in | — |
+| DELETE | `/prompt-templates/{template_id}` | `promptTemplateDelete` | signed in | [templates](../frontend/templates.md) |
+| GET | `/prompt-templates/{template_id}` | `promptTemplateGetOne` | signed in | [templates](../frontend/templates.md) |
+| PUT | `/prompt-templates/{template_id}` | `promptTemplateUpdate` | signed in | [templates](../frontend/templates.md) |
+| GET | `/rubrics/` | `rubricGetMany` | signed in | [projects](../frontend/projects.md), [templates](../frontend/templates.md) |
+| POST | `/rubrics/` | `rubricCreate` | signed in | [templates](../frontend/templates.md) |
+| GET | `/rubrics/bundled` | `rubricBundledGetMany` | signed in | [templates](../frontend/templates.md) |
+| GET | `/rubrics/bundled/{rubric_id}` | `rubricBundledGetOne` | signed in | — |
+| DELETE | `/rubrics/{rubric_id}` | `rubricDelete` | signed in | [templates](../frontend/templates.md) |
+| GET | `/rubrics/{rubric_id}` | `rubricGetOne` | signed in | [templates](../frontend/templates.md) |
+| PUT | `/rubrics/{rubric_id}` | `rubricUpdate` | signed in | [templates](../frontend/templates.md) |

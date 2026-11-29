@@ -2,7 +2,7 @@
 
 # Frontend feature: sse
 
-Code: [`apps/frontend/src/features/sse/`](../../../../apps/frontend/src/features/sse). Shared folders it imports: `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/sse/`](../../../../apps/frontend/src/features/sse). Shared folders it imports: `lib`. Part of: [App shell](../features.md#app-shell). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
@@ -40,3 +40,7 @@ Tests are left out.
 - [`lib/event-emitter.ts`](../../../../apps/frontend/src/features/sse/lib/event-emitter.ts)
 - [`lib/event-router.ts`](../../../../apps/frontend/src/features/sse/lib/event-router.ts)
 - [`lib/stream-limit.ts`](../../../../apps/frontend/src/features/sse/lib/stream-limit.ts)
+
+## API calls
+
+This feature calls no backend operation through the generated client.

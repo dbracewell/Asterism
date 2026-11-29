@@ -4,7 +4,7 @@
 
 What the admin lets one person use, read live (EPIC-96).
 
-Code: [`apps/backend/asterism/domains/availability/`](../../../../apps/backend/asterism/domains/availability). Shared layers it imports: `core`, `db`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/availability/`](../../../../apps/backend/asterism/domains/availability). Shared layers it imports: `core`, `db`. Part of: [Settings and availability](../features.md#settings-and-availability). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -50,3 +50,11 @@ None.
 ## Data model
 
 This domain owns no tables.
+
+## API
+
+The 1 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/availability` | `availabilityGet` | signed in | [availability](../frontend/availability.md), `test/` |

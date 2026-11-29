@@ -8,24 +8,50 @@ a guide explains what a part of the system does and the rules it keeps, and
 these pages show which code does it.
 
 Most of these pages are generated from the source, so they stay true as the
-code changes. Don't edit anything under `generated/` by hand.
+code changes. Don't edit anything under `generated/` by hand. The one
+hand-kept input is [`features.yml`](features.yml), the feature map; the check
+fails when it names something that doesn't exist or leaves a backend domain or
+frontend feature out.
 
 ## Where to start
 
-1. [Backend module map](generated/backend.md): the five layers of the
+1. [Feature map](generated/features.md): each product feature with its
+   architecture guides, ADRs, the backend domains and frontend features that
+   implement it, and the files to read first. Start here if you know what you
+   want to change but not where it lives.
+2. [Backend module map](generated/backend.md): the five layers of the
    `asterism` package, how they depend on each other, and a table of the 30
    domains with what each owns, what it imports and what imports it.
-2. [Frontend module map](generated/frontend.md): the top-level folders,
+3. [Frontend module map](generated/frontend.md): the top-level folders,
    every screen with the features its page uses, and how the 21 features
    depend on each other.
-3. [Data model](generated/data-model.md): which domain owns each of the
+4. [Data model](generated/data-model.md): which domain owns each of the
    backend's tables, and the foreign keys between domains.
-4. One page per [backend domain](generated/backend.md#domains) or
+5. [API map](generated/api.md): the backend's routes by domain and access
+   level, and the operations no frontend code calls through the generated
+   client.
+6. One page per [backend domain](generated/backend.md#domains) or
    [frontend feature](generated/frontend.md#features): its dependency graph,
-   its modules or files with a one-line summary of each, and for a backend
-   domain an ER diagram of its tables.
+   its modules or files with a one-line summary of each, and the API routes it
+   serves or calls (with their callers or owning domain). A backend domain page
+   also has an ER diagram of its tables.
 
 Then read the architecture guide for the part you're changing.
+
+### How the backend works
+
+These pages are written by hand, with diagrams of the main classes and call
+paths:
+
+- [How a backend domain is built](backend-domains.md): the layers inside a
+  domain, the shared building blocks, and the import rules between domains.
+- [Backend abstractions](backend-abstractions.md): class diagrams of the
+  storage interfaces, components, the LLM client, tools, events and jobs.
+- [Backend flows](backend-flows.md): function-level sequence diagrams of a
+  chat turn, a file upload through to search, and a sub-agent call.
+- [Backend lifecycle and background work](backend-lifecycle.md): startup,
+  every background job and its limits, shutdown, and the per-request
+  dependencies.
 
 ## How to read these pages
 
@@ -52,7 +78,11 @@ to the file.
 
 `pnpm docs:check`, which CI runs, checks every link in `docs/`, parses every
 Mermaid diagram with the same `mermaid` version the app uses, and fails when a
-generated page is out of date, naming the stale pages. To fix a stale page, run:
+generated page is out of date, naming the stale pages. It also checks the
+hand-written pages: a link whose text names code, like
+``[`Agent.run`](../../apps/backend/asterism/domains/agent/agent.py)``, must
+point to a file that still defines that name, so a rename can't leave a page
+pointing at nothing. To fix a stale page, run:
 
 ```sh
 pnpm docs:generate
@@ -60,10 +90,10 @@ pnpm docs:generate
 
 and commit the result. A page goes stale only when the structure changes:
 a module is added, moved or removed, a docstring's first paragraph changes, or
-a new import crosses between domains or features, or the database schema
-changes. Ordinary edits inside a module don't affect it.
+a new import crosses between domains or features, the database schema
+changes, or a route or a frontend call to one is added or removed. Ordinary edits inside a module don't affect it.
 
 The generator is [`scripts/developer_docs/generate.py`](../../scripts/developer_docs/generate.py).
-It reads modules and imports with `ast`, and the database schema from
-SQLAlchemy's metadata, so it runs in the backend environment with the test
+It reads modules and imports with `ast`, the database schema from
+SQLAlchemy's metadata and the routes from the FastAPI app, so it runs in the backend environment with the test
 configuration profile; the pnpm scripts set that up.

@@ -2,7 +2,7 @@
 
 # Frontend feature: projects
 
-Code: [`apps/frontend/src/features/projects/`](../../../../apps/frontend/src/features/projects). Shared folders it imports: `components`, `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/projects/`](../../../../apps/frontend/src/features/projects). Shared folders it imports: `components`, `lib`. Part of: [Projects](../features.md#projects). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
@@ -53,3 +53,32 @@ Tests are left out.
 ### `hooks/`
 
 - [`hooks/use-workspace-scope.ts`](../../../../apps/frontend/src/features/projects/hooks/use-workspace-scope.ts)
+
+## API calls
+
+The 22 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/chat/` | `chatSessionGetMany` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/models` | `chatModelsList` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/{chat_id}` | `chatSessionGetOne` | signed in | [chat](../backend/chat.md) |
+| PATCH | `/chat/{chat_id}/project` | `chatSessionMove` | signed in | [chat](../backend/chat.md) |
+| POST | `/projects/{project_id}/pack-export` | `projectPackExport` | signed in | [packs](../backend/packs.md) |
+| POST | `/team-packs/import` | `teamPackImport` | signed in | [packs](../backend/packs.md) |
+| POST | `/team-packs/review` | `teamPackReview` | signed in | [packs](../backend/packs.md) |
+| GET | `/team-packs/starters` | `teamPackStarterGetMany` | signed in | [packs](../backend/packs.md) |
+| GET | `/projects/` | `projectGetMany` | signed in | [projects](../backend/projects.md) |
+| POST | `/projects/` | `projectCreate` | signed in | [projects](../backend/projects.md) |
+| DELETE | `/projects/{project_id}` | `projectDelete` | signed in | [projects](../backend/projects.md) |
+| GET | `/projects/{project_id}` | `projectGetOne` | signed in | [projects](../backend/projects.md) |
+| PATCH | `/projects/{project_id}` | `projectUpdate` | signed in | [projects](../backend/projects.md) |
+| DELETE | `/projects/{project_id}/files` | `projectFileRemoveMany` | signed in | [projects](../backend/projects.md) |
+| POST | `/projects/{project_id}/files` | `projectFileAddMany` | signed in | [projects](../backend/projects.md) |
+| GET | `/projects/{project_id}/sub-agent-candidates` | `projectSubAgentCandidates` | signed in | [projects](../backend/projects.md) |
+| DELETE | `/projects/{project_id}/sub-agents` | `projectSubAgentDeselectMany` | signed in | [projects](../backend/projects.md) |
+| GET | `/projects/{project_id}/sub-agents` | `projectSubAgentGetMany` | signed in | [projects](../backend/projects.md) |
+| POST | `/projects/{project_id}/sub-agents` | `projectSubAgentSelectMany` | signed in | [projects](../backend/projects.md) |
+| GET | `/prompt-templates/` | `promptTemplateGetMany` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| GET | `/rubrics/` | `rubricGetMany` | signed in | [prompt_templates](../backend/prompt_templates.md) |
+| GET | `/skills/` | `skillGetMany` | signed in | [skills](../backend/skills.md) |

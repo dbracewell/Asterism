@@ -2,7 +2,7 @@
 
 # Frontend feature: usage
 
-Code: [`apps/frontend/src/features/usage/`](../../../../apps/frontend/src/features/usage). Shared folders it imports: none. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/usage/`](../../../../apps/frontend/src/features/usage). Shared folders it imports: none. Part of: [Usage and budgets](../features.md#usage-and-budgets). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
@@ -23,3 +23,7 @@ Tests are left out.
 ### Top level
 
 - [`format.ts`](../../../../apps/frontend/src/features/usage/format.ts)
+
+## API calls
+
+This feature calls no backend operation through the generated client.

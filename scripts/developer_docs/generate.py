@@ -236,7 +236,7 @@ def data_model(pages: dict[str, str], extra: dict[str, list[str]], domain_names:
             "## Data model",
             f"This domain owns {len(own)} table{'s' if len(own) != 1 else ''}. "
             "Each line joins a referenced table (one end) to the table holding the foreign key (many end), "
-            "labelled with that column; a circle on the one end means the column is nullable. " + note,
+            "labeled with that column; a circle on the one end means the column is nullable. " + note,
             er_diagram(own),
             "| Table | Model |\n| --- | --- |\n" + rows,
         ]
@@ -272,7 +272,7 @@ def data_model(pages: dict[str, str], extra: dict[str, list[str]], domain_names:
     )
 
 
-def backend_pages(pages: dict[str, str]) -> None:
+def backend_pages(pages: dict[str, str], api: dict[str, list[str]], part_of: dict[str, str]) -> None:
     domains, layer_edges, layer_docs = scan_backend()
     extra: dict[str, list[str]] = defaultdict(list)
     data_model(pages, extra, list(domains))
@@ -306,7 +306,7 @@ def backend_pages(pages: dict[str, str]) -> None:
         "| Layer | What it holds |\n| --- | --- |\n" + layer_rows,
         "\n".join(graph),
         "`db` imports domains only at its named composition roots (the model registry, "
-        "database initialisation and the Alembic environment), and `core` imports them in "
+        "database initialization and the Alembic environment), and `core` imports them in "
         "`lifespan.py` to start and stop them and in `event_handlers.py` to register their "
         "event handlers. `main` mounts their routers.",
         "## Domains",
@@ -332,7 +332,8 @@ def backend_pages(pages: dict[str, str]) -> None:
             f"Backend domain: {d.name}",
             (d.doc or "This domain has no package docstring yet.")
             + f"\n\nCode: [`apps/backend/asterism/domains/{d.name}/`]({rel(domain_dir, here)}). "
-            f"Shared layers it imports: {layers}. Back to the [backend module map](../backend.md).",
+            f"Shared layers it imports: {layers}. {part_of.get(d.name, '')}"
+            "Back to the [backend module map](../backend.md).",
             "## Domain dependencies",
             "An arrow means the domain at its tail imports the one at its head.",
             "\n".join(graph),
@@ -341,6 +342,7 @@ def backend_pages(pages: dict[str, str]) -> None:
             "## Modules",
             "| Module | Summary (first paragraph of its docstring) |\n| --- | --- |\n" + rows,
             *extra[d.name],
+            *api.get(d.name, []),
         )
 
 
@@ -388,7 +390,7 @@ def route_of(page_file: Path) -> str:
     return "/" + "/".join(parts)
 
 
-def frontend_pages(pages: dict[str, str]) -> None:
+def frontend_pages(pages: dict[str, str], api: dict[str, list[str]], part_of: dict[str, str]) -> None:
     features = sorted(p.name for p in (FRONTEND_SRC / "features").iterdir() if p.is_dir())
     files = sorted(p for p in FRONTEND_SRC.rglob("*") if p.is_file() and is_source(p))
     feature_deps: dict[str, set[str]] = defaultdict(set)
@@ -486,7 +488,7 @@ def frontend_pages(pages: dict[str, str]) -> None:
         pages[f"frontend/{f}.md"] = page(
             f"Frontend feature: {f}",
             f"Code: [`apps/frontend/src/features/{f}/`]({rel(root, here)}). Shared folders it imports: "
-            f"{shared}. Back to the [frontend module map](../frontend.md).",
+            f"{shared}. {part_of.get(f, '')}Back to the [frontend module map](../frontend.md).",
             "**Depends on:**\n\n" + bullet_links(sorted(feature_deps[f]), lambda x: f"{x}.md"),
             "**Used by:**\n\n" + bullet_links(sorted(used_by[f]), lambda x: f"{x}.md"),
             "**Routes whose page imports it:**\n\n"
@@ -494,7 +496,366 @@ def frontend_pages(pages: dict[str, str]) -> None:
             "## Files",
             "Tests are left out.",
             *sections,
+            *api.get(f, []),
         )
+
+
+# --- API map -----------------------------------------------------------------
+
+CLIENT = FRONTEND_SRC / "lib" / "client"
+HOOK_SUFFIXES = ("InfiniteQueryKey", "InfiniteOptions", "QueryKey", "Options", "Mutation")
+IDENTIFIER = re.compile(r"[A-Za-z_$][\w$]*")
+
+
+@dataclass
+class Route:
+    method: str
+    path: str
+    operation: str
+    access: str
+    domain: str
+    module: str
+    callers: set[str] = field(default_factory=set)
+
+
+def client_name(operation_id: str) -> str:
+    """The name Hey API gives an operation: its ID in camelCase."""
+    head, *rest = re.split(r"[_\-\s]+", operation_id)
+    return head[:1].lower() + head[1:] + "".join(part[:1].upper() + part[1:] for part in rest)
+
+
+def scan_routes() -> list[Route]:
+    from asterism.domains.user.dependencies import get_current_admin, get_current_user
+    from asterism.main import app
+    from fastapi.routing import APIRoute, APIWebSocketRoute
+
+    def access(dependant, extra_calls: set) -> str:
+        calls, stack = set(extra_calls), [dependant]
+        while stack:
+            node = stack.pop()
+            calls.add(node.call)
+            stack.extend(node.dependencies)
+        if get_current_admin in calls:
+            return "admin"
+        if get_current_user in calls:
+            return "signed in"
+        return "own check"
+
+    def flatten(entries, prefix: str, calls: set):
+        """Routes with their full path, through FastAPI's lazily included routers."""
+        for entry in entries:
+            if isinstance(entry, (APIRoute, APIWebSocketRoute)):
+                yield prefix + entry.path, entry, calls
+            elif hasattr(entry, "original_router") and hasattr(entry, "include_context"):
+                context = entry.include_context
+                added = {depends.dependency for depends in context.dependencies}
+                yield from flatten(entry.original_router.routes, prefix + context.prefix, calls | added)
+
+    routes = []
+    for path, route, calls in flatten(app.routes, "", set()):
+        module = route.endpoint.__module__
+        domain = domain_of(module) or top_of(module) or module
+        if isinstance(route, APIWebSocketRoute):
+            routes.append(Route("WS", path, "", access(route.dependant, calls), domain, module))
+            continue
+        operation = route.operation_id or route.unique_id
+        for method in sorted(route.methods - {"HEAD", "OPTIONS"}):
+            routes.append(Route(method, path, operation, access(route.dependant, calls), domain, module))
+    schema = {
+        (method.upper(), path)
+        for path, operations in app.openapi()["paths"].items()
+        for method in operations
+        if method in {"get", "post", "put", "patch", "delete"}
+    }
+    found = {(r.method, r.path) for r in routes if r.method != "WS" and r.operation}
+    if not schema <= found:
+        missing = ", ".join(f"{m} {p}" for m, p in sorted(schema - found)[:5])
+        raise SystemExit(f"API map: routes in the OpenAPI schema were not found: {missing}")
+    return sorted(routes, key=lambda r: (r.domain, r.path, r.method))
+
+
+def caller_of(path: Path) -> str:
+    """The frontend area a file belongs to: its feature, or a top-level folder."""
+    return feature_of(path) or area_of(path) or path.name
+
+
+def scan_callers(routes: list[Route]) -> None:
+    by_name = {client_name(r.operation): r for r in routes if r.operation}
+    files = (p for p in FRONTEND_SRC.rglob("*") if p.is_file() and is_source(p) and CLIENT not in p.parents)
+    for path in sorted(files):
+        for token in set(IDENTIFIER.findall(path.read_text())):
+            for suffix in HOOK_SUFFIXES:
+                if token.endswith(suffix) and token[: -len(suffix)] in by_name:
+                    token = token[: -len(suffix)]
+                    break
+            if token in by_name:
+                by_name[token].callers.add(caller_of(path))
+
+
+def route_rows(routes: list[Route], link_caller, link_domain=None) -> str:
+    header = "| Method | Path | Operation | Access |" + (" Domain |" if link_domain else " Frontend callers |")
+    rule = "| --- | --- | --- | --- | --- |"
+    rows = []
+    for r in routes:
+        operation = f"`{r.operation}`" if r.operation else "—"
+        last = link_domain(r.domain) if link_domain else (", ".join(link_caller(c) for c in sorted(r.callers)) or "—")
+        rows.append(f"| {r.method} | `{r.path}` | {operation} | {r.access} | {last} |")
+    return "\n".join([header, rule, *rows])
+
+
+def api_map(pages: dict[str, str]) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    routes = scan_routes()
+    scan_callers(routes)
+    domains = {p.name for p in (PACKAGE / "domains").iterdir() if (p / "__init__.py").exists()}
+    features = {p.name for p in (FRONTEND_SRC / "features").iterdir() if p.is_dir()}
+
+    def feature_link(prefix: str):
+        return lambda c: f"[{c}]({prefix}{c}.md)" if c in features else f"`{c}/`"
+
+    def domain_link(prefix: str):
+        return lambda d: f"[{d}]({prefix}{d}.md)" if d in domains else f"`{d}`"
+
+    backend: dict[str, list[str]] = defaultdict(list)
+    by_domain: dict[str, list[Route]] = defaultdict(list)
+    for r in routes:
+        by_domain[r.domain].append(r)
+    for name, own in by_domain.items():
+        if name in domains:
+            backend[name] += [
+                "## API",
+                f"The {len(own)} routes this domain's routers serve, with the frontend code that calls each "
+                "through the generated client. See the [API map](../api.md) for how access is read.",
+                route_rows(own, feature_link("../frontend/")),
+            ]
+    frontend: dict[str, list[str]] = defaultdict(list)
+    for feature in sorted(features):
+        called = [r for r in routes if feature in r.callers]
+        frontend[feature] += [
+            "## API calls",
+            (
+                f"The {len(called)} backend operations this feature calls through the generated client."
+                if called
+                else "This feature calls no backend operation through the generated client."
+            ),
+            route_rows(called, None, domain_link("../backend/")) if called else "",
+        ]
+
+    unused = [r for r in routes if r.operation and not r.callers and r.method != "WS"]
+    counts = defaultdict(lambda: defaultdict(int))
+    for r in routes:
+        counts[r.domain][r.access] += 1
+    levels = ("signed in", "admin", "own check")
+    count_rows = "\n".join(
+        f"| {domain_link('backend/')(d)} | {sum(counts[d].values())} | "
+        + " | ".join(str(counts[d][level]) for level in levels)
+        + " |"
+        for d in sorted(counts)
+    )
+    pages["api.md"] = page(
+        "API map",
+        f"The backend serves {len(routes)} routes. Each domain page lists its own, with the frontend code that "
+        "calls each one, and each frontend feature page lists the operations it calls. The frontend reaches "
+        "them through the Hey API client generated from the OpenAPI schema into "
+        f"[`lib/client/`]({rel(CLIENT, OUT)}), mostly as TanStack Query `…Options` and `…Mutation` helpers.",
+        "**Access** comes from each route's dependencies: *signed in* needs a user token "
+        "(`get_current_user`), *admin* needs the admin role (`get_current_admin`), and *own check* means the "
+        "route checks access itself, for example with the system key, a token in the query string, or not at "
+        "all for health checks. A caller is a frontend feature or top-level folder whose code names the "
+        "operation's client function or query helper.",
+        "## Routes by domain",
+        "| Domain | Routes | Signed in | Admin | Own check |\n| --- | --- | --- | --- | --- |\n" + count_rows,
+        "## Operations with no generated-client caller",
+        f"{len(unused)} operations are not named anywhere in the frontend outside the generated client. Some "
+        "are reached another way (a plain URL for a download or an image, a WebSocket, or a server-side "
+        "fetch), and some exist for scripts or other clients.",
+        route_rows(unused, None, domain_link("backend/")),
+    )
+    return backend, frontend
+
+
+# --- feature map -------------------------------------------------------------
+
+FEATURES_FILE = REPO / "docs" / "developer" / "features.yml"
+GUIDES = REPO / "docs" / "architecture"
+ADRS = REPO / "docs" / "adr"
+
+
+def slug(heading: str) -> str:
+    """GitHub's anchor for a heading, as `scripts/check-docs.mjs` computes it."""
+    return re.sub(r"[^a-z0-9 -]", "", heading.lower()).replace(" ", "-")
+
+
+def adr_file(number: str) -> Path | None:
+    matches = sorted(ADRS.glob(f"{number}-*.md"))
+    return matches[0] if len(matches) == 1 else None
+
+
+def adr_title(path: Path) -> str:
+    first = path.read_text(encoding="utf-8").split("\n", 1)[0].lstrip("# ").strip()
+    return first.split(":", 1)[1].strip() if ":" in first else first
+
+
+def load_features() -> list[dict]:
+    """The feature map, checked against the tree; exits naming every problem."""
+    import yaml
+
+    features = yaml.safe_load(FEATURES_FILE.read_text(encoding="utf-8"))["features"]
+    domains = {p.name for p in (PACKAGE / "domains").iterdir() if (p / "__init__.py").exists()}
+    folders = {p.name for p in (FRONTEND_SRC / "features").iterdir() if p.is_dir()}
+    problems: list[str] = []
+    names = [feature["name"] for feature in features]
+    for name in sorted({n for n in names if names.count(n) > 1}):
+        problems.append(f"the feature name {name!r} is used more than once")
+    for feature in features:
+        where = f"{feature['name']}:"
+        if not re.fullmatch(r"[A-Za-z0-9 ]+", feature["name"]):
+            problems.append(f"{where} a name may hold only letters, digits and spaces")
+        for guide in feature.get("guides", []):
+            if not (GUIDES / f"{guide}.md").exists():
+                problems.append(f"{where} no architecture guide docs/architecture/{guide}.md")
+        for number in feature.get("adrs", []):
+            if adr_file(str(number)) is None:
+                problems.append(f"{where} no single ADR docs/adr/{number}-*.md")
+        for domain in feature.get("backend", []):
+            if domain not in domains:
+                problems.append(f"{where} no backend domain {domain!r}")
+        for folder in feature.get("frontend", []):
+            if folder not in folders:
+                problems.append(f"{where} no frontend feature {folder!r}")
+        for entry in feature.get("entry_points", []):
+            if not (REPO / entry).is_file():
+                problems.append(f"{where} no file {entry}")
+    mapped_domains = {d for feature in features for d in feature.get("backend", [])}
+    mapped_folders = {f for feature in features for f in feature.get("frontend", [])}
+    problems += [f"backend domain {d!r} is in no feature" for d in sorted(domains - mapped_domains)]
+    problems += [f"frontend feature {f!r} is in no feature" for f in sorted(folders - mapped_folders)]
+    if problems:
+        raise SystemExit("docs/developer/features.yml doesn't match the code:\n  - " + "\n  - ".join(problems))
+    return features
+
+
+def feature_map(pages: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
+    features = load_features()
+    here = OUT
+    backend_part_of: dict[str, list[str]] = defaultdict(list)
+    frontend_part_of: dict[str, list[str]] = defaultdict(list)
+    rows, sections = [], []
+    for feature in features:
+        name, anchor = feature["name"], slug(feature["name"])
+        for domain in feature.get("backend", []):
+            backend_part_of[domain].append(f"[{name}](../features.md#{anchor})")
+        for folder in feature.get("frontend", []):
+            frontend_part_of[folder].append(f"[{name}](../features.md#{anchor})")
+        guides = [f"[{g}]({rel(GUIDES / f'{g}.md', here)})" for g in feature.get("guides", [])]
+        adrs = []
+        for number in feature.get("adrs", []):
+            path = adr_file(str(number))
+            adrs.append(f"[ADR-{number}]({rel(path, here)}): {adr_title(path)}")
+        backend = [f"[{d}](backend/{d}.md)" for d in feature.get("backend", [])]
+        frontend = [f"[{f}](frontend/{f}.md)" for f in feature.get("frontend", [])]
+        entries = [f"{i}. [`{e}`]({rel(REPO / e, here)})" for i, e in enumerate(feature.get("entry_points", []), 1)]
+        rows.append(
+            f"| [{name}](#{anchor}) | {', '.join(backend) or '—'} | {', '.join(frontend) or '—'} | "
+            f"{', '.join(guides) or '—'} |"
+        )
+        sections.append(
+            "\n\n".join(
+                [
+                    f"### {name}",
+                    " ".join(feature["summary"].split()),
+                    f"**Architecture guides:** {', '.join(guides) or 'none yet'}.",
+                    f"**Backend domains:** {', '.join(backend) or 'none'}. "
+                    f"**Frontend features:** {', '.join(frontend) or 'none (see the entry points)'}.",
+                    "**Decisions:**\n\n" + ("\n".join(f"- {a}" for a in adrs) if adrs else "No ADR."),
+                    "**Read first:**\n\n" + "\n".join(entries),
+                ]
+            )
+        )
+    pages["features.md"] = page(
+        "Feature map",
+        "Each product feature, with the architecture guides that explain it, the decisions behind it, the "
+        "backend domains and frontend features that implement it, and the files to read first. It is "
+        f"generated from [`features.yml`]({rel(FEATURES_FILE, here)}); edit that file, then run "
+        "`pnpm docs:generate`. Every backend domain and frontend feature belongs to at least one feature.",
+        "| Feature | Backend | Frontend | Guides |\n| --- | --- | --- | --- |\n" + "\n".join(rows),
+        "## Features",
+        *sections,
+    )
+
+    def sentence(links: list[str]) -> str:
+        return f"Part of: {', '.join(links)}. " if links else ""
+
+    return (
+        {d: sentence(v) for d, v in backend_part_of.items()},
+        {f: sentence(v) for f, v in frontend_part_of.items()},
+    )
+
+
+# --- code references in hand-written pages -----------------------------------
+
+DEVELOPER = REPO / "docs" / "developer"
+CODE_LINK = re.compile(r"\[`([A-Za-z_][\w.]*)(?:\(\))?`\]\(([^)#\s]+\.(?:py|tsx?))(?:#[^)]*)?\)")
+
+
+def python_names(path: Path) -> tuple[set[str], dict[str, set[str]]]:
+    """Every name defined anywhere in a module, and the members of each class."""
+    names: set[str] = set()
+    members: dict[str, set[str]] = {}
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            names.update(t.id for t in targets if isinstance(t, ast.Name))
+        elif isinstance(node, ast.TypeAlias):
+            names.add(node.name.id)
+        if isinstance(node, ast.ClassDef):
+            members[node.name] = {
+                child.name
+                for child in node.body
+                if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            } | {
+                t.id
+                for child in node.body
+                if isinstance(child, (ast.Assign, ast.AnnAssign))
+                for t in (child.targets if isinstance(child, ast.Assign) else [child.target])
+                if isinstance(t, ast.Name)
+            }
+    return names, members
+
+
+def defined_in(reference: str, path: Path) -> bool:
+    parts = reference.split(".")
+    if path.suffix == ".py":
+        names, members = python_names(path)
+        if len(parts) >= 2 and parts[-2] in members:
+            return parts[-1] in members[parts[-2]]
+        return parts[-1] in names
+    text = path.read_text(encoding="utf-8")
+    name = re.escape(parts[-1])
+    declaration = rf"\b(?:function|class|const|let|var|type|interface|enum)\s+{name}\b|^\s*(?:async\s+)?{name}\s*\("
+    return re.search(declaration, text, re.M) is not None
+
+
+def reference_problems() -> list[str]:
+    """Links like [`Class.method`](path.py) in hand-written pages whose name the file no longer defines."""
+    problems = []
+    for doc in sorted(DEVELOPER.rglob("*.md")):
+        if OUT in doc.parents:
+            continue
+        text = doc.read_text(encoding="utf-8")
+        for match in CODE_LINK.finditer(text):
+            reference, target = match.groups()
+            if re.search(r"\.(?:py|tsx?|mjs|md)$", reference):
+                continue  # the link text is a file name, not a code name
+            path = (doc.parent / target).resolve()
+            line = text.count("\n", 0, match.start()) + 1
+            where = f"{doc.relative_to(REPO).as_posix()}:{line}"
+            if not path.is_file():
+                problems.append(f"{where}: {target} doesn't exist")
+            elif not defined_in(reference, path):
+                problems.append(f"{where}: `{reference}` is not defined in {path.relative_to(REPO).as_posix()}")
+    return problems
 
 
 # --- main --------------------------------------------------------------------
@@ -502,8 +863,10 @@ def frontend_pages(pages: dict[str, str]) -> None:
 
 def generate() -> dict[str, str]:
     pages: dict[str, str] = {}
-    backend_pages(pages)
-    frontend_pages(pages)
+    backend_api, frontend_api = api_map(pages)
+    backend_part_of, frontend_part_of = feature_map(pages)
+    backend_pages(pages, backend_api, backend_part_of)
+    frontend_pages(pages, frontend_api, frontend_part_of)
     return pages
 
 
@@ -511,6 +874,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
     parser.add_argument("--check", action="store_true", help="fail if the generated pages are stale")
     args = parser.parse_args()
+    problems = reference_problems()
+    if problems:
+        print("Hand-written developer pages name code that doesn't exist:")
+        print("\n".join(f"  {problem}" for problem in problems))
+        return 1
     pages = generate()
     existing = {p.relative_to(OUT).as_posix() for p in OUT.rglob("*.md")} if OUT.exists() else set()
     stale = sorted(

@@ -2,7 +2,7 @@
 
 # Frontend feature: setup
 
-Code: [`apps/frontend/src/features/setup/`](../../../../apps/frontend/src/features/setup). Shared folders it imports: `components`, `lib`, `hooks`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/setup/`](../../../../apps/frontend/src/features/setup). Shared folders it imports: `components`, `lib`, `hooks`. Part of: [Guided setup](../features.md#guided-setup). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
@@ -41,3 +41,20 @@ Tests are left out.
 - [`components/setup-import-step.tsx`](../../../../apps/frontend/src/features/setup/components/setup-import-step.tsx)
 - [`components/setup-ready-step.tsx`](../../../../apps/frontend/src/features/setup/components/setup-ready-step.tsx)
 - [`components/setup-walkthrough.tsx`](../../../../apps/frontend/src/features/setup/components/setup-walkthrough.tsx)
+
+## API calls
+
+The 10 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/chat/models` | `chatModelsList` | signed in | [chat](../backend/chat.md) |
+| GET | `/settings/app/providers` | `appProviderSettingsGet` | admin | [settings](../backend/settings.md) |
+| PUT | `/settings/app/providers` | `appProviderSettingsUpdate` | admin | [settings](../backend/settings.md) |
+| GET | `/settings/app/providers/services` | `appProviderServicesList` | admin | [settings](../backend/settings.md) |
+| GET | `/settings/app/providers/{provider_id}/models` | `appProviderModelsList` | admin | [settings](../backend/settings.md) |
+| POST | `/settings/app/providers/{provider_id}/models/discover` | `appProviderModelsDiscoverAndSync` | admin | [settings](../backend/settings.md) |
+| PUT | `/settings/app/providers/{provider_id}/models/{model_id}` | `appProviderModelUpdate` | admin | [settings](../backend/settings.md) |
+| PUT | `/settings/user/{key}` | `userSettingUpdate` | signed in | [settings](../backend/settings.md) |
+| GET | `/settings/app/setup` | `setupProgressGet` | admin | [setup](../backend/setup.md) |
+| PUT | `/settings/app/setup/steps/{step_id}` | `setupStepUpdate` | admin | [setup](../backend/setup.md) |

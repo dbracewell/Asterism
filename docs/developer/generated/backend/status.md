@@ -4,7 +4,7 @@
 
 Readiness and the admin status view (US-86.6, ADR-0074).
 
-Code: [`apps/backend/asterism/domains/status/`](../../../../apps/backend/asterism/domains/status). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/status/`](../../../../apps/backend/asterism/domains/status). Shared layers it imports: `core`, `db`, `common`. Part of: [Status and operations](../features.md#status-and-operations). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -40,3 +40,12 @@ None.
 ## Data model
 
 This domain owns no tables.
+
+## API
+
+The 2 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/health/ready` | `healthReady` | own check | [settings](../frontend/settings.md) |
+| GET | `/status` | `statusGet` | admin | [settings](../frontend/settings.md) |

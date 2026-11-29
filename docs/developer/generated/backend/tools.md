@@ -4,7 +4,7 @@
 
 Tool domain: policy catalog, execution context, registry, and builtin tools.
 
-Code: [`apps/backend/asterism/domains/tools/`](../../../../apps/backend/asterism/domains/tools). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/tools/`](../../../../apps/backend/asterism/domains/tools). Shared layers it imports: `core`, `db`, `common`. Part of: [Tools and components](../features.md#tools-and-components). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -93,3 +93,12 @@ flowchart LR
 ## Data model
 
 This domain owns no tables.
+
+## API
+
+The 2 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/tools/active` | `toolsGetActive` | signed in | [settings](../frontend/settings.md) |
+| GET | `/tools/all` | `toolsGetAll` | admin | [settings](../frontend/settings.md) |

@@ -2,7 +2,7 @@
 
 # Frontend feature: dashboard
 
-Code: [`apps/frontend/src/features/dashboard/`](../../../../apps/frontend/src/features/dashboard). Shared folders it imports: `components`, `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/dashboard/`](../../../../apps/frontend/src/features/dashboard). Shared folders it imports: `components`, `lib`. Part of: [App shell](../features.md#app-shell). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
@@ -45,3 +45,15 @@ Tests are left out.
 - [`components/theme-check.tsx`](../../../../apps/frontend/src/features/dashboard/components/theme-check.tsx)
 - [`components/update-timezone.tsx`](../../../../apps/frontend/src/features/dashboard/components/update-timezone.tsx)
 - [`components/workspace-navigation-row.tsx`](../../../../apps/frontend/src/features/dashboard/components/workspace-navigation-row.tsx)
+
+## API calls
+
+The 5 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/chat/` | `chatSessionGetMany` | signed in | [chat](../backend/chat.md) |
+| DELETE | `/chat/bulk` | `chatSessionBulkDelete` | signed in | [chat](../backend/chat.md) |
+| GET | `/chat/{chat_id}` | `chatSessionGetOne` | signed in | [chat](../backend/chat.md) |
+| PATCH | `/chat/{chat_id}` | `chatSessionUpdate` | signed in | [chat](../backend/chat.md) |
+| GET | `/projects/{project_id}` | `projectGetOne` | signed in | [projects](../backend/projects.md) |

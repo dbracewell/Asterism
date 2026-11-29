@@ -4,7 +4,7 @@
 
 Knowledge domain: the platform's derived, retrievable knowledge about a file.
 
-Code: [`apps/backend/asterism/domains/knowledge/`](../../../../apps/backend/asterism/domains/knowledge). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/knowledge/`](../../../../apps/backend/asterism/domains/knowledge). Shared layers it imports: `core`, `db`, `common`. Part of: [Files and knowledge](../features.md#files-and-knowledge). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -76,7 +76,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 2 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `user_files` ([files](files.md)), `users` ([user](user.md)).
+This domain owns 2 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `user_files` ([files](files.md)), `users` ([user](user.md)).
 
 ```mermaid
 erDiagram
@@ -121,3 +121,18 @@ erDiagram
 | --- | --- |
 | `file_knowledge_artifacts` | [`FileKnowledgeArtifactModel`](../../../../apps/backend/asterism/domains/knowledge/models.py) |
 | `file_knowledge_extractions` | [`FileKnowledgeExtractionModel`](../../../../apps/backend/asterism/domains/knowledge/models.py) |
+
+## API
+
+The 8 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| POST | `/settings/app/caption-model/cancel` | `appCaptionModelCancel` | admin | [settings](../frontend/settings.md) |
+| POST | `/settings/app/caption-model/download` | `appCaptionModelDownload` | admin | [settings](../frontend/settings.md) |
+| GET | `/settings/app/caption-model/status` | `appCaptionModelStatus` | admin | [settings](../frontend/settings.md) |
+| GET | `/settings/app/captioning` | `appCaptioningGet` | admin | [settings](../frontend/settings.md) |
+| PUT | `/settings/app/captioning` | `appCaptioningUpdate` | admin | [settings](../frontend/settings.md) |
+| GET | `/settings/app/image-search/status` | `appImageSearchStatus` | admin | [settings](../frontend/settings.md) |
+| GET | `/settings/app/knowledge-embedding/status` | `appKnowledgeEmbeddingStatus` | admin | [settings](../frontend/settings.md) |
+| PUT | `/settings/app/knowledge-processing-profile` | `appKnowledgeProcessingProfileUpdate` | admin | — |

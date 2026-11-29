@@ -4,7 +4,7 @@
 
 Course packs published to a class (US-60.3, ADR-0054).
 
-Code: [`apps/backend/asterism/domains/courses/`](../../../../apps/backend/asterism/domains/courses). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/courses/`](../../../../apps/backend/asterism/domains/courses). Shared layers it imports: `core`, `db`, `common`. Part of: [Classes and courses](../features.md#classes-and-courses). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -74,7 +74,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 4 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `classes` ([classes](classes.md)), `projects` ([projects](projects.md)), `users` ([user](user.md)).
+This domain owns 4 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `classes` ([classes](classes.md)), `projects` ([projects](projects.md)), `users` ([user](user.md)).
 
 ```mermaid
 erDiagram
@@ -128,3 +128,15 @@ erDiagram
 | `course_copy_items` | [`CourseCopyItemModel`](../../../../apps/backend/asterism/domains/courses/models.py) |
 | `course_files` | [`CourseFileModel`](../../../../apps/backend/asterism/domains/courses/models.py) |
 | `course_versions` | [`CourseVersionModel`](../../../../apps/backend/asterism/domains/courses/models.py) |
+
+## API
+
+The 5 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/classes/joined/{class_id}/course` | `classCourseGet` | signed in | [classes](../frontend/classes.md) |
+| POST | `/classes/joined/{class_id}/course` | `classCourseApply` | signed in | [classes](../frontend/classes.md) |
+| POST | `/classes/{class_id}/course` | `classCoursePublish` | signed in | [classes](../frontend/classes.md) |
+| GET | `/classes/{class_id}/course/versions` | `classCourseVersionGetMany` | signed in | [classes](../frontend/classes.md) |
+| GET | `/classes/{class_id}/insights` | `classInsightsGet` | signed in | [classes](../frontend/classes.md) |

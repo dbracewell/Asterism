@@ -4,7 +4,7 @@
 
 ChatGPT plan connection: per-user Sign in with ChatGPT credentials.
 
-Code: [`apps/backend/asterism/domains/chatgpt/`](../../../../apps/backend/asterism/domains/chatgpt). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/chatgpt/`](../../../../apps/backend/asterism/domains/chatgpt). Shared layers it imports: `core`, `db`, `common`. Part of: [Models and providers](../features.md#models-and-providers). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -60,7 +60,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 3 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
+This domain owns 3 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `users` ([user](user.md)).
 
 ```mermaid
 erDiagram
@@ -106,3 +106,19 @@ erDiagram
 | `chatgpt_authorizations` | [`ChatGPTAuthorizationModel`](../../../../apps/backend/asterism/domains/chatgpt/models.py) |
 | `chatgpt_connections` | [`ChatGPTConnectionModel`](../../../../apps/backend/asterism/domains/chatgpt/models.py) |
 | `chatgpt_host` | [`ChatGPTHostModel`](../../../../apps/backend/asterism/domains/chatgpt/models.py) |
+
+## API
+
+The 9 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/chatgpt/callback` | `callback_chatgpt_callback_get` | own check | — |
+| GET | `/chatgpt/connection` | `chatgptConnectionGet` | signed in | [chatgpt](../frontend/chatgpt.md) |
+| POST | `/chatgpt/connection/authorize` | `chatgptConnectionAuthorize` | signed in | [chatgpt](../frontend/chatgpt.md) |
+| POST | `/chatgpt/connection/disconnect` | `chatgptConnectionDisconnect` | signed in | [chatgpt](../frontend/chatgpt.md) |
+| POST | `/chatgpt/connection/models` | `chatgptPlanModelsSync` | signed in | [chatgpt](../frontend/chatgpt.md) |
+| POST | `/chatgpt/connection/notice` | `chatgptPlanNoticeDismiss` | signed in | [chatgpt](../frontend/chatgpt.md) |
+| POST | `/chatgpt/connection/resume` | `chatgptPlanUsageResume` | signed in | [chatgpt](../frontend/chatgpt.md) |
+| GET | `/settings/app/chatgpt` | `chatgptPolicyGet` | admin | [settings](../frontend/settings.md) |
+| PUT | `/settings/app/chatgpt` | `chatgptPolicyUpdate` | admin | [settings](../frontend/settings.md) |

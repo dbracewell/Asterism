@@ -4,7 +4,7 @@
 
 Groups: every user is in exactly one; built-in admin, educator and student, plus admin-managed custom groups that policies can target (ADR-0058).
 
-Code: [`apps/backend/asterism/domains/groups/`](../../../../apps/backend/asterism/domains/groups). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/groups/`](../../../../apps/backend/asterism/domains/groups). Shared layers it imports: `core`, `db`, `common`. Part of: [Accounts and groups](../features.md#accounts-and-groups). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -63,7 +63,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. It has no foreign keys to other domains' tables.
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. It has no foreign keys to other domains' tables.
 
 ```mermaid
 erDiagram
@@ -83,3 +83,18 @@ erDiagram
 | Table | Model |
 | --- | --- |
 | `groups` | [`GroupModel`](../../../../apps/backend/asterism/domains/groups/models.py) |
+
+## API
+
+The 8 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/groups` | `groupGetMany` | admin | [settings](../frontend/settings.md) |
+| POST | `/groups` | `groupCreate` | admin | [settings](../frontend/settings.md) |
+| GET | `/groups/access-options` | `groupAccessOptions` | admin | [settings](../frontend/settings.md) |
+| PUT | `/groups/members/{user_id}` | `groupMemberMove` | admin | [settings](../frontend/settings.md) |
+| DELETE | `/groups/{group_id}` | `groupDelete` | admin | [settings](../frontend/settings.md) |
+| PATCH | `/groups/{group_id}` | `groupRename` | admin | [settings](../frontend/settings.md) |
+| PUT | `/groups/{group_id}/access` | `groupAccessUpdate` | admin | [settings](../frontend/settings.md) |
+| PUT | `/groups/{group_id}/budget` | `groupBudgetUpdate` | admin | [settings](../frontend/settings.md) |

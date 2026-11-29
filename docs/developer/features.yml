@@ -1,0 +1,346 @@
+# The feature map: each product feature with its architecture guides, ADRs,
+# backend domains, frontend features and the files to read first.
+#
+# `pnpm docs:generate` renders it as docs/developer/generated/features.md and
+# links it from every domain and feature page. `pnpm docs:check` fails when a
+# backend domain or frontend feature folder is in no feature, or when a guide,
+# ADR, domain, feature or entry point named here doesn't exist.
+#
+# Fields:
+#   name         heading on the feature index (letters, digits and spaces)
+#   summary      one or two sentences: what the feature does for a person
+#   guides       file names (without .md) under docs/architecture/
+#   adrs         four-digit ADR numbers under docs/adr/
+#   backend      domain folders under apps/backend/asterism/domains/
+#   frontend     feature folders under apps/frontend/src/features/
+#   entry_points files to read first, in reading order, relative to the repo root
+
+features:
+  - name: Chat and streaming
+    summary: >-
+      Sending a message, running the turn and streaming the reply over a WebSocket,
+      with branches, comparisons, verification, citations and chat search.
+    guides: [chat-and-websocket, capacity, markdown-content]
+    adrs: ["0020", "0027", "0039", "0040", "0041", "0042", "0046", "0060", "0081", "0084", "0085"]
+    backend: [chat]
+    frontend: [chat]
+    entry_points:
+      - apps/backend/asterism/domains/chat/router.py
+      - apps/backend/asterism/domains/chat/controller.py
+      - apps/backend/asterism/domains/chat/orchestrator.py
+      - apps/frontend/src/features/chat/components/chat-session.tsx
+
+  - name: Agents and orchestration
+    summary: >-
+      Each user's main-agent configuration and sub-agent definitions, the bounded
+      agent loop, delegation to sub-agents and the execution scope every turn runs in.
+    guides: [agent-runtime, execution-context, context-isolation]
+    adrs: ["0038", "0059", "0066"]
+    backend: [agent]
+    frontend: []
+    entry_points:
+      - apps/backend/asterism/domains/agent/execution_scope.py
+      - apps/backend/asterism/domains/agent/agent.py
+      - apps/backend/asterism/domains/agent/tool_dispatch.py
+
+  - name: Tools and components
+    summary: >-
+      The tool registry and its allowlist, the builtin tools, and the pluggable
+      components (search, fetch and others) that admins configure.
+    guides: [tool-authorization]
+    adrs: ["0065"]
+    backend: [tools, components]
+    frontend: []
+    entry_points:
+      - apps/backend/asterism/domains/tools/registry.py
+      - apps/backend/asterism/domains/tools/catalog.py
+      - apps/backend/asterism/domains/components/registry.py
+
+  - name: Models and providers
+    summary: >-
+      OpenAI-compatible providers and their models, the streaming LLM client, and
+      the ChatGPT plan connection.
+    guides: [llm-providers]
+    adrs: ["0025", "0086"]
+    backend: [llm, chatgpt]
+    frontend: [chatgpt]
+    entry_points:
+      - apps/backend/asterism/domains/llm/client.py
+      - apps/backend/asterism/domains/llm/responses.py
+      - apps/backend/asterism/domains/settings/providers.py
+
+  - name: Files and knowledge
+    summary: >-
+      Uploaded and produced files, their conversion to text, knowledge extraction
+      and embeddings, and scoped retrieval with citations.
+    guides: [file-knowledge-processing, knowledge-retrieval]
+    adrs: ["0012", "0017", "0018", "0077", "0079"]
+    backend: [files, knowledge, retrieval]
+    frontend: [files]
+    entry_points:
+      - apps/backend/asterism/domains/files/service.py
+      - apps/backend/asterism/domains/files/processor.py
+      - apps/backend/asterism/domains/knowledge/ingestion.py
+      - apps/backend/asterism/domains/retrieval/service.py
+
+  - name: Projects
+    summary: >-
+      Owned workspaces with files, goals, areas and selected sub-agents, and the
+      file scope their chats inherit.
+    guides: [project-workspaces]
+    adrs: ["0017", "0047"]
+    backend: [projects]
+    frontend: [projects]
+    entry_points:
+      - apps/backend/asterism/domains/projects/service.py
+      - apps/backend/asterism/domains/projects/scope.py
+      - apps/frontend/src/features/projects/components/project-workspace.tsx
+
+  - name: Study tools
+    summary: >-
+      Decks, cards, quizzes, notes and study guides drawn from project sources,
+      spaced review and mastery, and drafts proposed from chat.
+    guides: [study-tools]
+    adrs: ["0033", "0034", "0035", "0036", "0037", "0049", "0050", "0067", "0080"]
+    backend: [study]
+    frontend: [study]
+    entry_points:
+      - apps/backend/asterism/domains/study/service.py
+      - apps/backend/asterism/domains/study/scheduling.py
+      - apps/backend/asterism/domains/study/proposals.py
+
+  - name: Learning modes
+    summary: >-
+      Response modes that shape how the agent teaches (hints, feedback sections,
+      spot the error, rubric feedback) and the policy that picks one.
+    guides: [learning-modes]
+    adrs: ["0028", "0029", "0030", "0031", "0043", "0044", "0045", "0068"]
+    backend: [learning]
+    frontend: []
+    entry_points:
+      - apps/backend/asterism/domains/learning/catalog.py
+      - apps/backend/asterism/domains/learning/rubric_replies.py
+
+  - name: Reflections
+    summary: >-
+      A learner's notes on what they learned and what is unclear, optionally
+      drafted by the model from a chat.
+    guides: [project-workspaces]
+    adrs: ["0048"]
+    backend: [reflections]
+    frontend: [reflections]
+    entry_points:
+      - apps/backend/asterism/domains/reflections/service.py
+      - apps/backend/asterism/domains/reflections/draft.py
+
+  - name: Prompt templates and rubrics
+    summary: >-
+      Private prompt templates, the bundled frameworks, the prompt coach, and
+      rubrics used for draft feedback.
+    guides: [prompt-templates]
+    adrs: ["0026", "0044"]
+    backend: [prompt_templates]
+    frontend: [templates]
+    entry_points:
+      - apps/backend/asterism/domains/prompt_templates/service.py
+      - apps/backend/asterism/domains/prompt_templates/rubric_service.py
+      - apps/backend/asterism/domains/prompt_templates/coach.py
+
+  - name: Skills
+    summary: >-
+      Private SKILL.md documents, their assignment to the main agent or a
+      sub-agent, activation in chat and drafting a skill with the agent.
+    guides: [skills]
+    adrs: ["0022", "0023", "0061", "0062"]
+    backend: [skills]
+    frontend: [skills]
+    entry_points:
+      - apps/backend/asterism/domains/skills/service.py
+      - apps/backend/asterism/domains/skills/activation.py
+      - apps/backend/asterism/domains/skills/loading.py
+
+  - name: Canvas
+    summary: >-
+      Versioned, branch-aware documents and code beside a chat, with diagrams,
+      images and exports to Markdown, Word and PDF.
+    guides: [canvas]
+    adrs: ["0063", "0082", "0083"]
+    backend: [canvas]
+    frontend: [canvas]
+    entry_points:
+      - apps/backend/asterism/domains/canvas/service.py
+      - apps/backend/asterism/domains/canvas/exports.py
+      - apps/backend/asterism/domains/canvas/diagrams.py
+
+  - name: Image generation
+    summary: >-
+      The internal generate_image tool, its prompt safety check, and the ComfyUI,
+      local and ONNX providers. Admins configure it in settings; images appear in chat.
+    guides: [image-generation]
+    adrs: ["0064", "0077"]
+    backend: [image_generation]
+    frontend: []
+    entry_points:
+      - apps/backend/asterism/domains/image_generation/service.py
+      - apps/backend/asterism/domains/image_generation/providers.py
+      - apps/backend/asterism/domains/image_generation/safety.py
+      - apps/frontend/src/features/settings/ui/admin-settings/image-gen-settings.tsx
+
+  - name: Long term memory
+    summary: >-
+      Owner-only user and project memories, the proposals the agent makes, and the
+      memories each accepted turn used.
+    guides: [context-isolation]
+    adrs: ["0078"]
+    backend: [memory]
+    frontend: [memory]
+    entry_points:
+      - apps/backend/asterism/domains/memory/service.py
+      - apps/backend/asterism/domains/memory/turns.py
+      - apps/backend/asterism/domains/memory/proposals.py
+
+  - name: Classes and courses
+    summary: >-
+      Educator-run classes that students join with a code, course packs published
+      to a class, class mode policy and class insights.
+    guides: [classes-and-courses]
+    adrs: ["0053", "0054", "0055", "0056"]
+    backend: [classes, courses]
+    frontend: [classes]
+    entry_points:
+      - apps/backend/asterism/domains/classes/service.py
+      - apps/backend/asterism/domains/courses/publish.py
+      - apps/backend/asterism/domains/courses/insights.py
+
+  - name: Team packs
+    summary: >-
+      Shareable, inert pack files of sub-agents, skills, templates and rubrics:
+      export, review and import.
+    guides: [team-packs]
+    adrs: ["0051"]
+    backend: [packs]
+    frontend: []
+    entry_points:
+      - apps/backend/asterism/domains/packs/documents.py
+      - apps/backend/asterism/domains/packs/review.py
+      - apps/backend/asterism/domains/packs/importer.py
+      - apps/frontend/src/app/(main)/team-packs/page.tsx
+
+  - name: Accounts and groups
+    summary: >-
+      Sign-in with Better Auth and JWTs, the backend's copy of each user, About
+      you, groups, and account suspension and deletion.
+    guides: [auth-and-security]
+    adrs: ["0057", "0058", "0066", "0070", "0071"]
+    backend: [user, groups]
+    frontend: [auth]
+    entry_points:
+      - apps/frontend/src/lib/auth-core.ts
+      - apps/backend/asterism/domains/user/dependencies.py
+      - apps/backend/asterism/domains/user/lifecycle.py
+      - apps/backend/asterism/domains/groups/service.py
+
+  - name: Settings and availability
+    summary: >-
+      Admin and user settings, and what the admin lets each person use, read live.
+    guides: [operations]
+    adrs: ["0068"]
+    backend: [settings, availability]
+    frontend: [settings, availability]
+    entry_points:
+      - apps/backend/asterism/domains/settings/settings_router.py
+      - apps/backend/asterism/domains/availability/service.py
+      - apps/frontend/src/features/settings/ui/settings-page-view.tsx
+
+  - name: Guided setup
+    summary: >-
+      The administrator's first-run walkthrough: which setup steps are done or skipped.
+    guides: [operations]
+    adrs: []
+    backend: [setup]
+    frontend: [setup]
+    entry_points:
+      - apps/backend/asterism/domains/setup/service.py
+      - apps/frontend/src/features/setup/components/setup-walkthrough.tsx
+
+  - name: Settings export and import
+    summary: >-
+      Moving application settings between instances in one encrypted file.
+    guides: [operations]
+    adrs: ["0052"]
+    backend: [settings_transfer]
+    frontend: []
+    entry_points:
+      - apps/backend/asterism/domains/settings_transfer/export.py
+      - apps/backend/asterism/domains/settings_transfer/importer.py
+      - apps/backend/asterism/domains/settings_transfer/coverage.py
+
+  - name: Status and operations
+    summary: >-
+      Readiness checks, the admin status view, production logs and the capacity check.
+    guides: [operations, capacity]
+    adrs: ["0074", "0075"]
+    backend: [status]
+    frontend: []
+    entry_points:
+      - apps/backend/asterism/domains/status/service.py
+      - apps/backend/asterism/core/lifespan.py
+
+  - name: Usage and budgets
+    summary: >-
+      One ledger of every model call and image, budgets by group, and usage reports.
+    guides: [usage-and-budgets]
+    adrs: ["0073"]
+    backend: [usage]
+    frontend: [usage]
+    entry_points:
+      - apps/backend/asterism/domains/usage/service.py
+      - apps/backend/asterism/domains/usage/reports.py
+
+  - name: Data export and backup
+    summary: >-
+      Download my data for each person, and backup and restore of the whole instance.
+    guides: [backup-and-restore, data-and-storage]
+    adrs: ["0072", "0076"]
+    backend: [data_export]
+    frontend: []
+    entry_points:
+      - apps/backend/asterism/domains/data_export/archive.py
+      - apps/backend/asterism/backup/restore.py
+
+  - name: Themes
+    summary: >-
+      Platform-wide color themes: the bundled palettes, the theme editor and
+      where custom themes are stored.
+    guides: [themes, theme-storage, bundled-theme-palettes]
+    adrs: ["0024"]
+    backend: []
+    frontend: [theme]
+    entry_points:
+      - apps/frontend/src/features/theme/server/repository.ts
+      - apps/frontend/src/features/theme/contrast.ts
+
+  - name: Help and the user guide
+    summary: >-
+      In-app help pages, page help, the first-chat tour, and the user guide
+      rendered from docs/guide.
+    guides: [frontend]
+    adrs: ["0032"]
+    backend: []
+    frontend: [help, guide]
+    entry_points:
+      - apps/frontend/src/features/help/registry.ts
+      - apps/frontend/src/features/guide/server/guide-files.ts
+
+  - name: App shell
+    summary: >-
+      The sidebar, navigation and header around every screen, the request proxy,
+      and the shared worker that delivers server events to every tab.
+    guides: [frontend, overview]
+    adrs: ["0019"]
+    backend: []
+    frontend: [dashboard, sse]
+    entry_points:
+      - apps/frontend/src/proxy.ts
+      - apps/frontend/src/features/dashboard/components/app-sidebar.tsx
+      - apps/frontend/src/features/sse/lib/event-bus.ts

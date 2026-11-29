@@ -2,7 +2,7 @@
 
 # Frontend feature: skills
 
-Code: [`apps/frontend/src/features/skills/`](../../../../apps/frontend/src/features/skills). Shared folders it imports: `components`, `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/skills/`](../../../../apps/frontend/src/features/skills). Shared folders it imports: `components`, `lib`. Part of: [Skills](../features.md#skills). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
@@ -42,3 +42,25 @@ Tests are left out.
 
 - [`hooks/use-skill-draft.ts`](../../../../apps/frontend/src/features/skills/hooks/use-skill-draft.ts)
 - [`hooks/use-skill-list-params.ts`](../../../../apps/frontend/src/features/skills/hooks/use-skill-list-params.ts)
+
+## API calls
+
+The 15 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/chat/models` | `chatModelsList` | signed in | [chat](../backend/chat.md) |
+| DELETE | `/chat/{chat_id}` | `chatSessionDelete` | signed in | [chat](../backend/chat.md) |
+| POST | `/chat/{chat_id}/message` | `chatMessageSend` | signed in | [chat](../backend/chat.md) |
+| GET | `/settings/user/main-agent` | `mainAgentGet` | signed in | [settings](../backend/settings.md) |
+| GET | `/agents/sub-agents/{agent_id}/skills` | `subAgentSkillsGet` | signed in | [skills](../backend/skills.md) |
+| GET | `/settings/user/main-agent/skills` | `mainAgentSkillsGet` | signed in | [skills](../backend/skills.md) |
+| PUT | `/settings/user/main-agent/skills` | `mainAgentSkillsUpdate` | signed in | [skills](../backend/skills.md) |
+| GET | `/skills/` | `skillGetMany` | signed in | [skills](../backend/skills.md) |
+| POST | `/skills/` | `skillCreate` | signed in | [skills](../backend/skills.md) |
+| POST | `/skills/drafts` | `skillDraftCreate` | signed in | [skills](../backend/skills.md) |
+| GET | `/skills/drafts/{chat_id}` | `skillDraftGetOne` | signed in | [skills](../backend/skills.md) |
+| GET | `/skills/eligible` | `skillEligibleGetMany` | signed in | [skills](../backend/skills.md) |
+| DELETE | `/skills/{skill_id}` | `skillDelete` | signed in | [skills](../backend/skills.md) |
+| GET | `/skills/{skill_id}` | `skillGetOne` | signed in | [skills](../backend/skills.md) |
+| PUT | `/skills/{skill_id}` | `skillUpdate` | signed in | [skills](../backend/skills.md) |

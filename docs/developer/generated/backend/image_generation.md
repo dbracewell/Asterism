@@ -4,7 +4,7 @@
 
 Image generation: the admin policy, the prompt safety check, and the ComfyUI, local and ONNX providers behind the internal generate_image tool (ADR-0064).
 
-Code: [`apps/backend/asterism/domains/image_generation/`](../../../../apps/backend/asterism/domains/image_generation). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/image_generation/`](../../../../apps/backend/asterism/domains/image_generation). Shared layers it imports: `core`, `db`, `common`. Part of: [Image generation](../features.md#image-generation). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -98,7 +98,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chats` ([chat](chat.md)), `users` ([user](user.md)).
+This domain owns 1 table. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `chats` ([chat](chat.md)), `users` ([user](user.md)).
 
 ```mermaid
 erDiagram
@@ -128,3 +128,25 @@ erDiagram
 | Table | Model |
 | --- | --- |
 | `image_generations` | [`ImageGenerationModel`](../../../../apps/backend/asterism/domains/image_generation/models.py) |
+
+## API
+
+The 15 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/image-generation/availability` | `imageGenerationAvailability` | signed in | `app/`, [chat](../frontend/chat.md), [settings](../frontend/settings.md) |
+| GET | `/settings/app/image-generation` | `imageGenerationPolicyGet` | admin | [settings](../frontend/settings.md) |
+| PUT | `/settings/app/image-generation` | `imageGenerationPolicyUpdate` | admin | [settings](../frontend/settings.md) |
+| GET | `/settings/app/image-generation/local` | `localImageOverview` | admin | [settings](../frontend/settings.md) |
+| PUT | `/settings/app/image-generation/local` | `localImageSelect` | admin | [settings](../frontend/settings.md) |
+| DELETE | `/settings/app/image-generation/local/models/{model_id}` | `localImageRemove` | admin | [settings](../frontend/settings.md) |
+| DELETE | `/settings/app/image-generation/local/models/{model_id}/download` | `localImageCancelDownload` | admin | [settings](../frontend/settings.md) |
+| POST | `/settings/app/image-generation/local/models/{model_id}/download` | `localImageDownload` | admin | [settings](../frontend/settings.md) |
+| GET | `/settings/app/image-generation/onnx` | `onnxImageOverview` | admin | [settings](../frontend/settings.md) |
+| PUT | `/settings/app/image-generation/onnx` | `onnxImageSelect` | admin | [settings](../frontend/settings.md) |
+| DELETE | `/settings/app/image-generation/onnx/models/{model_id}` | `onnxImageRemove` | admin | [settings](../frontend/settings.md) |
+| DELETE | `/settings/app/image-generation/onnx/models/{model_id}/download` | `onnxImageCancelDownload` | admin | [settings](../frontend/settings.md) |
+| POST | `/settings/app/image-generation/onnx/models/{model_id}/download` | `onnxImageDownload` | admin | [settings](../frontend/settings.md) |
+| GET | `/settings/app/image-generation/status` | `imageGenerationProviderStatus` | admin | [settings](../frontend/settings.md) |
+| POST | `/settings/app/image-generation/test` | `imageGenerationTest` | admin | [settings](../frontend/settings.md) |

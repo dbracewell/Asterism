@@ -4,7 +4,7 @@
 
 Users: the backend copy of each Better Auth identity, About you, account lifecycle (suspension, deletion requests) and admin user management.
 
-Code: [`apps/backend/asterism/domains/user/`](../../../../apps/backend/asterism/domains/user). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/user/`](../../../../apps/backend/asterism/domains/user). Shared layers it imports: `core`, `db`, `common`. Part of: [Accounts and groups](../features.md#accounts-and-groups). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -109,7 +109,7 @@ flowchart LR
 
 ## Data model
 
-This domain owns 3 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labelled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `groups` ([groups](groups.md)).
+This domain owns 3 tables. Each line joins a referenced table (one end) to the table holding the foreign key (many end), labeled with that column; a circle on the one end means the column is nullable. Tables owned by other domains are drawn as empty boxes: `groups` ([groups](groups.md)).
 
 ```mermaid
 erDiagram
@@ -139,3 +139,21 @@ erDiagram
 | `account_deletion_requests` | [`AccountDeletionRequestModel`](../../../../apps/backend/asterism/domains/user/models.py) |
 | `deleted_users` | [`DeletedUserModel`](../../../../apps/backend/asterism/domains/user/models.py) |
 | `users` | [`UserModel`](../../../../apps/backend/asterism/domains/user/models.py) |
+
+## API
+
+The 11 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/users/` | `userGetMany` | admin | [settings](../frontend/settings.md) |
+| POST | `/users/` | `userCreateUser` | own check | — |
+| GET | `/users/me/about` | `userAboutGet` | signed in | [settings](../frontend/settings.md) |
+| PUT | `/users/me/about` | `userAboutUpdate` | signed in | [settings](../frontend/settings.md) |
+| DELETE | `/users/me/deletion-request` | `userDeletionRequestWithdraw` | signed in | [settings](../frontend/settings.md) |
+| GET | `/users/me/deletion-request` | `userDeletionRequestGet` | signed in | [settings](../frontend/settings.md) |
+| PUT | `/users/me/deletion-request` | `userDeletionRequestCreate` | signed in | [settings](../frontend/settings.md) |
+| DELETE | `/users/{user_id}` | `userDelete` | admin | [auth](../frontend/auth.md) |
+| DELETE | `/users/{user_id}/deletion-request` | `userDeletionRequestDismiss` | admin | [settings](../frontend/settings.md) |
+| DELETE | `/users/{user_id}/suspension` | `userReactivate` | admin | [auth](../frontend/auth.md) |
+| PUT | `/users/{user_id}/suspension` | `userSuspend` | admin | [auth](../frontend/auth.md) |

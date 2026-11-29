@@ -4,7 +4,7 @@
 
 Scoped retrieval independent of tools, chats, and provider implementations.
 
-Code: [`apps/backend/asterism/domains/retrieval/`](../../../../apps/backend/asterism/domains/retrieval). Shared layers it imports: `core`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/retrieval/`](../../../../apps/backend/asterism/domains/retrieval). Shared layers it imports: `core`, `common`. Part of: [Files and knowledge](../features.md#files-and-knowledge). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 

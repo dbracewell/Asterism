@@ -4,7 +4,7 @@
 
 Move application settings between instances in one encrypted file (EPIC-63).
 
-Code: [`apps/backend/asterism/domains/settings_transfer/`](../../../../apps/backend/asterism/domains/settings_transfer). Shared layers it imports: `core`, `db`, `common`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/settings_transfer/`](../../../../apps/backend/asterism/domains/settings_transfer). Shared layers it imports: `core`, `db`, `common`. Part of: [Settings export and import](../features.md#settings-export-and-import). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -56,3 +56,14 @@ None.
 ## Data model
 
 This domain owns no tables.
+
+## API
+
+The 4 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/settings/app/transfer/coverage` | `appSettingsTransferCoverage` | admin | [settings](../frontend/settings.md) |
+| POST | `/settings/app/transfer/export` | `appSettingsExport` | admin | [settings](../frontend/settings.md) |
+| POST | `/settings/app/transfer/import` | `appSettingsImport` | admin | [settings](../frontend/settings.md) |
+| POST | `/settings/app/transfer/preview` | `appSettingsImportPreview` | admin | [settings](../frontend/settings.md) |

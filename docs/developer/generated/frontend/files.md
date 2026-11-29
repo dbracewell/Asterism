@@ -2,7 +2,7 @@
 
 # Frontend feature: files
 
-Code: [`apps/frontend/src/features/files/`](../../../../apps/frontend/src/features/files). Shared folders it imports: `components`, `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/files/`](../../../../apps/frontend/src/features/files). Shared folders it imports: `components`, `lib`. Part of: [Files and knowledge](../features.md#files-and-knowledge). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
@@ -23,3 +23,13 @@ Tests are left out.
 ### Top level
 
 - [`file-view.tsx`](../../../../apps/frontend/src/features/files/file-view.tsx)
+
+## API calls
+
+The 3 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/files/info/{filename}` | `fileGetFileInfo` | signed in | [files](../backend/files.md) |
+| GET | `/files/{filename}/knowledge` | `fileKnowledgeGetStatus` | signed in | [files](../backend/files.md) |
+| GET | `/files/{filename}/similar` | `fileSimilarGetMany` | signed in | [files](../backend/files.md) |

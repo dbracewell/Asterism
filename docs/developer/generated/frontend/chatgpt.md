@@ -2,7 +2,7 @@
 
 # Frontend feature: chatgpt
 
-Code: [`apps/frontend/src/features/chatgpt/`](../../../../apps/frontend/src/features/chatgpt). Shared folders it imports: `components`, `lib`, `hooks`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/chatgpt/`](../../../../apps/frontend/src/features/chatgpt). Shared folders it imports: `components`, `lib`, `hooks`. Part of: [Models and providers](../features.md#models-and-providers). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
@@ -30,3 +30,16 @@ Tests are left out.
 
 - [`components/chatgpt-connection-settings.tsx`](../../../../apps/frontend/src/features/chatgpt/components/chatgpt-connection-settings.tsx)
 - [`components/plan-usage.tsx`](../../../../apps/frontend/src/features/chatgpt/components/plan-usage.tsx)
+
+## API calls
+
+The 6 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/chatgpt/connection` | `chatgptConnectionGet` | signed in | [chatgpt](../backend/chatgpt.md) |
+| POST | `/chatgpt/connection/authorize` | `chatgptConnectionAuthorize` | signed in | [chatgpt](../backend/chatgpt.md) |
+| POST | `/chatgpt/connection/disconnect` | `chatgptConnectionDisconnect` | signed in | [chatgpt](../backend/chatgpt.md) |
+| POST | `/chatgpt/connection/models` | `chatgptPlanModelsSync` | signed in | [chatgpt](../backend/chatgpt.md) |
+| POST | `/chatgpt/connection/notice` | `chatgptPlanNoticeDismiss` | signed in | [chatgpt](../backend/chatgpt.md) |
+| POST | `/chatgpt/connection/resume` | `chatgptPlanUsageResume` | signed in | [chatgpt](../backend/chatgpt.md) |

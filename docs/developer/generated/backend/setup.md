@@ -4,7 +4,7 @@
 
 The administrator's guided setup (EPIC-101): which steps are done or skipped.
 
-Code: [`apps/backend/asterism/domains/setup/`](../../../../apps/backend/asterism/domains/setup). Shared layers it imports: `core`, `db`. Back to the [backend module map](../backend.md).
+Code: [`apps/backend/asterism/domains/setup/`](../../../../apps/backend/asterism/domains/setup). Shared layers it imports: `core`, `db`. Part of: [Guided setup](../features.md#guided-setup). Back to the [backend module map](../backend.md).
 
 ## Domain dependencies
 
@@ -39,3 +39,12 @@ flowchart LR
 ## Data model
 
 This domain owns no tables.
+
+## API
+
+The 2 routes this domain's routers serve, with the frontend code that calls each through the generated client. See the [API map](../api.md) for how access is read.
+
+| Method | Path | Operation | Access | Frontend callers |
+| --- | --- | --- | --- | --- |
+| GET | `/settings/app/setup` | `setupProgressGet` | admin | [setup](../frontend/setup.md) |
+| PUT | `/settings/app/setup/steps/{step_id}` | `setupStepUpdate` | admin | [setup](../frontend/setup.md) |

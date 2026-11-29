@@ -2,7 +2,7 @@
 
 # Frontend feature: availability
 
-Code: [`apps/frontend/src/features/availability/`](../../../../apps/frontend/src/features/availability). Shared folders it imports: `lib`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/availability/`](../../../../apps/frontend/src/features/availability). Shared folders it imports: `lib`. Part of: [Settings and availability](../features.md#settings-and-availability). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
@@ -29,3 +29,11 @@ Tests are left out.
 ### Top level
 
 - [`queries.ts`](../../../../apps/frontend/src/features/availability/queries.ts)
+
+## API calls
+
+The 1 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/availability` | `availabilityGet` | signed in | [availability](../backend/availability.md) |

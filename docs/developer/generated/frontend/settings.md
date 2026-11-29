@@ -2,7 +2,7 @@
 
 # Frontend feature: settings
 
-Code: [`apps/frontend/src/features/settings/`](../../../../apps/frontend/src/features/settings). Shared folders it imports: `components`, `lib`, `hooks`. Back to the [frontend module map](../frontend.md).
+Code: [`apps/frontend/src/features/settings/`](../../../../apps/frontend/src/features/settings). Shared folders it imports: `components`, `lib`, `hooks`. Part of: [Settings and availability](../features.md#settings-and-availability). Back to the [frontend module map](../frontend.md).
 
 **Depends on:**
 
@@ -90,3 +90,104 @@ Tests are left out.
 - [`ui/user-settings/your-asterism-settings.tsx`](../../../../apps/frontend/src/features/settings/ui/user-settings/your-asterism-settings.tsx)
 - [`ui/user-settings/your-usage-section.tsx`](../../../../apps/frontend/src/features/settings/ui/user-settings/your-usage-section.tsx)
 - [`ui/user-settings-tab.tsx`](../../../../apps/frontend/src/features/settings/ui/user-settings-tab.tsx)
+
+## API calls
+
+The 94 backend operations this feature calls through the generated client.
+
+| Method | Path | Operation | Access | Domain |
+| --- | --- | --- | --- | --- |
+| GET | `/agents/sub-agents` | `subAgentsList` | signed in | [agent](../backend/agent.md) |
+| POST | `/agents/sub-agents` | `subAgentCreate` | signed in | [agent](../backend/agent.md) |
+| DELETE | `/agents/sub-agents/{agent_id}` | `subAgentDelete` | signed in | [agent](../backend/agent.md) |
+| PUT | `/agents/sub-agents/{agent_id}` | `subAgentUpdate` | signed in | [agent](../backend/agent.md) |
+| GET | `/settings/app/canvas` | `canvasPolicyGet` | admin | [canvas](../backend/canvas.md) |
+| PUT | `/settings/app/canvas` | `canvasPolicyUpdate` | admin | [canvas](../backend/canvas.md) |
+| GET | `/chat/models` | `chatModelsList` | signed in | [chat](../backend/chat.md) |
+| GET | `/settings/app/chatgpt` | `chatgptPolicyGet` | admin | [chatgpt](../backend/chatgpt.md) |
+| PUT | `/settings/app/chatgpt` | `chatgptPolicyUpdate` | admin | [chatgpt](../backend/chatgpt.md) |
+| GET | `/educator-access/requests` | `educatorRequestGetMany` | admin | [classes](../backend/classes.md) |
+| DELETE | `/educator-access/requests/{user_id}` | `educatorRequestDelete` | admin | [classes](../backend/classes.md) |
+| POST | `/educator-access/requests/{user_id}/approve` | `educatorRequestApprove` | admin | [classes](../backend/classes.md) |
+| GET | `/components/by_type/{component_type}` | `componentsByType` | signed in | [components](../backend/components.md) |
+| POST | `/components/{component_type}/{name}/test` | `componentsTest` | admin | [components](../backend/components.md) |
+| GET | `/data-export` | `dataExportGet` | signed in | [data_export](../backend/data_export.md) |
+| POST | `/data-export` | `dataExportCreate` | signed in | [data_export](../backend/data_export.md) |
+| POST | `/data-export/link` | `dataExportLinkCreate` | signed in | [data_export](../backend/data_export.md) |
+| GET | `/files/` | `fileGetMany` | signed in | [files](../backend/files.md) |
+| GET | `/groups` | `groupGetMany` | admin | [groups](../backend/groups.md) |
+| POST | `/groups` | `groupCreate` | admin | [groups](../backend/groups.md) |
+| GET | `/groups/access-options` | `groupAccessOptions` | admin | [groups](../backend/groups.md) |
+| PUT | `/groups/members/{user_id}` | `groupMemberMove` | admin | [groups](../backend/groups.md) |
+| DELETE | `/groups/{group_id}` | `groupDelete` | admin | [groups](../backend/groups.md) |
+| PATCH | `/groups/{group_id}` | `groupRename` | admin | [groups](../backend/groups.md) |
+| PUT | `/groups/{group_id}/access` | `groupAccessUpdate` | admin | [groups](../backend/groups.md) |
+| PUT | `/groups/{group_id}/budget` | `groupBudgetUpdate` | admin | [groups](../backend/groups.md) |
+| GET | `/image-generation/availability` | `imageGenerationAvailability` | signed in | [image_generation](../backend/image_generation.md) |
+| GET | `/settings/app/image-generation` | `imageGenerationPolicyGet` | admin | [image_generation](../backend/image_generation.md) |
+| PUT | `/settings/app/image-generation` | `imageGenerationPolicyUpdate` | admin | [image_generation](../backend/image_generation.md) |
+| GET | `/settings/app/image-generation/local` | `localImageOverview` | admin | [image_generation](../backend/image_generation.md) |
+| PUT | `/settings/app/image-generation/local` | `localImageSelect` | admin | [image_generation](../backend/image_generation.md) |
+| DELETE | `/settings/app/image-generation/local/models/{model_id}` | `localImageRemove` | admin | [image_generation](../backend/image_generation.md) |
+| DELETE | `/settings/app/image-generation/local/models/{model_id}/download` | `localImageCancelDownload` | admin | [image_generation](../backend/image_generation.md) |
+| POST | `/settings/app/image-generation/local/models/{model_id}/download` | `localImageDownload` | admin | [image_generation](../backend/image_generation.md) |
+| GET | `/settings/app/image-generation/onnx` | `onnxImageOverview` | admin | [image_generation](../backend/image_generation.md) |
+| PUT | `/settings/app/image-generation/onnx` | `onnxImageSelect` | admin | [image_generation](../backend/image_generation.md) |
+| DELETE | `/settings/app/image-generation/onnx/models/{model_id}` | `onnxImageRemove` | admin | [image_generation](../backend/image_generation.md) |
+| DELETE | `/settings/app/image-generation/onnx/models/{model_id}/download` | `onnxImageCancelDownload` | admin | [image_generation](../backend/image_generation.md) |
+| POST | `/settings/app/image-generation/onnx/models/{model_id}/download` | `onnxImageDownload` | admin | [image_generation](../backend/image_generation.md) |
+| GET | `/settings/app/image-generation/status` | `imageGenerationProviderStatus` | admin | [image_generation](../backend/image_generation.md) |
+| POST | `/settings/app/image-generation/test` | `imageGenerationTest` | admin | [image_generation](../backend/image_generation.md) |
+| POST | `/settings/app/caption-model/cancel` | `appCaptionModelCancel` | admin | [knowledge](../backend/knowledge.md) |
+| POST | `/settings/app/caption-model/download` | `appCaptionModelDownload` | admin | [knowledge](../backend/knowledge.md) |
+| GET | `/settings/app/caption-model/status` | `appCaptionModelStatus` | admin | [knowledge](../backend/knowledge.md) |
+| GET | `/settings/app/captioning` | `appCaptioningGet` | admin | [knowledge](../backend/knowledge.md) |
+| PUT | `/settings/app/captioning` | `appCaptioningUpdate` | admin | [knowledge](../backend/knowledge.md) |
+| GET | `/settings/app/image-search/status` | `appImageSearchStatus` | admin | [knowledge](../backend/knowledge.md) |
+| GET | `/settings/app/knowledge-embedding/status` | `appKnowledgeEmbeddingStatus` | admin | [knowledge](../backend/knowledge.md) |
+| GET | `/settings/app/memory` | `memoryPolicyGet` | admin | [memory](../backend/memory.md) |
+| PUT | `/settings/app/memory` | `memoryPolicyUpdate` | admin | [memory](../backend/memory.md) |
+| GET | `/users/me/memories/availability` | `memoryAvailability` | signed in | [memory](../backend/memory.md) |
+| GET | `/settings/app` | `appSettingsGet` | admin | [settings](../backend/settings.md) |
+| GET | `/settings/app/compaction` | `appCompactionGet` | admin | [settings](../backend/settings.md) |
+| PUT | `/settings/app/compaction` | `appCompactionUpdate` | admin | [settings](../backend/settings.md) |
+| GET | `/settings/app/providers` | `appProviderSettingsGet` | admin | [settings](../backend/settings.md) |
+| PUT | `/settings/app/providers` | `appProviderSettingsUpdate` | admin | [settings](../backend/settings.md) |
+| GET | `/settings/app/providers/captioning-models` | `appCaptioningProviderModelsGet` | admin | [settings](../backend/settings.md) |
+| GET | `/settings/app/providers/services` | `appProviderServicesList` | admin | [settings](../backend/settings.md) |
+| GET | `/settings/app/providers/{provider_id}/models` | `appProviderModelsList` | admin | [settings](../backend/settings.md) |
+| POST | `/settings/app/providers/{provider_id}/models/discover` | `appProviderModelsDiscoverAndSync` | admin | [settings](../backend/settings.md) |
+| PUT | `/settings/app/providers/{provider_id}/models/{model_id}` | `appProviderModelUpdate` | admin | [settings](../backend/settings.md) |
+| GET | `/settings/app/tools` | `appToolSettingsGet` | admin | [settings](../backend/settings.md) |
+| PUT | `/settings/app/tools` | `appToolSettingsUpdate` | admin | [settings](../backend/settings.md) |
+| PUT | `/settings/app/{key}` | `appSettingUpdate` | admin | [settings](../backend/settings.md) |
+| PATCH | `/settings/user` | `userSettingsBulkUpdate` | signed in | [settings](../backend/settings.md) |
+| GET | `/settings/user/main-agent` | `mainAgentGet` | signed in | [settings](../backend/settings.md) |
+| PUT | `/settings/user/main-agent` | `mainAgentUpdate` | signed in | [settings](../backend/settings.md) |
+| GET | `/settings/user/main-agent/general-sub-agents` | `mainAgentGeneralSubAgentsGet` | signed in | [settings](../backend/settings.md) |
+| PUT | `/settings/user/main-agent/general-sub-agents` | `mainAgentGeneralSubAgentsUpdate` | signed in | [settings](../backend/settings.md) |
+| PUT | `/settings/user/{key}` | `userSettingUpdate` | signed in | [settings](../backend/settings.md) |
+| GET | `/settings/app/transfer/coverage` | `appSettingsTransferCoverage` | admin | [settings_transfer](../backend/settings_transfer.md) |
+| POST | `/settings/app/transfer/export` | `appSettingsExport` | admin | [settings_transfer](../backend/settings_transfer.md) |
+| POST | `/settings/app/transfer/import` | `appSettingsImport` | admin | [settings_transfer](../backend/settings_transfer.md) |
+| POST | `/settings/app/transfer/preview` | `appSettingsImportPreview` | admin | [settings_transfer](../backend/settings_transfer.md) |
+| PUT | `/agents/sub-agents/{agent_id}/skills` | `subAgentSkillsUpdate` | signed in | [skills](../backend/skills.md) |
+| GET | `/settings/app/skills` | `skillsPolicyGet` | admin | [skills](../backend/skills.md) |
+| PUT | `/settings/app/skills` | `skillsPolicyUpdate` | admin | [skills](../backend/skills.md) |
+| GET | `/health/ready` | `healthReady` | own check | [status](../backend/status.md) |
+| GET | `/status` | `statusGet` | admin | [status](../backend/status.md) |
+| GET | `/settings/app/study-chat` | `studyChatPolicyGet` | admin | [study](../backend/study.md) |
+| PUT | `/settings/app/study-chat` | `studyChatPolicyUpdate` | admin | [study](../backend/study.md) |
+| GET | `/tools/active` | `toolsGetActive` | signed in | [tools](../backend/tools.md) |
+| GET | `/tools/all` | `toolsGetAll` | admin | [tools](../backend/tools.md) |
+| GET | `/usage/me` | `usageGetMine` | signed in | [usage](../backend/usage.md) |
+| GET | `/usage/report` | `usageGetReport` | admin | [usage](../backend/usage.md) |
+| GET | `/usage/settings` | `usageSettingsGet` | admin | [usage](../backend/usage.md) |
+| PUT | `/usage/settings` | `usageSettingsUpdate` | admin | [usage](../backend/usage.md) |
+| GET | `/users/` | `userGetMany` | admin | [user](../backend/user.md) |
+| GET | `/users/me/about` | `userAboutGet` | signed in | [user](../backend/user.md) |
+| PUT | `/users/me/about` | `userAboutUpdate` | signed in | [user](../backend/user.md) |
+| DELETE | `/users/me/deletion-request` | `userDeletionRequestWithdraw` | signed in | [user](../backend/user.md) |
+| GET | `/users/me/deletion-request` | `userDeletionRequestGet` | signed in | [user](../backend/user.md) |
+| PUT | `/users/me/deletion-request` | `userDeletionRequestCreate` | signed in | [user](../backend/user.md) |
+| DELETE | `/users/{user_id}/deletion-request` | `userDeletionRequestDismiss` | admin | [user](../backend/user.md) |
