@@ -168,3 +168,12 @@ Source: user request (2026-11-28). Suggested order: US-129.1 → 129.2 → 129.3
 - [x] US-129.4: Feature map (`features.yml` → feature index; unmapped domains or folders fail the check)
 - [x] US-129.5: Backend code walkthroughs (domain layout, class and sequence diagrams, lifespan)
 - [x] US-129.6: Frontend code walkthroughs and cross-links (server state flow, chat sequence, guide links, CLAUDE.md pointer)
+
+## Unused API endpoints (proposed 2026-11-28)
+
+Source: the generated [API map](docs/developer/generated/api.md). Suggested order: US-130.1 → 130.2. Work one story at a time.
+
+### [EPIC-130](docs/epics/EPIC-130-UNUSED-API-ENDPOINTS.md): Unused API endpoints
+
+- [ ] US-130.1: Remove the dead routes (12 candidates, each re-checked; update guides, client and developer docs)
+- [ ] US-130.2: Record the other callers (`api-callers.yml`) and make `docs:check` fail on an unexplained unused operation
