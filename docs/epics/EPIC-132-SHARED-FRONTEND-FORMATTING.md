@@ -1,6 +1,6 @@
 # EPIC-132: Shared frontend formatting and limits
 
-Status: complete pending confirmation (US-132.1 to US-132.3 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+Status: complete (2026-11-29; PRs #237, #239 and #240). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
 (2026-11-29), section 3 items 4 to 7 and section 4 item 1.
 
 ## Objective

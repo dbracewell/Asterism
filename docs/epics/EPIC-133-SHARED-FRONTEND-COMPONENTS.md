@@ -1,6 +1,6 @@
 # EPIC-133: Shared frontend components and hooks
 
-Status: complete pending confirmation (US-133.1 to US-133.4 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+Status: complete (2026-11-29; PRs #241 to #244). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
 (2026-11-29), section 3 items 1 to 3 and 8.
 
 ## Objective

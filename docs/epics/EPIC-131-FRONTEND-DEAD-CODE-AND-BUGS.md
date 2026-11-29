@@ -1,6 +1,6 @@
 # EPIC-131: Frontend dead code and bugs
 
-Status: complete pending confirmation (US-131.1 to US-131.3 done). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
+Status: complete (2026-11-29; PRs #234 to #236). Source: [frontend cleanup audit](../reviews/2026-11-29-frontend-cleanup-audit.md)
 (2026-11-29), sections 1 and 2, and the raw `error.detail` reads in section 3.
 
 ## Objective
