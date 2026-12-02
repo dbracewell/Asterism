@@ -186,7 +186,7 @@ Source: user request (2026-12-02). [EPIC-137](docs/epics/EPIC-137-ONE-COMMAND-IN
   - [x] `pnpm check:install` against a local image and served assets (fresh, rerun, version mismatch, exported secret, orphaned volume, checksum mismatch)
   - [x] shellcheck for `scripts/install.sh` and `docker/*.sh` in repository-checks
   - [x] `check:install` in CI `image-checks` and the release image checks
-- [ ] US-137.2: Publish it with each release, and document it (implemented on `feat/us-137.2-release-assets`; the clean-machine check waits for the next release)
+- [ ] US-137.2: Publish it with each release, and document it (confirmed 2026-12-02; the clean-machine check waits for the next release)
   - [x] `release-page` job stamps and attaches `install.sh`, `docker-compose.yml`, `SHA256SUMS` (rehearsal builds without uploading)
   - [x] Check stamped version and checksums
   - [x] deployment.md §2, README quick start, first-time setup guide, release page install command

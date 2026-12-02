@@ -1,6 +1,6 @@
 # EPIC-137: One-command install
 
-Status: in progress (2026-12-02): US-137.1 complete; US-137.2 implemented, its last check waits for the next release. Source: user request (2026-12-02): "a simple bash
+Status: in progress (2026-12-02): US-137.1 and US-137.2 complete; the clean-machine check waits for the next release. Source: user request (2026-12-02): "a simple bash
 script that someone can curl and run that will do the setup and docker compose
 stuff so they don't have to checkout the entire repo." Builds on EPIC-101 (the
 image's `setup` command) and EPIC-118 (release pages).
@@ -140,8 +140,8 @@ mention this for macOS.
 
 ### US-137.2: Publish it with each release, and document it
 
-Implemented on `feat/us-137.2-release-assets` (2026-12-02); the last task waits
-for the next release.
+Confirmed complete (2026-12-02), except the last task, which waits for the next
+release.
 
 - [x] `scripts/release-assets.mjs` stamps the version into `install.sh` (and
       refuses a script with the placeholder anywhere but the unstamped-copy
