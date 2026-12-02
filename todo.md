@@ -178,23 +178,4 @@ Source: full isolated E2E runs (2026-11-29). [EPIC-136](docs/epics/EPIC-136-FLAK
 
 ## One-command install (proposed 2026-12-02)
 
-Source: user request (2026-12-02). [EPIC-137](docs/epics/EPIC-137-ONE-COMMAND-INSTALL.md). Suggested order: US-137.1 → 137.2 → 137.3. Work one story at a time.
-
-- [x] US-137.1: The install script (confirmed complete 2026-12-02)
-  - [x] `scripts/install.sh`: checks, download and checksum, setup via the image, start and wait for healthy; stops on exported secrets, an orphaned `storage` volume, or an `.env` of another version
-  - [x] `--dir`, `--help`, pass-through of setup's `--yes`, `--public-url`, `--trusted-proxies`
-  - [x] `pnpm check:install` against a local image and served assets (fresh, rerun, version mismatch, exported secret, orphaned volume, checksum mismatch)
-  - [x] shellcheck for `scripts/install.sh` and `docker/*.sh` in repository-checks
-  - [x] `check:install` in CI `image-checks` and the release image checks
-- [x] US-137.2: Publish it with each release, and document it (confirmed complete 2026-12-02)
-  - [x] `release-page` job stamps and attaches `install.sh`, `docker-compose.yml`, `SHA256SUMS` (rehearsal builds without uploading)
-  - [x] Check stamped version and checksums
-  - [x] deployment.md §2, README quick start, first-time setup guide, release page install command
-  - [x] Release note (Image, Behavior)
-  - [x] Run the published command on a clean machine after the next release and record the outcome (0.7.0: first run hit a full Docker Desktop disk and found US-137.3; second run passed)
-- [ ] US-137.3: Don't start over another folder's Compose project (in progress)
-  - [x] `install.sh` stops when a container of the project was started from another folder; `--help` says so
-  - [x] Tests: another folder's project stops it before setup; its own earlier containers don't
-  - [x] deployment.md stop list, release note (Behavior)
-  - [x] Real-Docker checks: `check:install` with the 0.7.0 image; a same-named folder stopped against a running install
-  - [ ] Release 0.7.1
+Source: user request (2026-12-02). [EPIC-137](docs/epics/EPIC-137-ONE-COMMAND-INSTALL.md) (US-137.1 to US-137.3) is complete and archived in the [2026-12-02 checklist](docs/archive/todo-completed-2026-12-02.md).
