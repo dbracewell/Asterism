@@ -22,6 +22,8 @@ Unreleased into its version and date.
 
 ## Unreleased
 
+## 0.7.0 (2026-12-02)
+
 ### Data
 
 - Better Auth's `users.db` now uses SQLite's WAL journal, as the backend's
