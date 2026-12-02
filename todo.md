@@ -179,3 +179,42 @@ Source: full isolated E2E runs (2026-11-29). [EPIC-136](docs/epics/EPIC-136-FLAK
 ## One-command install (proposed 2026-12-02)
 
 Source: user request (2026-12-02). [EPIC-137](docs/epics/EPIC-137-ONE-COMMAND-INSTALL.md) (US-137.1 to US-137.3) is complete and archived in the [2026-12-02 checklist](docs/archive/todo-completed-2026-12-02.md).
+
+## Dependabot alerts, December 2026 (proposed 2026-12-02)
+
+Source: user request (2026-12-02). [EPIC-138](docs/epics/EPIC-138-DEPENDABOT-ALERTS-2026-12.md). Suggested order: US-138.1 → 138.2 → 138.3. Work one story at a time.
+
+- [ ] US-138.1: Move the npm packages to fixed versions
+  - [ ] Lockfile update for `cross-spawn` (7.1.0) and `baseline-browser-mapping` (2.11+), no overrides
+  - [ ] Commented `katex` override so `rehype-katex` and `remark-math` use the direct 0.19.x
+  - [ ] Check math rendering (inline, display, `\href`/`\url`, invalid input)
+  - [ ] Lint, typecheck, test, build; release note under Image if math output changes
+- [ ] US-138.2: Move setuptools to a fixed version
+  - [ ] `uv lock --upgrade-package setuptools` (84.1.0+), constraint only if torch holds it back
+  - [ ] Backend tests; `uv sync --extra local-image --locked` resolves; release note (GPU build)
+- [ ] US-138.3: Confirm the alerts closed
+  - [ ] Every alert closed on GitHub after the merges; record it in the epic
+  - [ ] Release 0.7.2
+
+## Readable errors in production builds (proposed 2026-12-02)
+
+Source: user request (2026-12-02). [EPIC-139](docs/epics/EPIC-139-PRODUCTION-ERROR-MESSAGES.md). Suggested order: US-139.1 → 139.4 → 139.2 → 139.3. Work one story at a time.
+
+- [ ] US-139.1: Return the install form's errors instead of throwing them
+  - [ ] `installApp` returns `{ ok, error }`, including "Invalid admin key"
+  - [ ] `auth-form.tsx` shows the returned error; unit tests to the result shape
+  - [ ] E2E (production build): wrong admin key shows "Invalid admin key", no "Minified React error"
+- [ ] US-139.4: Fail E2E on minified or generic error text anywhere
+  - [ ] `browserErrors` fixture fails on console or visible `Minified React error` / `Server Components render`, with an opt-out option
+  - [ ] Full isolated E2E run; fix or record each case
+  - [ ] Document the fixture
+- [ ] US-139.2: Find every other place a production build hides a message
+  - [ ] Audit `"use server"` exports and their callees, including `requireThemeAdmin`
+  - [ ] Audit the async server pages and layouts; expected cases use `notFound()` / `redirect()` or a rendered message
+  - [ ] Guard test: no `"use server"` module throws a string literal
+  - [ ] Record findings in the epic
+- [ ] US-139.3: Error pages that never show minified or generic text
+  - [ ] `error.tsx`: plain message plus digest in production, `error.message` only in development
+  - [ ] `global-error.tsx` for root-layout errors
+  - [ ] Server log carries the digest (`onRequestError` only if needed)
+  - [ ] Unit tests for both pages

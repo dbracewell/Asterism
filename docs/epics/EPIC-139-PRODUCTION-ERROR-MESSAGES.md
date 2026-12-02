@@ -1,0 +1,119 @@
+# EPIC-139: Readable errors in production builds
+
+Status: proposed (2026-12-02). Source: user request (2026-12-02): "checking
+for minified React errors throughout". It started on 2026-12-02 when a wrong
+admin passphrase on the install form showed "Minified React error #441; visit
+https://react.dev/errors/441 …" instead of "Invalid admin key".
+
+## Objective
+
+In a production build, nobody sees a minified React error or Next's generic
+"An error occurred in the Server Components render" text in place of a message
+meant for them. The E2E suite, which already runs a production build, fails if
+one appears.
+
+## Where things stand (verified 2026-12-02)
+
+- **What #441 is.** In production, Next.js removes the message from an error
+  thrown by a server action or Server Component and sends only a digest. React's
+  client rebuilds the error without a message, and in a production build that
+  rebuilt error is reported as minified error #441 (in development: "An error
+  occurred in the Server Components render but no message was provided"). So
+  whenever a server action _throws_ a message meant for the user, the user sees
+  #441.
+- **The rest of the app already avoids this.** `signUpWithInvite` returns
+  `{ ok: false, error }` "because production builds hide server action error
+  messages". `saveTheme` returns a `ThemeSaveResult`, and the account-lifecycle
+  actions return `LifecycleResult` / `ResetLinkResult`.
+- **The one action that throws messages for the user is `installApp`**
+  (`src/features/auth/server/actions.ts`). It throws for:
+  - a validation failure;
+  - too many sign-ups;
+  - "Application is already installed";
+  - any Better Auth sign-up error, including "Invalid admin key", which
+    `decideSignupRole` throws in the user-create hook
+    (`src/lib/auth-core.ts:57`).
+
+  `auth-form.tsx` catches the error and shows `error.message`, which in
+  production is the #441 text. Its unit tests and `actions.test.ts` expect
+  rejections, so they pass while production is broken.
+
+- **`requireThemeAdmin`** throws "Authentication required" and "Administrator
+  required" inside `saveTheme`. Only an admin UI calls it, so a signed-out or
+  demoted admin would see #441. That's rare, but it should get the same result
+  shape.
+- **`src/app/error.tsx`** shows `error.message`. For a Server Component error in
+  production that is Next's generic "omitted in production builds" text, not
+  something meant for people. There is no `global-error.tsx`, so an error in
+  the root layout gets Next's bare default page.
+- **The E2E safety net has a gap.** `e2e/support/test.ts`'s auto fixture
+  `browserErrors` fails a case on unhandled `pageerror`s and CSP refusals.
+  Errors that are caught and shown (a toast, a form message, `error.tsx`) are
+  never unhandled, and the fixture ignores `console.error`. No spec signs up
+  through the install form with a wrong key: E2E sets up accounts through
+  `/api/auth/sign-up/email`.
+- **Server pages.** 19 async `page.tsx`/`layout.tsx` files run on the server.
+  Anything they throw reaches `error.tsx` with the generic message.
+
+## Stories
+
+### US-139.1: Return the install form's errors instead of throwing them
+
+- [ ] `installApp` returns `{ ok: true } | { ok: false, error }`, as
+      `signUpWithInvite` does. The errors are the validation message, too many
+      sign-ups, already installed, "Invalid admin key" (or another Better Auth
+      message, read from its `APIError`), and a fallback for anything else.
+- [ ] `auth-form.tsx` shows `result.error`; update its tests and
+      `actions.test.ts` to the result shape.
+- [ ] E2E (production build): on a fresh, not yet installed app, the install
+      form with a wrong admin key shows "Invalid admin key", and no page shows
+      "Minified React error". If a fresh install can't fit the shared suite,
+      make it an isolated spec.
+
+### US-139.2: Find every other place a production build hides a message
+
+- [ ] Audit every `"use server"` export and every function a server action
+      calls for a `throw` whose message is meant for a person. Change each to
+      a result. Include `requireThemeAdmin`: `saveTheme` returns an
+      `UNAUTHORIZED` result.
+- [ ] Audit the 19 async server pages and layouts for errors people should
+      read. Expected cases (not found, no access) use `notFound()` / `redirect()`
+      or a rendered message instead of a throw.
+- [ ] Add a unit-level guard: a test that lists the `"use server"` modules and
+      fails when one throws a string literal, so new actions return results.
+      Prefer an ast-grep rule if it reads more simply.
+- [ ] Record the audit's findings and decisions here.
+
+### US-139.3: Error pages that never show minified or generic text
+
+- [ ] `src/app/error.tsx` shows a plain "Something went wrong" message and, in
+      production, the error's `digest` as a reference to quote. It shows
+      `error.message` only in development.
+- [ ] Add `src/app/global-error.tsx` with the same content for root-layout
+      errors (it renders its own `<html>` and `<body>`).
+- [ ] The server logs each error with its digest, so an admin can match a
+      reference to the log. Check what Next already logs; add an
+      `instrumentation.ts` `onRequestError` only if the digest is missing.
+- [ ] Unit tests for both pages in production and development modes.
+
+### US-139.4: Fail E2E on minified or generic error text anywhere
+
+- [ ] Extend `browserErrors` in `e2e/support/test.ts` to fail a case on any
+      console message or visible text matching `Minified React error` or
+      `Server Components render`, with an option like `cspViolationsExpected`
+      for the specs that provoke one on purpose.
+- [ ] Run the full isolated E2E suite (all shards) and fix or record every case
+      it finds.
+- [ ] Document the fixture in the E2E section of the frontend docs.
+
+Suggested order: US-139.1 (the reported bug) → 139.4 (the safety net, so
+139.2's audit is checked) → 139.2 → 139.3.
+
+## Risks
+
+- **Messages that leak internals.** Returning errors means choosing what to
+  show. Return messages written for people; log the rest on the server with the
+  error and request, never in the result.
+- **Hydration and other minified client errors.** US-139.4's check also catches
+  minified errors that don't come from the server (for example hydration
+  mismatches). Fix each one it finds, or give it its own story if it is large.
