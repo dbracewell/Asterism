@@ -70,7 +70,10 @@ bash install.sh --help
   - `.env` is for another version (to upgrade, see
     [section 6](#6-storage-backups-and-upgrades));
   - the download doesn't match `SHA256SUMS`;
-  - the local `docker-compose.yml` was changed.
+  - the local `docker-compose.yml` was changed;
+  - another folder with the same name already runs Asterism (Compose names the
+    project after the folder, for example a checkout called `asterism`): pass
+    another `--dir`.
 - **Docker Desktop** (macOS, Windows): install under a folder it shares, such
   as your home folder. Setup can't write `.env` into a folder it doesn't share.
 

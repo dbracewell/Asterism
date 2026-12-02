@@ -1,6 +1,6 @@
 # EPIC-137: One-command install
 
-Status: in progress (2026-12-02): US-137.1 and US-137.2 complete; the clean-machine check waits for the next release. Source: user request (2026-12-02): "a simple bash
+Status: in progress (2026-12-02): US-137.1 and US-137.2 complete, the clean-machine check passed with 0.7.0; US-137.3 (found by that check) awaits confirmation and release. Source: user request (2026-12-02): "a simple bash
 script that someone can curl and run that will do the setup and docker compose
 stuff so they don't have to checkout the entire repo." Builds on EPIC-101 (the
 image's `setup` command) and EPIC-118 (release pages).
@@ -108,22 +108,20 @@ Confirmed complete (2026-12-02).
       `--timeout` for the health wait, and `--version`. The script also stops,
       keeping the local file, when an existing `docker-compose.yml` differs from
       the release's.
-- [x] Checks are split in two:
-      - `test/install-script.test.mjs` (in `pnpm test:config`) runs the script
-        against a stub `docker` and a local asset server. It covers a fresh
-        install, a rerun that keeps `.env` byte for byte, `--port`, an `.env`
-        for another version, an exported variable (named, its value never
-        printed), an existing `storage` volume with no `.env`, a checksum
-        mismatch, a changed local compose file, an unhealthy app, an
-        unstamped copy, that the guarded variables are exactly those
-        `docker-compose.yml` reads, and that only `main "$@"` runs at the top
-        level.
-      - `pnpm check:install` (`scripts/check-install.mjs`) installs a real image
-        tagged as the throwaway release `0.0.0-install-check`. It checks that
-        the app becomes healthy, `.env` has mode 600, the sign-in page answers,
-        and a second run keeps `.env` byte for byte. It removes only its own
-        Compose project, tag and directory. Passed locally against
-        `asterism:local`.
+- [x] Checks are split in two: - `test/install-script.test.mjs` (in `pnpm test:config`) runs the script
+      against a stub `docker` and a local asset server. It covers a fresh
+      install, a rerun that keeps `.env` byte for byte, `--port`, an `.env`
+      for another version, an exported variable (named, its value never
+      printed), an existing `storage` volume with no `.env`, a checksum
+      mismatch, a changed local compose file, an unhealthy app, an
+      unstamped copy, that the guarded variables are exactly those
+      `docker-compose.yml` reads, and that only `main "$@"` runs at the top
+      level. - `pnpm check:install` (`scripts/check-install.mjs`) installs a real image
+      tagged as the throwaway release `0.0.0-install-check`. It checks that
+      the app becomes healthy, `.env` has mode 600, the sign-in page answers,
+      and a second run keeps `.env` byte for byte. It removes only its own
+      Compose project, tag and directory. Passed locally against
+      `asterism:local`.
 - [x] `pnpm check:shell` runs shellcheck on `scripts/install.sh`,
       `docker/entrypoint.sh` and `docker/secrets.sh` in the repository-checks
       job. Existing findings were annotated: a `shell=bash` directive, the
@@ -162,11 +160,53 @@ release.
       it. `scripts/release-page.mjs` adds an Install section with the pinned
       command, the verify-first form and the upgrade link to each release page.
 - [x] Release notes under Unreleased → Image and Behavior.
-- [ ] After the next release, run the published command on a clean machine or
-      VM, check the result against the docs and record the outcome here.
+- [x] After the next release, run the published command on a clean machine or
+      VM, check the result against the docs and record the outcome here. Passed
+      with 0.7.0 on the second run (below).
 
-Until that release, `releases/latest/download/install.sh` (in the README) is a
-404: 0.6.0, the current latest, has no install files.
+First clean-machine run, 0.7.0 (2026-12-02), on macOS with Docker Desktop:
+`curl -fsSL …/releases/latest/download/install.sh | bash -s -- --yes --port 3917`
+from a new folder under the home folder.
+
+- The latest URL served 0.7.0's script; the verify-first form passed
+  (`install.sh: OK`, `STAMPED_VERSION="0.7.0"`). The compose file downloaded and
+  matched `SHA256SUMS`, setup wrote `.env` and Compose started the app.
+- The app never became healthy: "database or disk is full", because Docker
+  Desktop's disk was full (112.9 of 117.6 GB). The script reported it as designed
+  ("Asterism is unhealthy", with the last log lines) and exited 1. Not a script
+  fault, but nothing was proven past `up`.
+- It found a real fault: the default folder `./asterism` gives the Compose project
+  `asterism`, the same as a checkout called `asterism`. Had that checkout's
+  install been there, `up` would have replaced its containers and used its
+  volumes. Fixed in US-137.3. No data was affected this time.
+
+The test install (container, volumes, folder) was removed afterwards.
+
+Second run, 0.7.0 (2026-12-02), after freeing Docker Desktop's disk, the same
+command with `--dir check070` from a new folder under the home folder, with no
+Asterism image cached: exit 0, "Asterism 0.7.0 is running at
+http://localhost:3917", `.env` mode 600, the sign-in page answered 200 and the
+container was healthy, as deployment.md §2 describes. The test install was
+removed afterwards.
+
+### US-137.3: Don't start over another folder's Compose project
+
+Found by the 0.7.0 clean-machine check.
+
+- [x] Before setup and before `up`, every run checks the containers labelled with
+      the project name: if any was started from another folder
+      (`com.docker.compose.project.working_dir`), it stops, names that folder and
+      suggests another `--dir`. Its own containers from an earlier run, by the
+      logical or physical path, don't stop it. `--help` says the folder name is
+      the project name.
+- [x] Tests in `test/install-script.test.mjs` for both cases; the format string
+      checked against a real Docker.
+- [x] deployment.md's stop list and a Behavior release note.
+- [x] Against real Docker with the 0.7.0 image: `pnpm check:install` passed,
+      and with a 0.7.0 install running from `check070`, the script run with
+      `--dir` set to another folder named `check070` stopped with exit 1, named
+      the first folder and left that install running.
+- [ ] Release 0.7.1 so the published script has the check.
 
 ## Risks
 
