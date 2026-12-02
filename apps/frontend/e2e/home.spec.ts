@@ -19,6 +19,23 @@ test("fresh installation renders administrator setup form", async ({
   await expect(page.getByRole("button", { name: "Sign up" })).toBeVisible();
 });
 
+// A production build hides a thrown server action message and shows minified
+// React error #441 instead (US-139.1). The wrong key creates no account.
+test("a wrong admin passkey says so in plain words", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Name").fill("Wrong Key");
+  await page.getByLabel("Email").fill("wrong-key@example.test");
+  await page.getByLabel("Password").fill("Wrong-Key-Password-1!");
+  await page.getByLabel("Admin passkey").fill("not-the-admin-passphrase");
+  await page.getByRole("button", { name: "Sign up" }).click();
+
+  await expect(
+    page.getByRole("form", { name: "Administrator setup" }).getByRole("alert"),
+  ).toHaveText("Invalid admin key");
+  await expect(page.getByText(/Minified React error/)).toHaveCount(0);
+  await expect(page.getByText("Set up your Asterism instance")).toBeVisible();
+});
+
 // These cases run only in the fresh-install dependency project, before any
 // account-creating Chromium specs. Failed setup validation creates no users.
 test.use({ hasTouch: true });

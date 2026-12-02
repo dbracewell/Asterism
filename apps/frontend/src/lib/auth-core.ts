@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { admin, jwt } from "better-auth/plugins";
 import Database from "better-sqlite3";
@@ -19,7 +20,8 @@ export function hashMatch(candidate: unknown, configured: string): boolean {
 }
 
 /**
- * Who may create an account, and with what role. Throws when nobody may.
+ * Who may create an account, and with what role. Throws a 403 APIError when
+ * nobody may.
  *
  * - An invite signup comes only from the server action that then claims the
  *   invite (it holds the system key) and always makes an ordinary user.
@@ -54,7 +56,9 @@ export function decideSignupRole({
     hashMatch(query.adminKey, adminPassphrase) &&
     (!installed || hashMatch(query.systemKey, systemKey));
   if (!hasValidAdminKey && sessionRole !== "admin") {
-    throw new Error("Invalid admin key");
+    // An APIError keeps its message through Better Auth's sign-up, which
+    // replaces any other error from this hook with "Failed to create user".
+    throw new APIError("FORBIDDEN", { message: "Invalid admin key" });
   }
   if (query.role === "user") return "user";
   if (hasValidAdminKey) return "admin";

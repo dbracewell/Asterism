@@ -89,23 +89,19 @@ export function AuthForm({
           },
         );
       } else {
-        try {
-          await installApp({
-            email: email.trim(),
-            password: password.trim(),
-            name: name.trim(),
-            adminKey: adminPassKey.trim(),
-          });
-          toast.success("Administrator account created");
-          // The provider step decides on the server whether it still applies.
-          window.location.href = "/setup";
-        } catch (error) {
-          if (error instanceof Error) {
-            showError(error.message || "Failed to install");
-          } else {
-            showError("Failed to install");
-          }
+        const result = await installApp({
+          email: email.trim(),
+          password: password.trim(),
+          name: name.trim(),
+          adminKey: adminPassKey.trim(),
+        });
+        if (!result.ok) {
+          showError(result.error || "Failed to install");
+          return;
         }
+        toast.success("Administrator account created");
+        // The provider step decides on the server whether it still applies.
+        window.location.href = "/setup";
       }
     } catch {
       showError("An unexpected error occurred.");

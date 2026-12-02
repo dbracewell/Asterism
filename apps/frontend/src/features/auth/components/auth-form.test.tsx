@@ -52,9 +52,10 @@ it("associates the passkey label with its own control", async () => {
   expect(screen.getByLabelText("Name")).not.toHaveFocus();
 });
 it("focuses a long setup failure and retains editable credentials", async () => {
-  installApp.mockRejectedValueOnce(
-    new Error("Setup failed: " + "long-message-".repeat(50)),
-  );
+  installApp.mockResolvedValueOnce({
+    ok: false,
+    error: "Setup failed: " + "long-message-".repeat(50),
+  });
   render(<AuthForm view="install" />);
   fillCredentials();
   fireEvent.change(screen.getByLabelText("Name"), {
