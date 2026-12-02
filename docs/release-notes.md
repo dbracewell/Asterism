@@ -22,6 +22,8 @@ Unreleased into its version and date.
 
 ## Unreleased
 
+## 0.7.1 (2026-12-02)
+
 ### Behavior
 
 - The install script stops, changing nothing, when a folder of the same name
