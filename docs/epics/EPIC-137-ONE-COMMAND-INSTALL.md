@@ -1,6 +1,6 @@
 # EPIC-137: One-command install
 
-Status: in progress (2026-12-02): US-137.1 and US-137.2 complete, the clean-machine check passed with 0.7.0; US-137.3 (found by that check) awaits confirmation and release. Source: user request (2026-12-02): "a simple bash
+Status: complete (2026-12-02, #251, #252, #254; released in 0.7.0 and 0.7.1). Source: user request (2026-12-02): "a simple bash
 script that someone can curl and run that will do the setup and docker compose
 stuff so they don't have to checkout the entire repo." Builds on EPIC-101 (the
 image's `setup` command) and EPIC-118 (release pages).
@@ -191,7 +191,7 @@ removed afterwards.
 
 ### US-137.3: Don't start over another folder's Compose project
 
-Found by the 0.7.0 clean-machine check.
+Confirmed complete (2026-12-02). Found by the 0.7.0 clean-machine check.
 
 - [x] Before setup and before `up`, every run checks the containers labelled with
       the project name: if any was started from another folder
@@ -206,7 +206,8 @@ Found by the 0.7.0 clean-machine check.
       and with a 0.7.0 install running from `check070`, the script run with
       `--dir` set to another folder named `check070` stopped with exit 1, named
       the first folder and left that install running.
-- [ ] Release 0.7.1 so the published script has the check.
+- [x] Release 0.7.1 so the published script has the check. The `latest` URL
+      serves 0.7.1's script, with the check.
 
 ## Risks
 
