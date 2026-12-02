@@ -1,6 +1,6 @@
 # EPIC-137: One-command install
 
-Status: in progress (2026-12-02), US-137.1 started. Source: user request (2026-12-02): "a simple bash
+Status: in progress (2026-12-02): US-137.1 complete, US-137.2 next. Source: user request (2026-12-02): "a simple bash
 script that someone can curl and run that will do the setup and docker compose
 stuff so they don't have to checkout the entire repo." Builds on EPIC-101 (the
 image's `setup` command) and EPIC-118 (release pages).
@@ -97,7 +97,7 @@ Out of scope:
 
 ### US-137.1: The install script
 
-Implemented on `feat/us-137.1-install-script` (2026-12-02); awaiting confirmation.
+Confirmed complete (2026-12-02).
 
 - [x] `scripts/install.sh` follows the design above, with the version written
       as a placeholder that the release stamps in. Works with bash 3.2 (macOS)

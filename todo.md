@@ -180,7 +180,7 @@ Source: full isolated E2E runs (2026-11-29). [EPIC-136](docs/epics/EPIC-136-FLAK
 
 Source: user request (2026-12-02). [EPIC-137](docs/epics/EPIC-137-ONE-COMMAND-INSTALL.md). Suggested order: US-137.1 → 137.2. Work one story at a time.
 
-- [ ] US-137.1: The install script (implemented on `feat/us-137.1-install-script`; awaiting confirmation)
+- [x] US-137.1: The install script (confirmed complete 2026-12-02)
   - [x] `scripts/install.sh`: checks, download and checksum, setup via the image, start and wait for healthy; stops on exported secrets, an orphaned `storage` volume, or an `.env` of another version
   - [x] `--dir`, `--help`, pass-through of setup's `--yes`, `--public-url`, `--trusted-proxies`
   - [x] `pnpm check:install` against a local image and served assets (fresh, rerun, version mismatch, exported secret, orphaned volume, checksum mismatch)
