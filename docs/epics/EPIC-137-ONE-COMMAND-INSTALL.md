@@ -1,6 +1,6 @@
 # EPIC-137: One-command install
 
-Status: in progress (2026-12-02): US-137.1 complete, US-137.2 next. Source: user request (2026-12-02): "a simple bash
+Status: in progress (2026-12-02): US-137.1 complete; US-137.2 implemented, its last check waits for the next release. Source: user request (2026-12-02): "a simple bash
 script that someone can curl and run that will do the setup and docker compose
 stuff so they don't have to checkout the entire repo." Builds on EPIC-101 (the
 image's `setup` command) and EPIC-118 (release pages).
@@ -140,23 +140,33 @@ mention this for macOS.
 
 ### US-137.2: Publish it with each release, and document it
 
-- [ ] The `release-page` job stamps the version into `install.sh` and attaches
-      it, `docker-compose.yml` and `SHA256SUMS` to the GitHub Release. A rerun
-      replaces the assets (`--clobber`). A rehearsal builds the assets and
-      checks them without uploading.
-- [ ] The job checks that the stamped script names the tag's version and that
-      the checksums match the uploaded files.
-- [ ] [deployment.md §2](../deployment.md) leads with the one-command install,
-      the pinned-version form and how to verify the checksums first. The
-      `git clone` path stays, for building from source and for custom compose
-      files.
-- [ ] The README's "Quick start with Docker" (which clones today) and the
-      administrator guide's `first-time-setup.md` use it. `scripts/release-page.mjs`
-      adds the pinned install command to each release page.
-- [ ] Release note under Unreleased → Image (new release assets) and Behavior
-      (one-command install).
+Implemented on `feat/us-137.2-release-assets` (2026-12-02); the last task waits
+for the next release.
+
+- [x] `scripts/release-assets.mjs` stamps the version into `install.sh` (and
+      refuses a script with the placeholder anywhere but the unstamped-copy
+      check) and writes it, `docker-compose.yml` and `SHA256SUMS`. The
+      `release-page` job attaches them when it creates the release, or replaces
+      them on a rerun (`gh release upload --clobber`). The `version` job builds
+      and checks them in every run, rehearsals included, without uploading.
+- [x] The job downloads the attached files back and checks them
+      (`release-assets.mjs --verify`): the script names the tag's version and
+      every file matches `SHA256SUMS`. Tested in `test/release-assets.test.mjs`,
+      including running the stamped script without `--version`.
+- [x] [deployment.md §2](../deployment.md) leads with the one-command install,
+      the pinned and latest forms, checking the checksums first, what stops the
+      script and the Docker Desktop shared-folder note. "Install from a
+      checkout" keeps the `git clone` path. The upgrade steps in §6 say how a
+      script install gets the new compose file.
+- [x] The README quick start uses the script, and `first-time-setup.md` names
+      it. `scripts/release-page.mjs` adds an Install section with the pinned
+      command, the verify-first form and the upgrade link to each release page.
+- [x] Release notes under Unreleased → Image and Behavior.
 - [ ] After the next release, run the published command on a clean machine or
       VM, check the result against the docs and record the outcome here.
+
+Until that release, `releases/latest/download/install.sh` (in the README) is a
+404: 0.6.0, the current latest, has no install files.
 
 ## Risks
 

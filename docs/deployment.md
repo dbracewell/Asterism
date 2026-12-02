@@ -33,8 +33,55 @@ storage volume.
 ## 2. Configure
 
 Releases are published as `ghcr.io/dbracewell/asterism:<version>`; the
-[release notes](release-notes.md) list them. Check out the release you will run,
-for its `docker-compose.yml` and `.env.example`:
+[release notes](release-notes.md) list them.
+
+### One-command install
+
+Each release after 0.6.0 attaches `install.sh`, its `docker-compose.yml` and
+`SHA256SUMS`. The script (US-137.1) installs that release into `./asterism`:
+
+1. It downloads the release's `docker-compose.yml` and checks it against
+   `SHA256SUMS`.
+2. It runs the setup command described below, which writes `.env`.
+3. It starts Asterism and waits until it is healthy.
+
+```bash
+curl -fsSL https://github.com/dbracewell/Asterism/releases/download/v<version>/install.sh | bash
+```
+
+`releases/latest/download/install.sh` installs the newest release. To read the
+script before running it, download it with its checksums and check them first:
+
+```bash
+curl -fsSLO https://github.com/dbracewell/Asterism/releases/download/v<version>/install.sh
+curl -fsSLO https://github.com/dbracewell/Asterism/releases/download/v<version>/SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS   # macOS: shasum -a 256 --ignore-missing -c SHA256SUMS
+bash install.sh --help
+```
+
+- **Options:** `--dir`, `--public-url`, `--trusted-proxies` and `--port`.
+  `--yes` asks nothing. Through a pipe, pass options with
+  `bash -s -- --yes --public-url https://asterism.example.edu`.
+- **Running it again** keeps `.env` and starts Asterism.
+- **It stops without changing anything** when:
+  - this shell exports a setting Compose reads (exported values win over `.env`);
+  - a `storage` volume exists but `.env` doesn't (that data was made with other
+    secrets);
+  - `.env` is for another version (to upgrade, see
+    [section 6](#6-storage-backups-and-upgrades));
+  - the download doesn't match `SHA256SUMS`;
+  - the local `docker-compose.yml` was changed.
+- **Docker Desktop** (macOS, Windows): install under a folder it shares, such
+  as your home folder. Setup can't write `.env` into a folder it doesn't share.
+
+Then set up the [TLS proxy](#4-tls-proxy) and the
+[first administrator](#5-first-administrator-and-setup). The script has done
+section 3.
+
+### Install from a checkout
+
+To build from source, or to keep your own changes to the compose file, check out
+the release you will run instead, for its `docker-compose.yml` and `.env.example`:
 
 ```bash
 git clone --branch v<version> https://github.com/dbracewell/Asterism.git asterism && cd asterism
@@ -350,9 +397,11 @@ upgrade and roll-back procedure are in
 
 1. Read the [release notes](release-notes.md) for configuration changes.
 2. Back up and verify.
-3. Check out the new release's tag (`git fetch --tags && git checkout v<version>`)
-   for its `docker-compose.yml`, set `ASTERISM_VERSION` in `.env` to the new
-   version, then `docker compose pull`, [verify the image](#verify-the-image),
+3. Get the new release's `docker-compose.yml`. In a checkout, check out its tag
+   (`git fetch --tags && git checkout v<version>`). In a
+   [one-command install](#one-command-install), download it and `SHA256SUMS`
+   from the release into the install directory and check them as shown there.
+   Set `ASTERISM_VERSION` in `.env` to the new version, then `docker compose pull`, [verify the image](#verify-the-image),
    and `docker compose up -d`. Migrations run on
    start and only go forward. Building from source instead:
    `ASTERISM_COMMIT=$(git rev-parse HEAD) docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.

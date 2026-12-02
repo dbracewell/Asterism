@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { absoluteLinks } from "../scripts/release-page.mjs";
+import { absoluteLinks, installSection } from "../scripts/release-page.mjs";
 import { releaseNotesFor } from "../scripts/release.mjs";
 
 const NOTES = `# Release notes
@@ -88,4 +88,27 @@ test("relative links point at that version's files on GitHub", () => {
       "[policy](https://github.com/owner/repo/blob/v0.5.0/SECURITY.md), " +
       "[site](https://example.com/a) and [here](#upgrade).",
   );
+});
+
+test("the page shows how to install that version, pinned to its files", () => {
+  const section = installSection("0.7.0", "owner/repo");
+  const assets = "https://github.com/owner/repo/releases/download/v0.7.0";
+  assert.match(section, /^### Install$/m);
+  assert.ok(section.includes(`curl -fsSL ${assets}/install.sh | bash`));
+  assert.ok(section.includes(`curl -fsSLO ${assets}/SHA256SUMS`));
+  assert.match(section, /--ignore-missing -c SHA256SUMS/);
+  assert.ok(
+    section.includes(
+      "https://github.com/owner/repo/blob/v0.7.0/docs/deployment.md#6-storage-backups-and-upgrades",
+    ),
+  );
+  assert.doesNotMatch(section, /latest/);
+});
+
+test("the upgrade link's section exists in the deployment guide", () => {
+  const guide = readFileSync(
+    new URL("../docs/deployment.md", import.meta.url),
+    "utf8",
+  );
+  assert.match(guide, /^## 6\. Storage, backups and upgrades$/m);
 });
