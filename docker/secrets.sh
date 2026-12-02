@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # File secrets for entrypoint.sh (sourced). Every reader (this, the backend's
 # config and the frontend's server config) strips exactly one trailing line
 # ending, "\r\n" or "\n", so a file saved on Windows gives the same key to every
@@ -25,6 +26,7 @@ load_secret() {
             value="${value%$'\n'}"
         fi
         printf -v "$name" '%s' "$value"
+        # shellcheck disable=SC2163 # Exports the variable that $name names.
         export "$name"
     fi
 }

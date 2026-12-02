@@ -5,6 +5,7 @@ set -Eeuo pipefail
 cd /app/apps/backend
 .venv/bin/python -m asterism.serve --check
 
+# shellcheck source=docker/secrets.sh
 source /app/docker/secrets.sh
 # Every command, backup and verify included, sees the same secrets.
 load_secret BETTER_AUTH_SECRET

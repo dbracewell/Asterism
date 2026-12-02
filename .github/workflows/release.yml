@@ -152,6 +152,9 @@ jobs:
       - name: Start the image and check its size
         run: pnpm check:image --image asterism:release
 
+      - name: Install the image with the one-command install script
+        run: pnpm check:install --image asterism:release
+
       - name: Check the web fetch tool's browser in the image
         run: pnpm check:fetch-browser-container --image asterism:release
 

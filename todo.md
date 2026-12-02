@@ -175,3 +175,20 @@ Source: full isolated E2E runs (2026-11-29). [EPIC-135](docs/epics/EPIC-135-AUTH
 ## Flaky E2E specs (proposed 2026-11-29)
 
 Source: full isolated E2E runs (2026-11-29). [EPIC-136](docs/epics/EPIC-136-FLAKY-E2E-SPECS.md) (US-136.1) is complete and archived in the [2026-11-29 checklist](docs/archive/todo-completed-2026-11-29.md).
+
+## One-command install (proposed 2026-12-02)
+
+Source: user request (2026-12-02). [EPIC-137](docs/epics/EPIC-137-ONE-COMMAND-INSTALL.md). Suggested order: US-137.1 → 137.2. Work one story at a time.
+
+- [ ] US-137.1: The install script (implemented on `feat/us-137.1-install-script`; awaiting confirmation)
+  - [x] `scripts/install.sh`: checks, download and checksum, setup via the image, start and wait for healthy; stops on exported secrets, an orphaned `storage` volume, or an `.env` of another version
+  - [x] `--dir`, `--help`, pass-through of setup's `--yes`, `--public-url`, `--trusted-proxies`
+  - [x] `pnpm check:install` against a local image and served assets (fresh, rerun, version mismatch, exported secret, orphaned volume, checksum mismatch)
+  - [x] shellcheck for `scripts/install.sh` and `docker/*.sh` in repository-checks
+  - [x] `check:install` in CI `image-checks` and the release image checks
+- [ ] US-137.2: Publish it with each release, and document it
+  - [ ] `release-page` job stamps and attaches `install.sh`, `docker-compose.yml`, `SHA256SUMS` (rehearsal builds without uploading)
+  - [ ] Check stamped version and checksums
+  - [ ] deployment.md §2, README quick start, first-time setup guide, release page install command
+  - [ ] Release note (Image, Behavior)
+  - [ ] Run the published command on a clean machine after the next release and record the outcome

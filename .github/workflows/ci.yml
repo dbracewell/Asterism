@@ -86,6 +86,11 @@ jobs:
       - name: Test the configuration scripts
         run: pnpm test:config
 
+      - name: Lint the shell scripts
+        # US-137.1: the install script and the image's entrypoint. The runner
+        # image includes shellcheck.
+        run: pnpm check:shell
+
       - name: Verify Docker frontend build needs no dotenv or runtime secrets
         run: docker build --target frontend-build -t asterism-frontend-build-check .
 
@@ -282,6 +287,9 @@ jobs:
 
       - name: Start the image and check its size
         run: pnpm check:image --image asterism:ci
+
+      - name: Install the image with the one-command install script
+        run: pnpm check:install --image asterism:ci
 
       - name: Check the web fetch tool's browser in the image
         run: pnpm check:fetch-browser-container --image asterism:ci
