@@ -6,7 +6,8 @@
 # Fetches the release's docker-compose.yml (checked against its SHA256SUMS), runs
 # the image's setup command to write .env, starts the app and waits until it is
 # healthy. Running it again keeps .env: its secrets protect the data. It never
-# prints secrets itself, uses sudo, or deletes anything. Run with --help for
+# prints secrets itself, uses sudo, deletes anything, or starts
+# over another folder's Compose project. Run with --help for
 # options. Upgrades are manual; see docs/deployment.md.
 #
 # Everything runs inside main, called on the last line, so a download that stops
@@ -36,7 +37,9 @@ Install Asterism with Docker Compose.
 Usage: install.sh [options]
 
   --dir DIR               Where to install (default: ./asterism). Run docker
-                          compose from here afterwards.
+                          compose from here afterwards. Its name is the
+                          Compose project name, so it must differ from other
+                          installs' folder names.
   --public-url URL        The address people open. https unless it is localhost.
   --trusted-proxies LIST  Your reverse proxy's address or network, if any.
   --port PORT             The host port (default 3000). Without --public-url,
@@ -125,11 +128,26 @@ project_name() {
     docker compose config --no-interpolate 2>/dev/null | sed -n 's/^name: //p' | head -n 1
 }
 
+# Compose names the project after the folder, so another install in a folder of
+# the same name (a checkout called asterism, say) shares it: 'up' would replace
+# that install's containers and use its volumes. Stops unless every container of
+# the project was started from this folder.
+check_project_owner() {
+    local project="$1" here physical other
+    here="$PWD"
+    physical="$(pwd -P)"
+    while IFS= read -r other; do
+        [[ -z "$other" || "$other" == "$here" || "$other" == "$physical" ]] && continue
+        die "The Docker Compose project '$project' belongs to another install, in $other.
+Starting this one would replace its containers and use its volumes; nothing was
+changed. Install into a folder with another name, for example --dir asterism-2."
+    done < <(docker ps -a --filter "label=com.docker.compose.project=$project" \
+        --format '{{.Label "com.docker.compose.project.working_dir"}}')
+}
+
 # Writes .env with the image's setup command, which generates the secrets.
 run_setup() {
-    local project
-    project="$(project_name)"
-    [[ -n "$project" ]] || die "Docker Compose couldn't read docker-compose.yml"
+    local project="$1"
     if docker volume inspect "${project}_storage" >/dev/null 2>&1; then
         die "There's no .env, but the volume ${project}_storage already holds data, made with
 other secrets. Put that install's .env back in $PWD, or, only if the data is
@@ -256,10 +274,14 @@ To upgrade, read the release notes, then follow the upgrade steps in docs/deploy
     fi
 
     fetch_compose_file "$base_url"
+    local project
+    project="$(project_name)"
+    [[ -n "$project" ]] || die "Docker Compose couldn't read docker-compose.yml"
+    check_project_owner "$project"
     if [[ -f .env ]]; then
         say "Keeping the existing .env in $PWD."
     else
-        run_setup
+        run_setup "$project"
     fi
 
     say "Starting Asterism $VERSION..."

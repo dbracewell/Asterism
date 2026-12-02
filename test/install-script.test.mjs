@@ -9,6 +9,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -32,6 +33,7 @@ case "$1" in
   info) exit 0 ;;
   volume) [ "\${STUB_VOLUME_EXISTS:-}" = 1 ]; exit ;;
   inspect) echo "\${STUB_HEALTH:-healthy}"; exit 0 ;;
+  ps) [ -n "\${STUB_PROJECT_DIR:-}" ] && echo "$STUB_PROJECT_DIR"; exit 0 ;;
   run)
     out=""; version=""; url=""; prev=""
     for arg in "$@"; do
@@ -210,6 +212,37 @@ test("an existing storage volume without .env stops it before setup", async () =
   assert.match(result.stderr, /install_storage already holds data/);
   assert.ok(!existsSync(join(place.install, ".env")));
   assert.ok(!calls(place).some((line) => /^(run|compose up)/.test(line)));
+});
+
+test("another folder's Compose project of the same name stops it before setup", async () => {
+  const place = scratch();
+  const result = await run(place, ["--yes"], {
+    STUB_PROJECT_DIR: "/somewhere/else/install",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(
+    result.stderr,
+    /project 'install' belongs to another install, in \/somewhere\/else\/install/,
+  );
+  assert.ok(!existsSync(join(place.install, ".env")));
+  assert.ok(!calls(place).some((line) => /^(run|compose up)/.test(line)));
+  assert.ok(
+    calls(place).includes(
+      'ps -a --filter label=com.docker.compose.project=install --format {{.Label "com.docker.compose.project.working_dir"}}',
+    ),
+  );
+});
+
+test("its own containers from an earlier run don't stop it", async () => {
+  const place = scratch();
+  assert.equal((await run(place, ["--yes"])).status, 0);
+  const result = await run(place, ["--yes"], {
+    STUB_PROJECT_DIR: realpathSync(place.install),
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(
+    calls(place).filter((line) => line === "compose up -d").length === 2,
+  );
 });
 
 test("a compose file that doesn't match SHA256SUMS is never written", async () => {

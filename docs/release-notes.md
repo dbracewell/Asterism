@@ -22,6 +22,13 @@ Unreleased into its version and date.
 
 ## Unreleased
 
+### Behavior
+
+- The install script stops, changing nothing, when a folder of the same name
+  elsewhere already runs a Compose project of that name (for example a checkout
+  called `asterism`). Before, it replaced that install's containers. Pass
+  another `--dir`.
+
 ## 0.7.0 (2026-12-02)
 
 ### Data
@@ -61,7 +68,7 @@ Unreleased into its version and date.
 ### Behavior
 
 - One-command install: `curl -fsSL
-  https://github.com/dbracewell/Asterism/releases/latest/download/install.sh | bash`
+https://github.com/dbracewell/Asterism/releases/latest/download/install.sh | bash`
   installs a release with Docker Compose, without a checkout. It downloads and
   checks the compose file, writes `.env` with the setup command, starts Asterism
   and waits until it is healthy. It never replaces an existing `.env`, and it
