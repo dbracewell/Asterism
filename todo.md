@@ -186,14 +186,15 @@ Source: user request (2026-12-02). [EPIC-137](docs/epics/EPIC-137-ONE-COMMAND-IN
   - [x] `pnpm check:install` against a local image and served assets (fresh, rerun, version mismatch, exported secret, orphaned volume, checksum mismatch)
   - [x] shellcheck for `scripts/install.sh` and `docker/*.sh` in repository-checks
   - [x] `check:install` in CI `image-checks` and the release image checks
-- [ ] US-137.2: Publish it with each release, and document it (confirmed 2026-12-02; the clean-machine check waits for the next release)
+- [x] US-137.2: Publish it with each release, and document it (confirmed complete 2026-12-02)
   - [x] `release-page` job stamps and attaches `install.sh`, `docker-compose.yml`, `SHA256SUMS` (rehearsal builds without uploading)
   - [x] Check stamped version and checksums
   - [x] deployment.md §2, README quick start, first-time setup guide, release page install command
   - [x] Release note (Image, Behavior)
-  - [ ] Run the published command on a clean machine after the next release and record the outcome (0.7.0 run failed: Docker Desktop disk full; found US-137.3)
+  - [x] Run the published command on a clean machine after the next release and record the outcome (0.7.0: first run hit a full Docker Desktop disk and found US-137.3; second run passed)
 - [ ] US-137.3: Don't start over another folder's Compose project (in progress)
   - [x] `install.sh` stops when a container of the project was started from another folder; `--help` says so
   - [x] Tests: another folder's project stops it before setup; its own earlier containers don't
   - [x] deployment.md stop list, release note (Behavior)
-  - [ ] Release 0.7.1 and rerun the clean-machine check with it
+  - [x] Real-Docker checks: `check:install` with the 0.7.0 image; a same-named folder stopped against a running install
+  - [ ] Release 0.7.1

@@ -1,6 +1,6 @@
 # EPIC-137: One-command install
 
-Status: in progress (2026-12-02): US-137.1 and US-137.2 complete; US-137.3 found by the clean-machine check of 0.7.0. Source: user request (2026-12-02): "a simple bash
+Status: in progress (2026-12-02): US-137.1 and US-137.2 complete, the clean-machine check passed with 0.7.0; US-137.3 (found by that check) awaits confirmation and release. Source: user request (2026-12-02): "a simple bash
 script that someone can curl and run that will do the setup and docker compose
 stuff so they don't have to checkout the entire repo." Builds on EPIC-101 (the
 image's `setup` command) and EPIC-118 (release pages).
@@ -160,8 +160,9 @@ release.
       it. `scripts/release-page.mjs` adds an Install section with the pinned
       command, the verify-first form and the upgrade link to each release page.
 - [x] Release notes under Unreleased → Image and Behavior.
-- [ ] After the next release, run the published command on a clean machine or
-      VM, check the result against the docs and record the outcome here.
+- [x] After the next release, run the published command on a clean machine or
+      VM, check the result against the docs and record the outcome here. Passed
+      with 0.7.0 on the second run (below).
 
 First clean-machine run, 0.7.0 (2026-12-02), on macOS with Docker Desktop:
 `curl -fsSL …/releases/latest/download/install.sh | bash -s -- --yes --port 3917`
@@ -181,6 +182,13 @@ from a new folder under the home folder.
 
 The test install (container, volumes, folder) was removed afterwards.
 
+Second run, 0.7.0 (2026-12-02), after freeing Docker Desktop's disk, the same
+command with `--dir check070` from a new folder under the home folder, with no
+Asterism image cached: exit 0, "Asterism 0.7.0 is running at
+http://localhost:3917", `.env` mode 600, the sign-in page answered 200 and the
+container was healthy, as deployment.md §2 describes. The test install was
+removed afterwards.
+
 ### US-137.3: Don't start over another folder's Compose project
 
 Found by the 0.7.0 clean-machine check.
@@ -194,8 +202,11 @@ Found by the 0.7.0 clean-machine check.
 - [x] Tests in `test/install-script.test.mjs` for both cases; the format string
       checked against a real Docker.
 - [x] deployment.md's stop list and a Behavior release note.
-- [ ] Release 0.7.1, then rerun the clean-machine check (US-137.2's last task)
-      with it, with enough free disk.
+- [x] Against real Docker with the 0.7.0 image: `pnpm check:install` passed,
+      and with a 0.7.0 install running from `check070`, the script run with
+      `--dir` set to another folder named `check070` stopped with exit 1, named
+      the first folder and left that install running.
+- [ ] Release 0.7.1 so the published script has the check.
 
 ## Risks
 
