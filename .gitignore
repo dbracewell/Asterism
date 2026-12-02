@@ -11,3 +11,6 @@ repo_review.md
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Temporary install directories of pnpm check:install (US-137.1).
+.check-install-*/

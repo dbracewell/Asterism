@@ -53,9 +53,18 @@ Unreleased into its version and date.
 - The image's Node.js moves to 22.23.5, a security release, and CI and
   development use it too (`.node-version`). Local development needs Node 22.23
   or later.
+- Each release now attaches `install.sh`, its `docker-compose.yml` and
+  `SHA256SUMS`, and its page shows how to install that version.
 
 ### Behavior
 
+- One-command install: `curl -fsSL
+  https://github.com/dbracewell/Asterism/releases/latest/download/install.sh | bash`
+  installs a release with Docker Compose, without a checkout. It downloads and
+  checks the compose file, writes `.env` with the setup command, starts Asterism
+  and waits until it is healthy. It never replaces an existing `.env`, and it
+  stops on exported settings, data left without its `.env`, or an install of
+  another version ([deployment guide](deployment.md#one-command-install)).
 - The file manager offers **Cancel** next to Retry while a file is being
   processed, as the file knowledge guide describes.
 - The backend no longer serves eleven routes that nothing called: a single

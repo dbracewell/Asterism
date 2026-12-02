@@ -18,7 +18,9 @@ name: Release
 #
 # US-118.1: once the image is published, signed and verified, the release-page
 # job creates the tag's GitHub Release from its section of the release notes,
-# marked latest only when it is the newest release.
+# marked latest only when it is the newest release. US-137.2: it attaches the
+# one-command install files (install.sh with the version written in,
+# docker-compose.yml and SHA256SUMS), then downloads them back and checks them.
 #
 # Run it by hand (Actions → Release → Run workflow) to rehearse a release: it
 # builds, pushes by digest and checks both architectures, but tags nothing.
@@ -61,6 +63,10 @@ jobs:
           fi
           node scripts/check-workspace-tasks.mjs
           echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build the install files
+        # US-137.2: a rehearsal builds and checks them too; only a tag attaches them.
+        run: node scripts/release-assets.mjs "${{ steps.version.outputs.version }}" --out "$RUNNER_TEMP/install-files"
 
   image:
     name: Build and check ${{ matrix.arch }}
@@ -151,6 +157,9 @@ jobs:
 
       - name: Start the image and check its size
         run: pnpm check:image --image asterism:release
+
+      - name: Install the image with the one-command install script
+        run: pnpm check:install --image asterism:release
 
       - name: Check the web fetch tool's browser in the image
         run: pnpm check:fetch-browser-container --image asterism:release
@@ -386,9 +395,23 @@ jobs:
           ')"
           latest=false
           if [ "$newest" = "$VERSION" ]; then latest=true; fi
-          # A re-run updates the page it made instead of failing.
+          # US-137.2: the one-command install files, attached with the page.
+          node scripts/release-assets.mjs "$VERSION" --out "$RUNNER_TEMP/install-files"
+          files=("$RUNNER_TEMP/install-files/install.sh" "$RUNNER_TEMP/install-files/docker-compose.yml" "$RUNNER_TEMP/install-files/SHA256SUMS")
+          # A re-run updates the page it made, and replaces its files, instead of failing.
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release edit "$TAG" --title "Asterism $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest="$latest"
+            gh release upload "$TAG" "${files[@]}" --clobber
           else
-            gh release create "$TAG" --verify-tag --title "Asterism $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest="$latest"
+            gh release create "$TAG" --verify-tag --title "Asterism $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest="$latest" "${files[@]}"
           fi
+
+      - name: Check the attached install files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release download "$TAG" --dir "$RUNNER_TEMP/attached" \
+            --pattern install.sh --pattern docker-compose.yml --pattern SHA256SUMS
+          node scripts/release-assets.mjs "$VERSION" --verify "$RUNNER_TEMP/attached"

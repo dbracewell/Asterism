@@ -9,13 +9,13 @@ it starts as. This page follows those steps in the browser.
 > once, when Asterism is new; the walkthrough can be reopened at any time.
 
 Installing and running the server is covered in the
-[deployment guide](../../deployment.md): its setup command writes the server's
-settings and prints the admin passkey. This page starts when the server is
+[deployment guide](../../deployment.md): its one-command install (or the setup
+command it runs) writes the server's settings and prints the admin passkey. This page starts when the server is
 running and you open its address for the first time.
 
 ## Before you start
 
-- **The admin passkey.** The setup command printed it, and it is in the server's
+- **The admin passkey.** The install printed it, and it is in the server's
   `.env` file as `ADMIN_PASSPHRASE`. You need it once, to prove you're the
   administrator.
 - **A model provider.** For example an OpenAI API key, or the address of an

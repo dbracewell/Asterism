@@ -40,25 +40,19 @@ Planned work, such as sandboxed code execution, is tracked in [`todo.md`](todo.m
 ## Quick start with Docker
 
 You need Docker with Compose and an API key for OpenAI or an OpenAI-compatible
-server.
+server. No checkout is needed:
 
 ```bash
-git clone https://github.com/dbracewell/Asterism.git
-cd Asterism
-docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD:/out" ghcr.io/dbracewell/asterism:<version> setup
+curl -fsSL https://github.com/dbracewell/Asterism/releases/latest/download/install.sh | bash
 ```
 
-The setup command asks for the address people will open (press Enter for
-`http://localhost:3000` to try it on your own machine) and any reverse proxy. It
-generates the three secrets and writes `.env`. In a checkout with Node.js,
-`pnpm configure` does the same. It prints the admin passphrase you need next and
-never replaces an existing `.env`. Then start it:
-
-```bash
-docker compose pull
-docker compose up -d
-docker compose ps    # wait until it says "healthy"
-```
+The script installs the newest release into `./asterism`. It asks for the address
+people will open (press Enter for `http://localhost:3000` to try it on your own
+machine) and any reverse proxy, generates the three secrets, writes `.env` and
+prints the admin passphrase you need next. Then it starts Asterism and waits until
+it is healthy. Running it again never replaces `.env`. To read the script first,
+or to pin a version, see
+[One-command install](docs/deployment.md#one-command-install).
 
 This runs the published image, `ghcr.io/dbracewell/asterism`, for amd64 and arm64
 (under 1 GB to download). On first start Asterism also downloads the model it
@@ -66,7 +60,9 @@ uses to search files. To build from source instead, see
 [Building from source](docs/deployment.md#building-from-source).
 
 Open <http://localhost:3000> and create the administrator account with the admin
-passphrase the setup command printed, then follow the setup in the app.
+passphrase the script printed, then follow the setup in the app. To install from
+a checkout instead, see
+[Install from a checkout](docs/deployment.md#install-from-a-checkout).
 
 To run Asterism for real users, behind HTTPS with backups, follow the
 [deployment guide](docs/deployment.md).

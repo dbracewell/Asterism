@@ -38,6 +38,8 @@
     "test:container-launch": "uv run --project apps/backend python docker/test-backend-launch.py",
     "check:fetch-browser-container": "node scripts/check-fetch-browser-container.mjs",
     "check:image": "node scripts/check-image.mjs",
+    "check:install": "node scripts/check-install.mjs",
+    "check:shell": "shellcheck -x scripts/install.sh docker/entrypoint.sh docker/secrets.sh",
     "check:upgrade": "node scripts/check-upgrade.mjs",
     "check:release-notes": "node scripts/check-release-notes.mjs",
     "check:default-install": "pnpm --filter @asterism/backend check:default-install",
