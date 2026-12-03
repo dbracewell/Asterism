@@ -223,11 +223,10 @@ CUDA if available, then Apple MPS, then CPU. An administrator can override it.
   Non-commercial licenses (Qwen-Image-2.1) must be accepted before download.
 - **Apple Silicon (local development):** with the extra installed, MPS works
   with the default torch build. About 70% of unified memory is assumed usable by the GPU.
-- **NVIDIA in Docker:** the published image has no torch. For CUDA, build it
-  with `--build-arg TORCH_VARIANT=gpu` (see the
-  [GPU build](../../docs/deployment.md#gpu-build)), run the container with the
-  NVIDIA container runtime (`--gpus all`), and check the admin page's hardware
-  report shows `cuda`.
+- **NVIDIA in Docker:** the published image has no torch. Build the GPU image
+  and give it the GPU with `docker-compose.gpu.yml`; the steps, from host driver
+  to checking that PyTorch sees CUDA, are in
+  [Running on an NVIDIA GPU](../../docs/deployment.md#running-on-an-nvidia-gpu).
 - **Linux development:** `uv sync --extra local-image` installs CPU-only torch
   from PyTorch's CPU index (`[tool.uv.sources]` in `pyproject.toml`); macOS uses
   PyPI's wheels.

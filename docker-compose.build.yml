@@ -7,8 +7,8 @@
 #     -f docker-compose.yml -f docker-compose.build.yml up -d --build
 #
 # ASTERISM_VERSION must be this checkout's version (package.json); the build
-# refuses any other. For the GPU build, add `--build-arg TORCH_VARIANT=gpu` to
-# `docker compose ... build`.
+# refuses any other. For the GPU build on an NVIDIA host, add
+# docker-compose.gpu.yml as well.
 services:
   asterism:
     image: asterism:local

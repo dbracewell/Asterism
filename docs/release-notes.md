@@ -22,6 +22,14 @@ Unreleased into its version and date.
 
 ## Unreleased
 
+### Configuration
+
+- New `docker-compose.gpu.yml` for NVIDIA hosts that build from a checkout: it
+  builds the GPU image and gives the container the GPU, which the build file
+  alone didn't. Add it to `COMPOSE_FILE` in `.env` so every rebuild stays the
+  GPU build. Setup, from driver to check, is in
+  [Running on an NVIDIA GPU](deployment.md#running-on-an-nvidia-gpu).
+
 ### Image
 
 - The GPU build (`TORCH_VARIANT=gpu`) installs setuptools 84.2.1 instead of
