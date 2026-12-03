@@ -43,6 +43,8 @@ if (process.env.ASTERISM_CONFIG_PROFILE === "test") {
     "/e2e/help",
     "/e2e/help-center",
     "/e2e/canvas-preview",
+    // US-139.3: a page that fails on the server, for the error page checks.
+    "/e2e/server-error",
   );
 }
 

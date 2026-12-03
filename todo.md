@@ -213,8 +213,8 @@ Source: user request (2026-12-02). [EPIC-139](docs/epics/EPIC-139-PRODUCTION-ERR
   - [x] Audit the async server pages and layouts; expected cases use `notFound()` / `redirect()` or a rendered message
   - [x] Guard test: no `"use server"` module throws
   - [x] Record findings in the epic
-- [ ] US-139.3: Error pages that never show minified or generic text
-  - [ ] `error.tsx`: plain message plus digest in production, `error.message` only in development
-  - [ ] `global-error.tsx` for root-layout errors
-  - [ ] Server log carries the digest (`onRequestError` only if needed)
-  - [ ] Unit tests for both pages
+- [ ] US-139.3: Error pages that never show minified or generic text (awaiting confirmation)
+  - [x] `error.tsx`: plain message plus digest in production, `error.message` only in development
+  - [x] `global-error.tsx` for root-layout errors
+  - [x] Server log carries the digest (it already does; no `onRequestError`)
+  - [x] Unit tests for both pages
