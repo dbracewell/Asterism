@@ -16,7 +16,7 @@ The frontend is a Next.js app in [`apps/frontend/src/`](../../../apps/frontend/s
 
 ## Routes
 
-Each product screen, with the features its page imports directly. 27 more pages under `e2e/` are test harnesses for the Playwright suite and are not listed.
+Each product screen, with the features its page imports directly. 28 more pages under `e2e/` are test harnesses for the Playwright suite and are not listed.
 
 | Route | Page | Features it imports |
 | --- | --- | --- |
