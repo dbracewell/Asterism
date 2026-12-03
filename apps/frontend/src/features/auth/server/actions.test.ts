@@ -107,13 +107,15 @@ describe("installApp", () => {
   it("limits install attempts from one address", async () => {
     countMock.mockResolvedValue(1);
     for (let attempt = 0; attempt < 10; attempt++) {
-      await expect(installApp(validPayload)).rejects.toThrow(
-        "Application is already installed",
-      );
+      await expect(installApp(validPayload)).resolves.toEqual({
+        ok: false,
+        error: "Application is already installed",
+      });
     }
-    await expect(installApp(validPayload)).rejects.toThrow(
-      "Too many sign-up attempts. Try again in a few minutes.",
-    );
+    await expect(installApp(validPayload)).resolves.toEqual({
+      ok: false,
+      error: "Too many sign-up attempts. Try again in a few minutes.",
+    });
     expect(countMock).toHaveBeenCalledTimes(10);
     expect(signUpEmailMock).not.toHaveBeenCalled();
   });
@@ -121,10 +123,49 @@ describe("installApp", () => {
   it("rejects installation when at least one user already exists", async () => {
     countMock.mockResolvedValueOnce(1);
 
-    await expect(installApp(validPayload)).rejects.toThrow(
-      "Application is already installed",
-    );
+    await expect(installApp(validPayload)).resolves.toEqual({
+      ok: false,
+      error: "Application is already installed",
+    });
     expect(signUpEmailMock).not.toHaveBeenCalled();
+  });
+
+  // Production builds hide thrown server action messages (React #441), so
+  // every failure the form shows must come back as a result (US-139.1).
+  it("returns a wrong admin key as a result instead of throwing", async () => {
+    countMock.mockResolvedValueOnce(0);
+    signUpEmailMock.mockRejectedValueOnce(new Error("Invalid admin key"));
+
+    await expect(installApp(validPayload)).resolves.toEqual({
+      ok: false,
+      error: "Invalid admin key",
+    });
+  });
+
+  it("returns the first validation message, not the whole issue list", async () => {
+    const result = await installApp({ ...validPayload, email: "not-an-email" });
+    expect(result.ok).toBe(false);
+    // Zod's error.message is a JSON dump of every issue.
+    expect(result.ok ? "" : result.error).not.toMatch(/^\[/);
+    expect(signUpEmailMock).not.toHaveBeenCalled();
+  });
+
+  it("rolls back and returns a result when the backend can't be reached", async () => {
+    countMock.mockResolvedValueOnce(0);
+    signUpEmailMock.mockResolvedValueOnce({
+      token: "jwt-token",
+      user: { id: "user-123" },
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValueOnce(new TypeError("fetch failed")),
+    );
+
+    await expect(installApp(validPayload)).resolves.toEqual({
+      ok: false,
+      error: "Couldn't reach Asterism. Try again in a moment.",
+    });
+    expect(deleteUserMock).toHaveBeenCalledWith("user-123");
   });
 
   it("provisions the backend user with their name and email", async () => {
@@ -136,7 +177,7 @@ describe("installApp", () => {
     const fetchMock = vi.fn().mockResolvedValueOnce({ ok: true });
     vi.stubGlobal("fetch", fetchMock);
 
-    await installApp(validPayload);
+    await expect(installApp(validPayload)).resolves.toEqual({ ok: true });
     expect(JSON.parse(fetchMock.mock.calls[0]?.[1].body)).toEqual({
       user_id: "user-123",
       name: "Admin",
@@ -160,9 +201,10 @@ describe("installApp", () => {
       }),
     );
 
-    await expect(installApp(validPayload)).rejects.toThrow(
-      "Backend database unavailable",
-    );
+    await expect(installApp(validPayload)).resolves.toEqual({
+      ok: false,
+      error: "Backend database unavailable",
+    });
     expect(deleteUserMock).toHaveBeenCalledWith("user-123");
   });
 });
@@ -179,6 +221,10 @@ describe("decideSignupRole", () => {
 
   it("needs the admin key or a signed-in admin", () => {
     expect(() => decideSignupRole(base)).toThrow("Invalid admin key");
+    // Better Auth's sign-up passes only an APIError's message through.
+    expect(() => decideSignupRole(base)).toThrow(
+      expect.objectContaining({ status: "FORBIDDEN" }),
+    );
     expect(
       decideSignupRole({ ...base, query: { adminKey: "admin-pass" } }),
     ).toBe("admin");

@@ -22,19 +22,33 @@ import { errorDetail } from "@/lib/utils";
 const TOO_MANY_SIGNUPS =
   "Too many sign-up attempts. Try again in a few minutes.";
 
-export const installApp = async (data: InstallUserSchemaType) => {
+export type InstallResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * Create the first administrator account (the install form).
+ *
+ * Results are returned rather than thrown because production builds hide
+ * server action error messages: a thrown "Invalid admin key" reaches the
+ * browser as minified React error 441 (US-139.1).
+ */
+export const installApp = async (
+  data: InstallUserSchemaType,
+): Promise<InstallResult> => {
   const parsed = InstallUserSchema.safeParse(data);
   if (!parsed.success) {
-    throw Error(parsed.error.message);
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Check the form",
+    };
   }
   const headerList = await headers();
   if (!installLimiter.attempt(clientIpKey(headerList.get("x-forwarded-for")))) {
-    throw Error(TOO_MANY_SIGNUPS);
+    return { ok: false, error: TOO_MANY_SIGNUPS };
   }
 
   const existingUsers = await countUsers();
   if (existingUsers > 0) {
-    throw Error("Application is already installed");
+    return { ok: false, error: "Application is already installed" };
   }
 
   let user;
@@ -45,11 +59,35 @@ export const installApp = async (data: InstallUserSchemaType) => {
       query: { adminKey: parsed.data.adminKey, install: true },
     });
   } catch (error: unknown) {
-    throw Error(error instanceof Error ? error.message : JSON.stringify(error));
+    return {
+      ok: false,
+      error:
+        error instanceof Error && error.message
+          ? error.message
+          : "Couldn't create the administrator account",
+    };
   }
 
+  const provisioned = await provisionBackendUser(user);
+  if (!provisioned.ok) {
+    try {
+      const context = await getAuth().$context;
+      await context.internalAdapter.deleteUser(user.user.id);
+    } catch {
+      // Best-effort rollback so failed backend provisioning does not brick install
+    }
+  }
+  return provisioned;
+};
+
+/** Creates the backend's copy of a new account; the caller rolls back on failure. */
+async function provisionBackendUser(user: {
+  token: string | null;
+  user: { id: string; name: string; email: string };
+}): Promise<InstallResult> {
+  let result;
   try {
-    const result = await fetch(`${BACKEND_API_URL}/users/`, {
+    result = await fetch(`${BACKEND_API_URL}/users/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -62,27 +100,21 @@ export const installApp = async (data: InstallUserSchemaType) => {
         system_key: getFrontendServerConfig().systemKey,
       }),
     });
-
-    if (!result.ok) {
-      let detail = "Failed to provision user in backend";
-      try {
-        const errorBody = await result.json();
-        detail = errorDetail(errorBody, detail);
-      } catch {
-        // Ignore JSON parse errors on non-JSON failure responses
-      }
-      throw Error(detail);
-    }
-  } catch (error: unknown) {
-    try {
-      const context = await getAuth().$context;
-      await context.internalAdapter.deleteUser(user.user.id);
-    } catch {
-      // Best-effort rollback so failed backend provisioning does not brick install
-    }
-    throw error instanceof Error ? error : Error(String(error));
+  } catch {
+    return {
+      ok: false,
+      error: "Couldn't reach Asterism. Try again in a moment.",
+    };
   }
-};
+  if (result.ok) return { ok: true };
+  let detail = "Failed to provision user in backend";
+  try {
+    detail = errorDetail(await result.json(), detail);
+  } catch {
+    // Ignore JSON parse errors on non-JSON failure responses
+  }
+  return { ok: false, error: detail };
+}
 
 export type InviteSignupResult =
   { ok: true; className: string } | { ok: false; error: string };

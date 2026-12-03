@@ -1,6 +1,6 @@
 # EPIC-139: Readable errors in production builds
 
-Status: proposed (2026-12-02). Source: user request (2026-12-02): "checking
+Status: in progress (2026-12-02): US-139.1 complete. Source: user request (2026-12-02): "checking
 for minified React errors throughout". It started on 2026-12-02 when a wrong
 admin passphrase on the install form showed "Minified React error #441; visit
 https://react.dev/errors/441 …" instead of "Invalid admin key".
@@ -59,16 +59,30 @@ one appears.
 
 ### US-139.1: Return the install form's errors instead of throwing them
 
-- [ ] `installApp` returns `{ ok: true } | { ok: false, error }`, as
+Confirmed complete (2026-12-02).
+
+- [x] `installApp` returns `{ ok: true } | { ok: false, error }`, as
       `signUpWithInvite` does. The errors are the validation message, too many
       sign-ups, already installed, "Invalid admin key" (or another Better Auth
       message, read from its `APIError`), and a fallback for anything else.
-- [ ] `auth-form.tsx` shows `result.error`; update its tests and
+- [x] `auth-form.tsx` shows `result.error`; update its tests and
       `actions.test.ts` to the result shape.
-- [ ] E2E (production build): on a fresh, not yet installed app, the install
+- [x] E2E (production build): on a fresh, not yet installed app, the install
       form with a wrong admin key shows "Invalid admin key", and no page shows
       "Minified React error". If a fresh install can't fit the shared suite,
       make it an isolated spec.
+
+Found while doing it: fixing `installApp` alone showed "Failed to create user".
+Better Auth's sign-up passes an `APIError` from the user-create hook through
+but replaces any other error with that text, so `decideSignupRole` now throws
+`APIError("FORBIDDEN", { message: "Invalid admin key" })`. A wrong key on
+`/api/auth/sign-up/email` now answers 403 "Invalid admin key" instead of 422
+"Failed to create user"; no spec relied on the old answer. The validation
+error is the first issue's message, not Zod's JSON list of issues.
+
+The new case in `e2e/home.spec.ts` (fresh-install project) failed against the
+old code with the alert reading "Minified React error #441", and passes with the
+fix. The full isolated suite passed (366).
 
 ### US-139.2: Find every other place a production build hides a message
 

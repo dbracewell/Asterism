@@ -22,6 +22,13 @@ Unreleased into its version and date.
 
 ## Unreleased
 
+### Behavior
+
+- The install form says why the administrator account wasn't created (for
+  example "Invalid admin key") instead of "Minified React error #441".
+- A sign-up through `/api/auth/sign-up/email` with a wrong admin key now fails
+  with 403 and "Invalid admin key", instead of 422 and "Failed to create user".
+
 ## 0.7.1 (2026-12-02)
 
 ### Behavior
