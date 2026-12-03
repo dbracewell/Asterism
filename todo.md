@@ -189,7 +189,7 @@ Source: user request (2026-12-02). [EPIC-138](docs/epics/EPIC-138-DEPENDABOT-ALE
   - [x] Commented `katex` override so `rehype-katex` and `remark-math` use the direct 0.19.x
   - [x] Check math rendering (inline, display, `\href`/`\url`, invalid input)
   - [x] Lint, typecheck, test, build; release note under Image
-- [ ] US-138.2: Move setuptools to a fixed version (awaiting confirmation)
+- [x] US-138.2: Move setuptools to a fixed version (confirmed complete 2026-12-02)
   - [x] `uv lock --upgrade-package setuptools` (84.2.1), no constraint needed
   - [x] Backend tests; `uv sync --extra local-image --locked` resolves; release note (GPU build)
 - [ ] US-138.3: Confirm the alerts closed

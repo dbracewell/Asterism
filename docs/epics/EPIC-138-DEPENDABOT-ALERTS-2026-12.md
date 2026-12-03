@@ -1,6 +1,6 @@
 # EPIC-138: Dependabot alerts (December 2026)
 
-Status: in progress (2026-12-02): US-138.1 complete; US-138.2 awaiting confirmation; `cross-spawn` (US-138.3) waits on the release-age policy until about 2026-12-05. Source: user request (2026-12-02), after the
+Status: in progress (2026-12-02): US-138.1 complete; US-138.2 complete; `cross-spawn` (US-138.3) waits on the release-age policy until about 2026-12-05. Source: user request (2026-12-02), after the
 v0.7.1 push reported 4 open alerts on `main` (1 critical, 1 moderate, 2 low).
 
 ## Objective
@@ -72,6 +72,8 @@ comparisons, showed no rendering change; one unrelated case
 records the KaTeX change because it is the security fix that ships in the image.
 
 ### US-138.2: Move setuptools to a fixed version
+
+Confirmed complete (2026-12-02).
 
 - [x] `uv lock --upgrade-package setuptools` in `apps/backend`; confirm 84.1.0
       or later in `uv.lock`. If torch's range holds it back, add a constraint
