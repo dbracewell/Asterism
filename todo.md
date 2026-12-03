@@ -184,15 +184,16 @@ Source: user request (2026-12-02). [EPIC-137](docs/epics/EPIC-137-ONE-COMMAND-IN
 
 Source: user request (2026-12-02). [EPIC-138](docs/epics/EPIC-138-DEPENDABOT-ALERTS-2026-12.md). Suggested order: US-138.1 → 138.2 → 138.3. Work one story at a time.
 
-- [ ] US-138.1: Move the npm packages to fixed versions
-  - [ ] Lockfile update for `cross-spawn` (7.1.0) and `baseline-browser-mapping` (2.11+), no overrides
-  - [ ] Commented `katex` override so `rehype-katex` and `remark-math` use the direct 0.19.x
-  - [ ] Check math rendering (inline, display, `\href`/`\url`, invalid input)
-  - [ ] Lint, typecheck, test, build; release note under Image if math output changes
+- [x] US-138.1: Move the npm packages to fixed versions (confirmed complete 2026-12-02; `cross-spawn` moved to US-138.3)
+  - [x] Lockfile update for `baseline-browser-mapping` (2.11.39), no override
+  - [x] Commented `katex` override so `rehype-katex` and `remark-math` use the direct 0.19.x
+  - [x] Check math rendering (inline, display, `\href`/`\url`, invalid input)
+  - [x] Lint, typecheck, test, build; release note under Image
 - [ ] US-138.2: Move setuptools to a fixed version
   - [ ] `uv lock --upgrade-package setuptools` (84.1.0+), constraint only if torch holds it back
   - [ ] Backend tests; `uv sync --extra local-image --locked` resolves; release note (GPU build)
 - [ ] US-138.3: Confirm the alerts closed
+  - [ ] `cross-spawn` override (pinned by `@hey-api/shared`); fixed releases are inside the one-week `minimumReleaseAge` until about 2026-12-05
   - [ ] Every alert closed on GitHub after the merges; record it in the epic
   - [ ] Release 0.7.2
 

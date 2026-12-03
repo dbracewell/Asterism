@@ -22,6 +22,11 @@ Unreleased into its version and date.
 
 ## Unreleased
 
+### Image
+
+- Chat math renders with KaTeX 0.19.1. It used 0.16.47, which a polluted
+  object prototype could make trust links and HTML extensions in math.
+
 ### Behavior
 
 - The install form says why the administrator account wasn't created (for
