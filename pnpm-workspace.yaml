@@ -26,3 +26,9 @@ overrides:
   # postcss-selector-parser quadratic parsing (medium, Dependabot #273):
   # @tailwindcss/typography 0.5.20 pins 6.0.10 exactly.
   "@tailwindcss/typography>postcss-selector-parser": 6.1.6
+  # KaTeX prototype pollution bypassing `trust` (low, Dependabot, EPIC-138):
+  # rehype-katex 7.0.1 and remark-math 6 (micromark-extension-math) ask for
+  # ^0.16.0, so chat math rendered with 0.16.47 while markdown-viewer loads
+  # the direct dependency's 0.19 stylesheet. Fixed in 0.18.2. One KaTeX now
+  # renders and styles math.
+  "katex@<0.18.2": ^0.19.1

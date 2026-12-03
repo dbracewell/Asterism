@@ -1,6 +1,6 @@
 # EPIC-138: Dependabot alerts (December 2026)
 
-Status: proposed (2026-12-02). Source: user request (2026-12-02), after the
+Status: in progress (2026-12-02): US-138.1 awaiting confirmation, with `cross-spawn` waiting on the release-age policy. Source: user request (2026-12-02), after the
 v0.7.1 push reported 4 open alerts on `main` (1 critical, 1 moderate, 2 low).
 
 ## Objective
@@ -41,19 +41,37 @@ release notes any fix that changes what the image contains.
 
 ### US-138.1: Move the npm packages to fixed versions
 
-- [ ] Update `cross-spawn` and `baseline-browser-mapping` in the lockfile
-      (`pnpm update -r` / dedupe), with no overrides; confirm one fixed version
-      of each with `pnpm why -r`.
-- [ ] Add a commented `katex` override in `pnpm-workspace.yaml` that makes
+- [x] Update `baseline-browser-mapping` in the lockfile (`pnpm -r update`), with
+      no override: one version, 2.11.39.
+- [ ] `cross-spawn`: `@hey-api/shared` 0.5.0 pins 7.0.6 exactly, so it needs an
+      override, but every fixed release (7.1.0, 7.1.1, 7.1.2) was published on
+      2026-11-28, inside `minimumReleaseAge` (one week); pnpm refuses them
+      until about 2026-12-05. Add the override then (or an explicit exception),
+      and confirm one version with `pnpm why -r cross-spawn`.
+- [x] Add a commented `katex` override in `pnpm-workspace.yaml` that makes
       `rehype-katex` and `remark-math` use the direct dependency's version (0.19.x),
       so one KaTeX renders and styles math.
-- [ ] Check math rendering: unit tests for the markdown viewer, plus an E2E or
+- [x] Check math rendering: unit tests for the markdown viewer, plus an E2E or
       visual check of inline and display math, `\href`/`\url` (the `trust`
       path) and an invalid expression. Note anything that renders differently
       between 0.16 and 0.19.
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
-- [ ] Release note under Image (KaTeX in the frontend bundle) if math output
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
+- [x] Release note under Image (KaTeX in the frontend bundle) if math output
       changes; otherwise none.
+
+Done (2026-12-02): the override `"katex@<0.18.2": ^0.19.1` leaves one KaTeX,
+0.19.1 (mermaid's 0.18.11 deduped too). The existing 111 markdown viewer tests
+(math, macros, size limits, math fences, the trust policy on
+`\includegraphics`) pass unchanged. `katex-trust.test.ts` adds two: the KaTeX
+installed next to `rehype-katex` is the app's version and at least 0.18.2
+(without the override it fails with "expected '0.16.47' to be '0.19.1'"), and
+with `Object.prototype.trust` set, `\href`, `\url`, `\htmlClass` and
+`\htmlData` produce no link or attribute under the app's math options. A
+polluted prototype can't be tested through a full render: `tailwind-merge`
+breaks first. The full isolated E2E suite, including the macOS screenshot
+comparisons, showed no rendering change; one unrelated case
+(`chat-review-my-work`) failed once and passed 3 of 3 on rerun. The release note
+records the KaTeX change because it is the security fix that ships in the image.
 
 ### US-138.2: Move setuptools to a fixed version
 
