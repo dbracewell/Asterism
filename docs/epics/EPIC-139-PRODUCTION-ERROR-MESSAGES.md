@@ -1,6 +1,6 @@
 # EPIC-139: Readable errors in production builds
 
-Status: in progress (2026-12-02): US-139.1 awaiting confirmation. Source: user request (2026-12-02): "checking
+Status: in progress (2026-12-02): US-139.1 complete. Source: user request (2026-12-02): "checking
 for minified React errors throughout". It started on 2026-12-02 when a wrong
 admin passphrase on the install form showed "Minified React error #441; visit
 https://react.dev/errors/441 …" instead of "Invalid admin key".
@@ -58,6 +58,8 @@ one appears.
 ## Stories
 
 ### US-139.1: Return the install form's errors instead of throwing them
+
+Confirmed complete (2026-12-02).
 
 - [x] `installApp` returns `{ ok: true } | { ok: false, error }`, as
       `signUpWithInvite` does. The errors are the validation message, too many
