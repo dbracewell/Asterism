@@ -1,6 +1,6 @@
 # EPIC-139: Readable errors in production builds
 
-Status: in progress (2026-12-02): US-139.1 complete. Source: user request (2026-12-02): "checking
+Status: in progress (2026-12-02): US-139.1 complete; US-139.4 awaiting confirmation. Source: user request (2026-12-02): "checking
 for minified React errors throughout". It started on 2026-12-02 when a wrong
 admin passphrase on the install form showed "Minified React error #441; visit
 https://react.dev/errors/441 …" instead of "Invalid admin key".
@@ -112,13 +112,23 @@ fix. The full isolated suite passed (366).
 
 ### US-139.4: Fail E2E on minified or generic error text anywhere
 
-- [ ] Extend `browserErrors` in `e2e/support/test.ts` to fail a case on any
+- [x] Extend `browserErrors` in `e2e/support/test.ts` to fail a case on any
       console message or visible text matching `Minified React error` or
       `Server Components render`, with an option like `cspViolationsExpected`
       for the specs that provoke one on purpose.
-- [ ] Run the full isolated E2E suite (all shards) and fix or record every case
+- [x] Run the full isolated E2E suite (all shards) and fix or record every case
       it finds.
-- [ ] Document the fixture in the E2E section of the frontend docs.
+- [x] Document the fixture in the E2E section of the frontend docs.
+
+How it works: an init script's `MutationObserver` reports matching text through
+an exposed function as it appears (outside `script`, `style`, `noscript` and
+`template`), so a toast that disappears still counts and the watch survives
+navigations; console messages of every type are checked too. The option is
+`errorTextExpected`. A throwaway probe spec proved both paths fail a case: text
+removed after 50 ms and a `console.error` of Next's generic message. The full
+isolated suite then passed (366) with no case found: the suite's error states
+come from mocked client requests, not server actions. The one known case, the
+install form, is fixed in US-139.1, and its E2E case runs under this check.
 
 Suggested order: US-139.1 (the reported bug) → 139.4 (the safety net, so
 139.2's audit is checked) → 139.2 → 139.3.

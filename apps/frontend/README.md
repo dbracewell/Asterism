@@ -275,8 +275,13 @@ screenshot comparisons run only on macOS, where the baselines were rendered. Its
 project runs before account creation; the first-run project then creates the first
 administrator through the real setup flow before any other account-creating spec. The authenticated workspace spec uses real
 app APIs and sockets against a local model double; focused harness specs retain
-mocked boundaries. Every spec imports `test` from `e2e/support/test.ts` so unhandled
-page errors fail the run; keep that shared fixture when adding cases. Model-picker dialog regressions exercise pointer selection,
+mocked boundaries. Every spec imports `test` from `e2e/support/test.ts`; keep that shared fixture
+when adding cases. Its automatic `browserErrors` fixture fails a case on
+unhandled page errors, Content Security Policy refusals, and any console message
+or page text, even briefly shown, matching `Minified React error` or
+`Server Components render`: what a production build shows when it hides an
+error's message (US-139.4). A case that provokes one on purpose sets
+`test.use({ cspViolationsExpected: true })` or `test.use({ errorTextExpected: true })`. Model-picker dialog regressions exercise pointer selection,
 search, keyboard replacement and Escape/focus return at desktop, short-phone and
 enlarged-text sizes. Knowledge mocks use the generated-contract response helper in
 `e2e/support/knowledge-artifact.ts`, including required generation/identity fields
