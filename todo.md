@@ -204,10 +204,10 @@ Source: user request (2026-12-02). [EPIC-139](docs/epics/EPIC-139-PRODUCTION-ERR
   - [x] `installApp` returns `{ ok, error }`, including "Invalid admin key"
   - [x] `auth-form.tsx` shows the returned error; unit tests to the result shape
   - [x] E2E (production build): wrong admin key shows "Invalid admin key", no "Minified React error"
-- [ ] US-139.4: Fail E2E on minified or generic error text anywhere
-  - [ ] `browserErrors` fixture fails on console or visible `Minified React error` / `Server Components render`, with an opt-out option
-  - [ ] Full isolated E2E run; fix or record each case
-  - [ ] Document the fixture
+- [x] US-139.4: Fail E2E on minified or generic error text anywhere (confirmed complete 2026-12-02)
+  - [x] `browserErrors` fixture fails on console or visible `Minified React error` / `Server Components render`, with an opt-out option
+  - [x] Full isolated E2E run; fix or record each case (none found)
+  - [x] Document the fixture
 - [ ] US-139.2: Find every other place a production build hides a message
   - [ ] Audit `"use server"` exports and their callees, including `requireThemeAdmin`
   - [ ] Audit the async server pages and layouts; expected cases use `notFound()` / `redirect()` or a rendered message
