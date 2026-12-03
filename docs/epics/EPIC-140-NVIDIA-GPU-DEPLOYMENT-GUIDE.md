@@ -1,6 +1,6 @@
 # EPIC-140: NVIDIA GPU deployment guide
 
-Status: in progress (2026-12-03). Source: user request (2026-12-03): "Do we
+Status: complete (2026-12-03). Source: user request (2026-12-03): "Do we
 have an nvidia docker how to anywhere in our guides?"
 
 ## Objective
@@ -27,6 +27,8 @@ guide from a bare host to the Diffusers generator running on the GPU.
 
 ### US-140.1: A how-to for running the GPU build on an NVIDIA host
 
+Confirmed complete (2026-12-03), without the check on real hardware.
+
 - [x] Add `docker-compose.gpu.yml`: the `TORCH_VARIANT=gpu` build argument and
       a `deploy.resources.reservations.devices` entry for every NVIDIA GPU,
       used on top of `docker-compose.build.yml` through `COMPOSE_FILE`, so each
@@ -38,9 +40,10 @@ guide from a bare host to the Diffusers generator running on the GPU.
 - [x] Say that the one-command install has no GPU option; link the section from
       the backend README, the build file's comment and the upgrade steps.
 - [x] Release note under Configuration.
-- [ ] Check the steps on a real NVIDIA host.
+- [ ] Check the steps on a real NVIDIA host. Not done: no NVIDIA host was
+      available, and the story was confirmed without it.
 
-Done so far (2026-12-03): `docker compose config` merges the three files with
+Done (2026-12-03): `docker compose config` merges the three files with
 the device reservation (`driver: nvidia`, `count: -1`, `capabilities: [gpu]`),
 and `docker compose build --print` sends `TORCH_VARIANT=gpu`. There is no
 NVIDIA host here, so the steps themselves haven't been run end to end.
