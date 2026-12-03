@@ -1,6 +1,6 @@
 # EPIC-139: Readable errors in production builds
 
-Status: in progress (2026-12-02): US-139.1 complete; US-139.4 complete; US-139.2 complete. Source: user request (2026-12-02): "checking
+Status: complete (2026-12-02; #257, #258, #259 and the US-139.3 pull request). Source: user request (2026-12-02): "checking
 for minified React errors throughout". It started on 2026-12-02 when a wrong
 admin passphrase on the install form showed "Minified React error #441; visit
 https://react.dev/errors/441 …" instead of "Invalid admin key".
@@ -132,15 +132,41 @@ Findings (2026-12-02):
 
 ### US-139.3: Error pages that never show minified or generic text
 
-- [ ] `src/app/error.tsx` shows a plain "Something went wrong" message and, in
+Confirmed complete (2026-12-02).
+
+- [x] `src/app/error.tsx` shows a plain "Something went wrong" message and, in
       production, the error's `digest` as a reference to quote. It shows
       `error.message` only in development.
-- [ ] Add `src/app/global-error.tsx` with the same content for root-layout
+- [x] Add `src/app/global-error.tsx` with the same content for root-layout
       errors (it renders its own `<html>` and `<body>`).
-- [ ] The server logs each error with its digest, so an admin can match a
+- [x] The server logs each error with its digest, so an admin can match a
       reference to the log. Check what Next already logs; add an
       `instrumentation.ts` `onRequestError` only if the digest is missing.
-- [ ] Unit tests for both pages in production and development modes.
+- [x] Unit tests for both pages in production and development modes.
+
+Done (2026-12-02):
+
+- `src/components/error-screen.tsx` is shared by `error.tsx` and the new
+  `global-error.tsx`. It says "This page couldn't load. Try again, or go back to
+  Asterism." and shows the digest as a reference to give an administrator. The
+  real message appears only in development. Try again uses Next 16's `retry()`
+  (it refetches the segment) instead of `router.refresh()`. In production it
+  logs only "Page error, reference <digest>" to the browser console.
+- `global-error.tsx` renders its own `<html lang="en-US">` and `<body>`, imports
+  `globals.css` and uses its default colors, since the theme comes from the
+  root layout it replaces.
+- **The server log already has the digest.** Checked against a production build:
+  Next prints the original error (message and stack) followed by
+  `digest: '<number>'`. So no `onRequestError` hook was added.
+- `/e2e/server-error` (test profile only, public in the test proxy) throws in a
+  Server Component. `e2e/error-pages.spec.ts` checks the page shows the heading,
+  a reference and the Go to App link, and never the private message, the
+  generic text or minified text. React itself logs minified error 441 to the
+  console for a Server Component error; US-139.4's check caught it, and this
+  deliberate case sets `errorTextExpected`. Any other spec that hits a server
+  error still fails on that console line.
+- Unit tests (`error-screen.test.tsx`): production and development modes, a
+  thrown non-`Error`, and the global error document.
 
 ### US-139.4: Fail E2E on minified or generic error text anywhere
 

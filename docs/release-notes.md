@@ -34,6 +34,11 @@ Unreleased into its version and date.
 - Saving a theme without an administrator session says why ("Sign in again to
   save themes." or "Only administrators can save themes.") instead of asking to
   try again.
+- When a page fails to load, the error page says so in plain words and shows
+  a reference to give an administrator, who can find it next to the full error
+  in the frontend log (`digest: '…'`). Before, it showed Next's generic "An
+  error occurred in the Server Components render…" text. A failure in the root
+  layout now gets this page too, instead of a bare default.
 
 ## 0.7.1 (2026-12-02)
 

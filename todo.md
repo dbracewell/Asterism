@@ -198,23 +198,4 @@ Source: user request (2026-12-02). [EPIC-138](docs/epics/EPIC-138-DEPENDABOT-ALE
 
 ## Readable errors in production builds (proposed 2026-12-02)
 
-Source: user request (2026-12-02). [EPIC-139](docs/epics/EPIC-139-PRODUCTION-ERROR-MESSAGES.md). Suggested order: US-139.1 → 139.4 → 139.2 → 139.3. Work one story at a time.
-
-- [x] US-139.1: Return the install form's errors instead of throwing them (confirmed complete 2026-12-02)
-  - [x] `installApp` returns `{ ok, error }`, including "Invalid admin key"
-  - [x] `auth-form.tsx` shows the returned error; unit tests to the result shape
-  - [x] E2E (production build): wrong admin key shows "Invalid admin key", no "Minified React error"
-- [x] US-139.4: Fail E2E on minified or generic error text anywhere (confirmed complete 2026-12-02)
-  - [x] `browserErrors` fixture fails on console or visible `Minified React error` / `Server Components render`, with an opt-out option
-  - [x] Full isolated E2E run; fix or record each case (none found)
-  - [x] Document the fixture
-- [x] US-139.2: Find every other place a production build hides a message (confirmed complete 2026-12-02)
-  - [x] Audit `"use server"` exports and their callees, including `requireThemeAdmin`
-  - [x] Audit the async server pages and layouts; expected cases use `notFound()` / `redirect()` or a rendered message
-  - [x] Guard test: no `"use server"` module throws
-  - [x] Record findings in the epic
-- [ ] US-139.3: Error pages that never show minified or generic text
-  - [ ] `error.tsx`: plain message plus digest in production, `error.message` only in development
-  - [ ] `global-error.tsx` for root-layout errors
-  - [ ] Server log carries the digest (`onRequestError` only if needed)
-  - [ ] Unit tests for both pages
+Source: user request (2026-12-02). [EPIC-139](docs/epics/EPIC-139-PRODUCTION-ERROR-MESSAGES.md) (US-139.1 to US-139.4) is complete and archived in the [2026-12-02 checklist](docs/archive/todo-completed-2026-12-02.md).
