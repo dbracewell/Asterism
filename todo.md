@@ -208,7 +208,7 @@ Source: user request (2026-12-02). [EPIC-139](docs/epics/EPIC-139-PRODUCTION-ERR
   - [x] `browserErrors` fixture fails on console or visible `Minified React error` / `Server Components render`, with an opt-out option
   - [x] Full isolated E2E run; fix or record each case (none found)
   - [x] Document the fixture
-- [ ] US-139.2: Find every other place a production build hides a message (awaiting confirmation)
+- [x] US-139.2: Find every other place a production build hides a message (confirmed complete 2026-12-02)
   - [x] Audit `"use server"` exports and their callees, including `requireThemeAdmin`
   - [x] Audit the async server pages and layouts; expected cases use `notFound()` / `redirect()` or a rendered message
   - [x] Guard test: no `"use server"` module throws

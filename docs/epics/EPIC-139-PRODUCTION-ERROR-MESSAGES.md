@@ -1,6 +1,6 @@
 # EPIC-139: Readable errors in production builds
 
-Status: in progress (2026-12-02): US-139.1 complete; US-139.4 complete; US-139.2 awaiting confirmation. Source: user request (2026-12-02): "checking
+Status: in progress (2026-12-02): US-139.1 complete; US-139.4 complete; US-139.2 complete. Source: user request (2026-12-02): "checking
 for minified React errors throughout". It started on 2026-12-02 when a wrong
 admin passphrase on the install form showed "Minified React error #441; visit
 https://react.dev/errors/441 …" instead of "Invalid admin key".
@@ -85,6 +85,8 @@ old code with the alert reading "Minified React error #441", and passes with the
 fix. The full isolated suite passed (366).
 
 ### US-139.2: Find every other place a production build hides a message
+
+Confirmed complete (2026-12-02).
 
 - [x] Audit every `"use server"` export and every function a server action
       calls for a `throw` whose message is meant for a person. Change each to
