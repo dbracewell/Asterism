@@ -37,6 +37,7 @@ import {
   reactivateAccount,
   suspendAccount,
   type LifecycleResult,
+  type ResetLinkResult,
 } from "@/features/auth/server/account-lifecycle";
 import type { UserSummary } from "@/lib/client";
 import { useTimeZone } from "@/features/auth/components/user-context";
@@ -45,10 +46,25 @@ import { InlineError } from "@/components/inline-error";
 
 type Confirming = "suspend" | "delete" | null;
 
-/** Turn a returned `{ ok: false }` into a mutation error, so it shows and retries like one. */
-async function settle(result: Promise<LifecycleResult>) {
-  const outcome = await result;
+const UNEXPECTED = "Something went wrong. Try again in a moment.";
+
+/**
+ * Turn a returned `{ ok: false }` into a mutation error, so it shows and
+ * retries like one. An action that throws instead has its message hidden in
+ * production (minified React error 441), so that shows a plain message
+ * (US-139.2).
+ */
+async function settle<T extends LifecycleResult | ResetLinkResult>(
+  result: Promise<T>,
+): Promise<Extract<T, { ok: true }>> {
+  let outcome: T;
+  try {
+    outcome = await result;
+  } catch {
+    throw new Error(UNEXPECTED);
+  }
   if (!outcome.ok) throw new Error(outcome.error);
+  return outcome as Extract<T, { ok: true }>;
 }
 
 /** Suspend, reactivate, reset and delete one account (US-86.2). */
@@ -72,11 +88,7 @@ export function UserAccountActions({ user }: { user: UserSummary }) {
     onSuccess: () => setConfirming(null),
   });
   const reset = useMutation({
-    mutationFn: async () => {
-      const result = await issueResetLink(user.id);
-      if (!result.ok) throw new Error(result.error);
-      return result;
-    },
+    mutationFn: () => settle(issueResetLink(user.id)),
     meta: { skipGlobalInvalidation: true },
     onSuccess: (result) =>
       setLink({ url: result.url, expiresAt: result.expiresAt }),

@@ -258,6 +258,28 @@ it("names what deletion removes and offers a retry after a partial failure", asy
   );
 });
 
+// A thrown server action's message is hidden in production builds; the
+// menu shows a plain message instead of the minified text (US-139.2).
+it("shows a plain message when an account action throws", async () => {
+  mocks.list.mockResolvedValue(page([user("ann", "Ann")]));
+  mocks.reset.mockRejectedValueOnce(
+    new Error("Minified React error #441; visit https://react.dev/errors/441"),
+  );
+  const events = setup("root");
+
+  await events.click(
+    await screen.findByRole("button", { name: "Account actions for Ann" }),
+  );
+  await events.click(
+    screen.getByRole("menuitem", { name: "Create password reset link" }),
+  );
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent(
+    "Something went wrong. Try again in a moment.",
+  );
+  expect(alert).not.toHaveTextContent("Minified");
+});
+
 it("shows a password reset link once", async () => {
   mocks.list.mockResolvedValue(page([user("ann", "Ann")]));
   mocks.reset.mockResolvedValue({

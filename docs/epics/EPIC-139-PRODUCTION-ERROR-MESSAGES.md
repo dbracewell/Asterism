@@ -1,6 +1,6 @@
 # EPIC-139: Readable errors in production builds
 
-Status: in progress (2026-12-02): US-139.1 complete; US-139.4 complete. Source: user request (2026-12-02): "checking
+Status: in progress (2026-12-02): US-139.1 complete; US-139.4 complete; US-139.2 complete. Source: user request (2026-12-02): "checking
 for minified React errors throughout". It started on 2026-12-02 when a wrong
 admin passphrase on the install form showed "Minified React error #441; visit
 https://react.dev/errors/441 …" instead of "Invalid admin key".
@@ -86,17 +86,49 @@ fix. The full isolated suite passed (366).
 
 ### US-139.2: Find every other place a production build hides a message
 
-- [ ] Audit every `"use server"` export and every function a server action
+Confirmed complete (2026-12-02).
+
+- [x] Audit every `"use server"` export and every function a server action
       calls for a `throw` whose message is meant for a person. Change each to
       a result. Include `requireThemeAdmin`: `saveTheme` returns an
       `UNAUTHORIZED` result.
-- [ ] Audit the 19 async server pages and layouts for errors people should
+- [x] Audit the 19 async server pages and layouts for errors people should
       read. Expected cases (not found, no access) use `notFound()` / `redirect()`
       or a rendered message instead of a throw.
-- [ ] Add a unit-level guard: a test that lists the `"use server"` modules and
+- [x] Add a unit-level guard: a test that lists the `"use server"` modules and
       fails when one throws a string literal, so new actions return results.
       Prefer an ast-grep rule if it reads more simply.
-- [ ] Record the audit's findings and decisions here.
+- [x] Record the audit's findings and decisions here.
+
+Findings (2026-12-02):
+
+- **Server actions.** Three modules have `"use server"`, all at the top; none
+  inside functions. After US-139.1 none has a `throw`. Expected failures already
+  come back as results. Unexpected ones (an auth database error in a guard,
+  `getApiClient` failing) can still throw from the helpers they call, so the
+  rule has two halves: actions return what people should read, and callers
+  turn any rejection into a plain message.
+- **Callers.** The theme editor and the invite form already caught rejections
+  with their own text. The account actions menu (`user-account-actions.tsx`)
+  didn't: its `settle` helper passed a rejection through, and the menu showed
+  its message, the #441 text in production. `settle` now turns a rejection into
+  "Something went wrong. Try again in a moment.", and the reset link uses it too.
+- **`saveTheme`.** `requireThemeAdmin` threw "Authentication required" and
+  "Administrator required" before the action's try, so the editor's catch showed
+  "Theme could not be saved… try again", which retrying can't fix. It is now
+  `themeAdminRefusal()`, and `saveTheme` returns `UNAUTHORIZED` with "Sign in
+  again to save themes." or "Only administrators can save themes.".
+- **Server pages and layouts.** None throws on purpose. Expected cases already
+  use `redirect()` (an invalid chat id or no token on `/c/[chatId]`, setup,
+  sign-in, invites) or `notFound()` (files, guide pages). What remains is
+  infrastructure failure (the backend or auth database unreachable while the
+  root layout, setup, sign-in or invite page loads), which reaches `error.tsx`
+  and is US-139.3's.
+- **Guard.** `src/app/server-actions.test.ts` finds every module with the
+  directive (and pins the list, so a new one is noticed) and fails on any
+  `throw` outside comments. Plain source scanning, like `color-tokens.test.ts`,
+  read more simply than an ast-grep rule. A throwaway `throw` added to
+  `features/theme/server/actions.ts` failed it with that line.
 
 ### US-139.3: Error pages that never show minified or generic text
 

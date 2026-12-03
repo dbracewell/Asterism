@@ -28,6 +28,12 @@ Unreleased into its version and date.
   example "Invalid admin key") instead of "Minified React error #441".
 - A sign-up through `/api/auth/sign-up/email` with a wrong admin key now fails
   with 403 and "Invalid admin key", instead of 422 and "Failed to create user".
+- An account action in Admin Settings → Users that fails unexpectedly says
+  "Something went wrong. Try again in a moment." instead of a minified React
+  error.
+- Saving a theme without an administrator session says why ("Sign in again to
+  save themes." or "Only administrators can save themes.") instead of asking to
+  try again.
 
 ## 0.7.1 (2026-12-02)
 

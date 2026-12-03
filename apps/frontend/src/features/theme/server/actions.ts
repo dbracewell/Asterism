@@ -1,12 +1,15 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import type { ThemeSaveResult } from "../results";
-import { requireThemeAdmin } from "./authorization";
+import { themeAdminRefusal } from "./authorization";
 import { getThemeRepository } from "./catalog";
 import { ThemeRepositoryError } from "./repository";
 
 export async function saveTheme(input: unknown): Promise<ThemeSaveResult> {
-  await requireThemeAdmin();
+  const refused = await themeAdminRefusal();
+  if (refused) {
+    return { ok: false, error: { code: "UNAUTHORIZED", message: refused } };
+  }
   let theme;
   try {
     theme = await getThemeRepository().save(input);
