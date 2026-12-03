@@ -1,6 +1,6 @@
 # EPIC-139: Readable errors in production builds
 
-Status: in progress (2026-12-02): US-139.1 complete; US-139.4 complete; US-139.2 complete; US-139.3 awaiting confirmation. Source: user request (2026-12-02): "checking
+Status: complete (2026-12-02; #257, #258, #259 and the US-139.3 pull request). Source: user request (2026-12-02): "checking
 for minified React errors throughout". It started on 2026-12-02 when a wrong
 admin passphrase on the install form showed "Minified React error #441; visit
 https://react.dev/errors/441 …" instead of "Invalid admin key".
@@ -131,6 +131,8 @@ Findings (2026-12-02):
   `features/theme/server/actions.ts` failed it with that line.
 
 ### US-139.3: Error pages that never show minified or generic text
+
+Confirmed complete (2026-12-02).
 
 - [x] `src/app/error.tsx` shows a plain "Something went wrong" message and, in
       production, the error's `digest` as a reference to quote. It shows
