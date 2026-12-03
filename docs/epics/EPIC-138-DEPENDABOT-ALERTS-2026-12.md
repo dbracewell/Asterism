@@ -1,0 +1,81 @@
+# EPIC-138: Dependabot alerts (December 2026)
+
+Status: proposed (2026-12-02). Source: user request (2026-12-02), after the
+v0.7.1 push reported 4 open alerts on `main` (1 critical, 1 moderate, 2 low).
+
+## Objective
+
+Close every open Dependabot alert with the smallest change that moves each
+package to a fixed version. Ship the result in a patch release. Record in the
+release notes any fix that changes what the image contains.
+
+## Where things stand (verified 2026-12-02)
+
+| Severity | Package                          | Locked  | Fixed in | Pulled in by                                         | Ships in the image?                         |
+| -------- | -------------------------------- | ------- | -------- | ---------------------------------------------------- | ------------------------------------------- |
+| critical | `cross-spawn` (npm)              | 7.0.6   | 7.1.0    | `eslint`, `@hey-api/openapi-ts` (dev dependencies)   | No: build and lint tools only               |
+| medium   | `baseline-browser-mapping` (npm) | 2.10.33 | 2.11.0   | `next` 16.4.6 (asks for `^2.9.19`)                   | Data that Next reads at build time          |
+| low      | `katex` (npm)                    | 0.16.47 | 0.18.2   | `rehype-katex` 7.0.1 and `remark-math` 6 (`^0.16.0`) | Yes: it renders math in chats               |
+| low      | `setuptools` (Python)            | 83.0.0  | 84.1.0   | `torch`, only in the `local-image` extra             | Only in the GPU build (`TORCH_VARIANT=gpu`) |
+
+- **cross-spawn**: command injection when spawning batch files on Windows. Every
+  dependent asks for `^7.0`, so updating the lockfile reaches 7.1.0 without an
+  override.
+- **baseline-browser-mapping**: crashes on invalid input. The lockfile already
+  holds 2.11.37 for `browserslist`, and Next's `^2.9.19` allows it, so this is a
+  dedupe, not an override. Next 16.5.0 asks for the same range, so upgrading Next
+  wouldn't fix it.
+- **katex**: prototype pollution can bypass KaTeX's `trust` restrictions. There
+  are three copies: 0.16.47 (through `rehype-katex` and `remark-math`), 0.18.11
+  (through `mermaid`) and 0.19.1 (a direct dependency). **The copy that renders
+  chat math is the vulnerable 0.16.47**, yet `markdown-viewer` loads
+  `katex/dist/katex.min.css` from 0.19.1. The renderer and its stylesheet don't
+  match today. `rehype-katex` 7.0.1 is the latest release and still asks for
+  `^0.16.0`, so the fix is a pnpm override, the way `pnpm-workspace.yaml`
+  already pins `js-yaml`, `minimatch` and `postcss-selector-parser`.
+- **setuptools**: path escape on Windows during legacy wheel installs. It isn't
+  in the default image. `uv lock --upgrade-package setuptools` should reach
+  84.1.0 if torch allows it.
+
+## Stories
+
+### US-138.1: Move the npm packages to fixed versions
+
+- [ ] Update `cross-spawn` and `baseline-browser-mapping` in the lockfile
+      (`pnpm update -r` / dedupe), with no overrides; confirm one fixed version
+      of each with `pnpm why -r`.
+- [ ] Add a commented `katex` override in `pnpm-workspace.yaml` that makes
+      `rehype-katex` and `remark-math` use the direct dependency's version (0.19.x),
+      so one KaTeX renders and styles math.
+- [ ] Check math rendering: unit tests for the markdown viewer, plus an E2E or
+      visual check of inline and display math, `\href`/`\url` (the `trust`
+      path) and an invalid expression. Note anything that renders differently
+      between 0.16 and 0.19.
+- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
+- [ ] Release note under Image (KaTeX in the frontend bundle) if math output
+      changes; otherwise none.
+
+### US-138.2: Move setuptools to a fixed version
+
+- [ ] `uv lock --upgrade-package setuptools` in `apps/backend`; confirm 84.1.0
+      or later in `uv.lock`. If torch's range holds it back, add a constraint
+      with a comment, as for the npm overrides.
+- [ ] Backend tests, and `uv sync --extra local-image --locked` resolves.
+- [ ] Release note under Image (GPU build only).
+
+### US-138.3: Confirm the alerts closed
+
+- [ ] After both stories merge, every alert above is closed on GitHub (Dependabot
+      reruns on the push to `main`). Record the result here.
+- [ ] Release a patch version (0.7.2) so the published image carries the KaTeX
+      fix.
+
+## Risks
+
+- **KaTeX 0.16 → 0.19 inside `rehype-katex`.** Out-of-range versions can change
+  rendering or options. The checks in US-138.1 cover what chats use; if 0.19
+  breaks `rehype-katex`, fall back to the newest version that works and also
+  fixes the alert (0.18.2 or later).
+- **Overrides go stale.** Each override's comment names the alert and the
+  dependent, so a later `rehype-katex` release that accepts a fixed KaTeX can
+  remove it.
