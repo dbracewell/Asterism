@@ -1,6 +1,6 @@
 # EPIC-138: Dependabot alerts (December 2026)
 
-Status: in progress (2026-12-02): US-138.1 awaiting confirmation, with `cross-spawn` waiting on the release-age policy. Source: user request (2026-12-02), after the
+Status: in progress (2026-12-02): US-138.1 complete; `cross-spawn` (US-138.3) waits on the release-age policy until about 2026-12-05. Source: user request (2026-12-02), after the
 v0.7.1 push reported 4 open alerts on `main` (1 critical, 1 moderate, 2 low).
 
 ## Objective
@@ -41,13 +41,11 @@ release notes any fix that changes what the image contains.
 
 ### US-138.1: Move the npm packages to fixed versions
 
+Confirmed complete (2026-12-02), without `cross-spawn`, which moved to US-138.3
+because of the release-age policy.
+
 - [x] Update `baseline-browser-mapping` in the lockfile (`pnpm -r update`), with
       no override: one version, 2.11.39.
-- [ ] `cross-spawn`: `@hey-api/shared` 0.5.0 pins 7.0.6 exactly, so it needs an
-      override, but every fixed release (7.1.0, 7.1.1, 7.1.2) was published on
-      2026-11-28, inside `minimumReleaseAge` (one week); pnpm refuses them
-      until about 2026-12-05. Add the override then (or an explicit exception),
-      and confirm one version with `pnpm why -r cross-spawn`.
 - [x] Add a commented `katex` override in `pnpm-workspace.yaml` that makes
       `rehype-katex` and `remark-math` use the direct dependency's version (0.19.x),
       so one KaTeX renders and styles math.
@@ -83,6 +81,11 @@ records the KaTeX change because it is the security fix that ships in the image.
 
 ### US-138.3: Confirm the alerts closed
 
+- [ ] `cross-spawn`: `@hey-api/shared` 0.5.0 pins 7.0.6 exactly, so it needs an
+      override, but every fixed release (7.1.0, 7.1.1, 7.1.2) was published on
+      2026-11-28, inside `minimumReleaseAge` (one week); pnpm refuses them
+      until about 2026-12-05. Add the override then (or an explicit exception),
+      and confirm one version with `pnpm why -r cross-spawn`.
 - [ ] After both stories merge, every alert above is closed on GitHub (Dependabot
       reruns on the push to `main`). Record the result here.
 - [ ] Release a patch version (0.7.2) so the published image carries the KaTeX
