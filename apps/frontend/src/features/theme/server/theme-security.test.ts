@@ -123,9 +123,10 @@ describe("direct editor actions", () => {
     async (session) => {
       getSession.mockResolvedValue(session);
       await rm(directory, { recursive: true });
-      await expect(saveTheme({ ...atlas, filename: "atlas" })).rejects.toThrow(
-        /required/,
-      );
+      expect(await saveTheme({ ...atlas, filename: "atlas" })).toMatchObject({
+        ok: false,
+        error: { code: "UNAUTHORIZED" },
+      });
       expect(revalidatePath).not.toHaveBeenCalled();
     },
   );
