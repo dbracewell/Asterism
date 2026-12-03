@@ -29,7 +29,7 @@ export type InstallResult = { ok: true } | { ok: false; error: string };
  *
  * Results are returned rather than thrown because production builds hide
  * server action error messages: a thrown "Invalid admin key" reaches the
- * browser as minified React error #441 (US-139.1).
+ * browser as minified React error 441 (US-139.1).
  */
 export const installApp = async (
   data: InstallUserSchemaType,
