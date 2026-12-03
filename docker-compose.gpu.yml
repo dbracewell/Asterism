@@ -1,0 +1,25 @@
+# Build the GPU image and give the container the host's NVIDIA GPUs
+# (US-140.1). Use it on top of docker-compose.build.yml: the published image has
+# no PyTorch, so a GPU does nothing for it. The host needs the NVIDIA driver and
+# the NVIDIA Container Toolkit; see "Running on an NVIDIA GPU" in
+# docs/deployment.md. Put
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml:docker-compose.gpu.yml
+# in .env so every `docker compose` command (upgrades and backups included) uses
+# all three, then:
+#
+#   ASTERISM_COMMIT=$(git rev-parse HEAD) docker compose up -d --build
+#
+# To give it one GPU instead of all of them, replace `count: all` with
+# `device_ids: ["0"]` (an index or UUID that `nvidia-smi -L` lists).
+services:
+  asterism:
+    build:
+      args:
+        TORCH_VARIANT: gpu
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

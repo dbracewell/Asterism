@@ -200,3 +200,13 @@ Source: user request (2026-12-02). [EPIC-138](docs/epics/EPIC-138-DEPENDABOT-ALE
 ## Readable errors in production builds (proposed 2026-12-02)
 
 Source: user request (2026-12-02). [EPIC-139](docs/epics/EPIC-139-PRODUCTION-ERROR-MESSAGES.md) (US-139.1 to US-139.4) is complete and archived in the [2026-12-02 checklist](docs/archive/todo-completed-2026-12-02.md).
+
+## NVIDIA GPU deployment guide (proposed 2026-12-03)
+
+Source: user request (2026-12-03). [EPIC-140](docs/epics/EPIC-140-NVIDIA-GPU-DEPLOYMENT-GUIDE.md).
+
+- [ ] US-140.1: A how-to for running the GPU build on an NVIDIA host
+  - [x] `docker-compose.gpu.yml`: `TORCH_VARIANT=gpu` build argument and an NVIDIA device reservation
+  - [x] "Running on an NVIDIA GPU" in `docs/deployment.md`: driver, Container Toolkit, container check, build, PyTorch check, troubleshooting
+  - [x] Link it from the backend README, the build file and the upgrade steps; release note under Configuration
+  - [ ] Check on a real NVIDIA host (none available here)

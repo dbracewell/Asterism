@@ -254,25 +254,95 @@ generator run on ONNX Runtime, on the CPU, including on a Mac, where Docker can'
 use the GPU anyway. The **Diffusers** generator runs larger models and needs a
 GPU to be useful, so only the GPU build includes it, with CUDA PyTorch. No GPU image is
 published; build it from source (above). It adds about 4 GB to the image
-(estimated from the CUDA libraries it installs):
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.build.yml build --build-arg TORCH_VARIANT=gpu
-docker compose -f docker-compose.yml -f docker-compose.build.yml up -d
-```
+(estimated from the CUDA libraries it installs). The
+[one-command install](#one-command-install) runs the published image, so for a
+GPU, install from a checkout. To run it on an NVIDIA GPU, follow
+[Running on an NVIDIA GPU](#running-on-an-nvidia-gpu).
 
 Without Compose: `docker build --build-arg TORCH_VARIANT=gpu -t asterism:local .`
-Pass the container the GPU as your Docker host requires (for example
-`--gpus all` with the NVIDIA Container Toolkit). Rebuild with the same argument
-on every upgrade, or the next `--build` returns to the CPU build. In an image
-without it, a saved Diffusers generator stays saved but reads "not available in
-this image", and the agent doesn't offer to create images until you choose ONNX
-or ComfyUI, or switch to the GPU build.
+Rebuild with the same argument on every upgrade, or the build returns to the CPU
+image. In an image without it, a saved Diffusers generator stays saved but reads
+"not available in this image", and the agent doesn't offer to create images
+until you choose ONNX or ComfyUI, or switch to the GPU build.
 
 The image refuses to start with more than one backend worker
 (`WEB_CONCURRENCY` or `UVICORN_WORKERS` other than 1), and running more than one
 container on the same storage is not supported: the backend keeps chat work and
 queues in memory ([ADR-0019](adr/0019-single-process-runtime-and-storage-seams.md)).
+
+### Running on an NVIDIA GPU
+
+This needs a Linux host with an NVIDIA GPU. Docker on a Mac can't reach the GPU.
+Docker Desktop on Windows can, through WSL 2: follow
+[Docker's GPU guide](https://docs.docker.com/desktop/features/gpu/), then
+continue from step 3 below. The [hardware guidance](../apps/backend/README.md#local-image-generation) for the
+Diffusers generator lists which GPUs it runs well on.
+
+1. **Install the NVIDIA driver** on the host, from your distribution's packages
+   or NVIDIA's. `nvidia-smi` on the host should list the GPU. Its "CUDA
+   Version" is the newest CUDA the driver supports; step 5 checks it against
+   the CUDA in the image.
+2. **Install the NVIDIA Container Toolkit** and connect it to Docker, as in
+   NVIDIA's
+   [installation guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html):
+
+   ```bash
+   sudo nvidia-ctk runtime configure --runtime=docker
+   sudo systemctl restart docker
+   ```
+
+   Rootless Docker needs the extra steps in that guide.
+
+3. **Check that containers can see the GPU** before building Asterism:
+
+   ```bash
+   docker run --rm --gpus all ubuntu nvidia-smi
+   ```
+
+   It should print the same table as on the host.
+
+4. **Build and start the GPU image.** In the checkout, `docker-compose.gpu.yml`
+   builds with `TORCH_VARIANT=gpu` and gives the container every GPU. Add it to
+   `.env` with the build file, so upgrades and backups use it too:
+
+   ```bash
+   COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml:docker-compose.gpu.yml
+   ```
+
+   ```bash
+   ASTERISM_COMMIT=$(git rev-parse HEAD) docker compose up -d --build
+   ```
+
+   To give it one GPU, edit `count: all` in that file as its comment shows.
+   Without Compose, add `--gpus all` to `docker run`.
+
+5. **Check Asterism sees the GPU:**
+
+   ```bash
+   docker compose exec asterism /app/apps/backend/.venv/bin/python -c \
+     "import torch; print(torch.cuda.is_available(), torch.version.cuda)"
+   ```
+
+   It should print `True` and the CUDA version PyTorch was built with, which
+   must not be newer than the "CUDA Version" `nvidia-smi` shows. Then in Admin
+   Settings → Image generation, choose **Diffusers**: under **Local models**,
+   **Detected hardware** names the GPU and its "GPU memory".
+
+Image generation loads a model into GPU memory on the first image after each
+start, so that image takes longer.
+
+**If it doesn't work:**
+
+- `could not select device driver "nvidia" with capabilities: [[gpu]]`: the
+  Container Toolkit isn't installed, or Docker wasn't restarted after step 2.
+- **Detected hardware** shows "memory" instead of "GPU memory", or step 5 prints
+  `False`: the container has no GPU (check that `docker compose config` shows
+  the `devices` reservation), or the driver is older than the image's CUDA
+  (update the driver; step 5's command prints PyTorch's warning saying so).
+- **Local models** says "Local image generation is not available in this
+  image": the image is the CPU build.
+  Check `COMPOSE_FILE` lists `docker-compose.gpu.yml`, then rebuild with
+  `--build`.
 
 ## 4. TLS proxy
 
@@ -407,7 +477,8 @@ upgrade and roll-back procedure are in
    Set `ASTERISM_VERSION` in `.env` to the new version, then `docker compose pull`, [verify the image](#verify-the-image),
    and `docker compose up -d`. Migrations run on
    start and only go forward. Building from source instead:
-   `ASTERISM_COMMIT=$(git rev-parse HEAD) docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.
+   `ASTERISM_COMMIT=$(git rev-parse HEAD) docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build` (with `COMPOSE_FILE` in `.env`, as for the
+   [NVIDIA GPU](#running-on-an-nvidia-gpu), `ASTERISM_COMMIT=$(git rev-parse HEAD) docker compose up -d --build`).
 4. Check `docker compose ps` is healthy and Admin Settings → Status shows the new
    version and commit.
 
