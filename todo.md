@@ -189,9 +189,9 @@ Source: user request (2026-12-02). [EPIC-138](docs/epics/EPIC-138-DEPENDABOT-ALE
   - [x] Commented `katex` override so `rehype-katex` and `remark-math` use the direct 0.19.x
   - [x] Check math rendering (inline, display, `\href`/`\url`, invalid input)
   - [x] Lint, typecheck, test, build; release note under Image
-- [ ] US-138.2: Move setuptools to a fixed version
-  - [ ] `uv lock --upgrade-package setuptools` (84.1.0+), constraint only if torch holds it back
-  - [ ] Backend tests; `uv sync --extra local-image --locked` resolves; release note (GPU build)
+- [x] US-138.2: Move setuptools to a fixed version (confirmed complete 2026-12-02)
+  - [x] `uv lock --upgrade-package setuptools` (84.2.1), no constraint needed
+  - [x] Backend tests; `uv sync --extra local-image --locked` resolves; release note (GPU build)
 - [ ] US-138.3: Confirm the alerts closed
   - [ ] `cross-spawn` override (pinned by `@hey-api/shared`); fixed releases are inside the one-week `minimumReleaseAge` until about 2026-12-05
   - [ ] Every alert closed on GitHub after the merges; record it in the epic

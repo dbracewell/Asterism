@@ -24,6 +24,8 @@ Unreleased into its version and date.
 
 ### Image
 
+- The GPU build (`TORCH_VARIANT=gpu`) installs setuptools 84.2.1 instead of
+  83.0.0, which had a Windows-only path escape in legacy wheel installs.
 - Chat math renders with KaTeX 0.19.1. It used 0.16.47, which a polluted
   object prototype could make trust links and HTML extensions in math.
 

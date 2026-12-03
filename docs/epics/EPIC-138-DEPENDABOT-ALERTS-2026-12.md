@@ -1,6 +1,6 @@
 # EPIC-138: Dependabot alerts (December 2026)
 
-Status: in progress (2026-12-02): US-138.1 complete; `cross-spawn` (US-138.3) waits on the release-age policy until about 2026-12-05. Source: user request (2026-12-02), after the
+Status: in progress (2026-12-02): US-138.1 complete; US-138.2 complete; `cross-spawn` (US-138.3) waits on the release-age policy until about 2026-12-05. Source: user request (2026-12-02), after the
 v0.7.1 push reported 4 open alerts on `main` (1 critical, 1 moderate, 2 low).
 
 ## Objective
@@ -73,11 +73,19 @@ records the KaTeX change because it is the security fix that ships in the image.
 
 ### US-138.2: Move setuptools to a fixed version
 
-- [ ] `uv lock --upgrade-package setuptools` in `apps/backend`; confirm 84.1.0
+Confirmed complete (2026-12-02).
+
+- [x] `uv lock --upgrade-package setuptools` in `apps/backend`; confirm 84.1.0
       or later in `uv.lock`. If torch's range holds it back, add a constraint
       with a comment, as for the npm overrides.
-- [ ] Backend tests, and `uv sync --extra local-image --locked` resolves.
-- [ ] Release note under Image (GPU build only).
+- [x] Backend tests, and `uv sync --extra local-image --locked` resolves.
+- [x] Release note under Image (GPU build only).
+
+Done (2026-12-02): `uv lock --upgrade-package setuptools` moved 83.0.0 to
+84.2.1 with no constraint; torch 2.13.0 allows it. `uv lock --check` passes,
+and `uv sync --extra local-image --locked --dry-run` installs it. The backend
+tests (2141), lint and typecheck pass. uv has no release-age setting, and
+Dependabot's one-week cooldown doesn't hold back security updates.
 
 ### US-138.3: Confirm the alerts closed
 
