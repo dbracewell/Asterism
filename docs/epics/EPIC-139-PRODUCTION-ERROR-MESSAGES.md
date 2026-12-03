@@ -1,6 +1,6 @@
 # EPIC-139: Readable errors in production builds
 
-Status: in progress (2026-12-02): US-139.1 complete; US-139.4 awaiting confirmation. Source: user request (2026-12-02): "checking
+Status: in progress (2026-12-02): US-139.1 complete; US-139.4 complete. Source: user request (2026-12-02): "checking
 for minified React errors throughout". It started on 2026-12-02 when a wrong
 admin passphrase on the install form showed "Minified React error #441; visit
 https://react.dev/errors/441 …" instead of "Invalid admin key".
@@ -111,6 +111,8 @@ fix. The full isolated suite passed (366).
 - [ ] Unit tests for both pages in production and development modes.
 
 ### US-139.4: Fail E2E on minified or generic error text anywhere
+
+Confirmed complete (2026-12-02).
 
 - [x] Extend `browserErrors` in `e2e/support/test.ts` to fail a case on any
       console message or visible text matching `Minified React error` or
