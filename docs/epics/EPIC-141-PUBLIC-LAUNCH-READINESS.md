@@ -40,6 +40,8 @@ Confirmed complete (2026-12-05).
 
 ### US-141.2: Issue and pull request templates
 
+Confirmed complete (2026-12-05).
+
 - [x] Bug report and feature request issue forms; a config that sends security
       reports to private reporting and questions to Discussions.
 - [x] A pull request template with the checklist from `CONTRIBUTING.md`.
