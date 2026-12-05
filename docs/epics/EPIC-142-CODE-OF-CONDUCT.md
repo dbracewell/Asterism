@@ -26,5 +26,5 @@ Confirmed complete (2026-12-05).
       repository, without its website front matter, with the contact filled in.
 - [x] Link it from `CONTRIBUTING.md`, the README's documentation table and the
       new-issue page's contact links; include it in `pnpm docs:check`.
-- [ ] After merge, GitHub's community profile reports a code of conduct
-      (checked once the pull request merges).
+- [x] After merge, GitHub's community profile reports a code of conduct:
+      it recognizes the Contributor Covenant, and health is 100% (2026-12-05).

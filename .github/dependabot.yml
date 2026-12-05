@@ -40,6 +40,13 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # better-sqlite3 13 ships no prebuilt binaries: every install compiles it
+    # with node-gyp, which needs Python and a C++ toolchain that CI's E2E
+    # container and the setup guide don't provide (#268, US-138.5). Moving to
+    # 13 is a change made by hand, with those build tools.
+    ignore:
+      - dependency-name: better-sqlite3
+        update-types: [version-update:semver-major]
     groups:
       npm:
         update-types: [minor, patch]
