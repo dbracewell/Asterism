@@ -1,6 +1,6 @@
 # EPIC-141: Public launch readiness
 
-Status: in progress (2026-12-05); US-141.3 awaiting confirmation. Source: user request (2026-12-05): "Examine
+Status: complete (2026-12-05). Source: user request (2026-12-05): "Examine
 the project and see if we are at a good spot to announce it to the world",
 then "Let's start by adding a CONTRIBUTING.md".
 
@@ -49,6 +49,8 @@ Confirmed complete (2026-12-05).
 - [x] Point `CONTRIBUTING.md` at the forms, Q&A and Ideas.
 
 ### US-141.3: A public view of what is planned
+
+Confirmed complete (2026-12-05).
 
 - [x] A root `ROADMAP.md` (chosen 2026-12-05 over trimming `todo.md`): the
       directions the user agreed, without dates, inviting comment in Ideas.
