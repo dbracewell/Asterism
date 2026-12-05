@@ -217,4 +217,6 @@ Source: user request (2026-12-05). [EPIC-141](docs/epics/EPIC-141-PUBLIC-LAUNCH-
   - [x] Pull request template
   - [x] Discussions on (owner setting)
   - [x] `CONTRIBUTING.md` points at the forms, Q&A and Ideas
-- [ ] US-141.3: A public view of what is planned
+- [ ] US-141.3: A public view of what is planned (implemented; awaiting confirmation)
+  - [x] Root `ROADMAP.md`
+  - [x] README links and `pnpm docs:check` coverage
