@@ -1,0 +1,66 @@
+name: Bug report
+description: Something in Asterism doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. **A security vulnerability goes to
+        [private reporting](https://github.com/dbracewell/Asterism/security/advisories/new),
+        not here.** Remove secrets, API keys and other people's data from
+        anything you paste.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Admin Settings → Status shows the version and commit.
+      placeholder: 0.7.1 (abc1234)
+    validations:
+      required: true
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: How it's deployed
+      options:
+        - One-command install (published image)
+        - Docker Compose from a checkout
+        - GPU build (docker-compose.gpu.yml)
+        - Local development (pnpm dev)
+        - Other (say below)
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Model provider
+      description: Only if the problem involves a model, for example OpenAI, Ollama or vLLM.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The steps that lead to the problem, one per line.
+      placeholder: |
+        1. Open a project chat
+        2. Attach a PDF
+        3. Ask …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Include any error message or error reference the page showed. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log lines
+      description: From `docker compose logs asterism`, around the time it happened.
+      render: text

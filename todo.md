@@ -212,8 +212,9 @@ Source: user request (2026-12-05). [EPIC-141](docs/epics/EPIC-141-PUBLIC-LAUNCH-
 - [x] US-141.1: A contributing guide (confirmed complete 2026-12-05)
   - [x] Root `CONTRIBUTING.md`
   - [x] README link and `pnpm docs:check` coverage
-- [ ] US-141.2: Issue and pull request templates
-  - [ ] Bug report and feature request forms; security and questions routed elsewhere
-  - [ ] Pull request template
-  - [ ] Discussions on (owner setting)
+- [ ] US-141.2: Issue and pull request templates (implemented; awaiting confirmation)
+  - [x] Bug report and feature request forms; security and questions routed elsewhere
+  - [x] Pull request template
+  - [x] Discussions on (owner setting)
+  - [x] `CONTRIBUTING.md` points at the forms, Q&A and Ideas
 - [ ] US-141.3: A public view of what is planned

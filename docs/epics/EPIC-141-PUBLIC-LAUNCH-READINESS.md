@@ -16,7 +16,9 @@ without reading the internal planning documents first.
   and development guides, `SECURITY.md` and private vulnerability reporting.
 - There is no root `CONTRIBUTING.md`. The only file of that name,
   `docs/guide/CONTRIBUTING.md`, is about writing user-guide pages.
-- There are no issue or pull request templates, and Discussions are off.
+- There were no issue or pull request templates, and Discussions were off. The
+  owner turned Discussions on (2026-12-05); its categories include Q&A
+  (answerable) and Ideas.
 - The README's "See what is being worked on" row links `todo.md`, which opens
   with paragraphs of epic-archive history.
 - Releasing 0.7.2 and closing the open Dependabot alert belong to US-138.3.
@@ -38,10 +40,11 @@ Confirmed complete (2026-12-05).
 
 ### US-141.2: Issue and pull request templates
 
-- [ ] Bug report and feature request issue forms; a config that sends security
+- [x] Bug report and feature request issue forms; a config that sends security
       reports to private reporting and questions to Discussions.
-- [ ] A pull request template with the checklist from `CONTRIBUTING.md`.
-- [ ] Turn on Discussions (a repository setting the owner changes).
+- [x] A pull request template with the checklist from `CONTRIBUTING.md`.
+- [x] Turn on Discussions (a repository setting the owner changes).
+- [x] Point `CONTRIBUTING.md` at the forms, Q&A and Ideas.
 
 ### US-141.3: A public view of what is planned
 

@@ -8,15 +8,16 @@ covers setting up and running the checks.
 
 - **A security vulnerability:** report it privately, as the
   [security policy](SECURITY.md) describes. Don't open a public issue.
-- **A bug:** [open an issue](https://github.com/dbracewell/Asterism/issues/new).
-  Say which version you run (Admin Settings → Status shows it), how it's
+- **A bug:** open a
+  [bug report](https://github.com/dbracewell/Asterism/issues/new?template=bug_report.yml).
+  It asks for the version you run (Admin Settings → Status shows it), how it's
   deployed, what you did, what you expected and what happened. Include any log
   lines or error references, with secrets and other people's data removed.
-- **A question about using or running Asterism:** check the
+- **A question about using, running or developing Asterism:** check the
   [user guide](docs/guide/README.md), its
   [troubleshooting page](docs/guide/troubleshooting.md) and the
-  [deployment guide](docs/deployment.md) first. If they don't answer it, open an
-  issue and say it's a question.
+  [deployment guide](docs/deployment.md) first. If they don't answer it, ask in
+  [Q&A](https://github.com/dbracewell/Asterism/discussions/categories/q-a).
 
 ## Before you write code
 
@@ -25,7 +26,11 @@ broken link, a clearer error message.
 
 For anything larger, such as a new feature, a new dependency, a change to the
 database schema or a change to how agents, tools or permissions work,
-**open an issue first** and describe the problem you want to solve. Work is
+**open a
+[feature request](https://github.com/dbracewell/Asterism/issues/new?template=feature_request.yml)
+first** and describe the problem you want to solve. To talk through an idea
+that isn't ready for that, start an
+[Ideas discussion](https://github.com/dbracewell/Asterism/discussions/categories/ideas). Work is
 planned as epics and stories in [`docs/epics/`](docs/epics/), and some rules
 hold across the whole system, so it's worth agreeing on the approach before you
 spend time on it. A maintainer turns an agreed proposal into a story.
@@ -107,9 +112,9 @@ Use the body to explain why, if the subject doesn't.
 
 ## Pull requests
 
-In the description, say what the change does and why, link the issue it
-addresses, and say how you tested it. For a change to the interface, add a
-screenshot.
+The pull request template asks what the change does and why, the issue it
+addresses, and how you tested it, with a checklist of what it ships with. For a
+change to the interface, add a screenshot.
 
 A pull request merges once a maintainer has reviewed it and the three required
 CI checks pass: **Lint, Typecheck, Test**, **Frontend E2E (Playwright)** and
