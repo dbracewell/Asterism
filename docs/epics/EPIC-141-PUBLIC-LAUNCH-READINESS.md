@@ -25,6 +25,8 @@ without reading the internal planning documents first.
 
 ### US-141.1: A contributing guide
 
+Confirmed complete (2026-12-05).
+
 - [x] Add a root `CONTRIBUTING.md`: where to report bugs, security issues and
       questions; discussing larger changes first; setting up (linking the
       development guide); what a change ships with (tests, migrations, the

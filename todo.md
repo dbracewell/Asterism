@@ -209,7 +209,7 @@ Source: user request (2026-12-03). [EPIC-140](docs/epics/EPIC-140-NVIDIA-GPU-DEP
 
 Source: user request (2026-12-05). [EPIC-141](docs/epics/EPIC-141-PUBLIC-LAUNCH-READINESS.md). Suggested order: US-141.1 → 141.2 → 141.3. Work one story at a time.
 
-- [ ] US-141.1: A contributing guide (implemented; awaiting confirmation)
+- [x] US-141.1: A contributing guide (confirmed complete 2026-12-05)
   - [x] Root `CONTRIBUTING.md`
   - [x] README link and `pnpm docs:check` coverage
 - [ ] US-141.2: Issue and pull request templates
