@@ -22,6 +22,8 @@ Unreleased into its version and date.
 
 ## Unreleased
 
+## 0.7.2 (2026-12-05)
+
 ### Configuration
 
 - New `docker-compose.gpu.yml` for NVIDIA hosts that build from a checkout: it
