@@ -200,6 +200,7 @@ Source: user request (2026-12-02). [EPIC-138](docs/epics/EPIC-138-DEPENDABOT-ALE
   - [x] OpenSSL 3.5.10 through `BASE_LAG_UPGRADES`
   - [x] DOMPurify 3.5.0
   - [x] Image scan clean; tests; release note
+- [x] US-138.5: Stay on better-sqlite3 12; Dependabot ignores major 13 (confirmed complete 2026-12-05)
 
 ## Readable errors in production builds (proposed 2026-12-02)
 

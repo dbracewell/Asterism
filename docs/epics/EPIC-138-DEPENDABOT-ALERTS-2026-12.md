@@ -119,6 +119,19 @@ Done (2026-12-05): locally, the image scan and lockfile scan find no critical
 or high with a fix, `pnpm check:image` reports the four upgraded packages and
 renders a mermaid diagram, and 113 markdown-viewer and image tests pass.
 
+### US-138.5: Stay on better-sqlite3 12
+
+Confirmed complete (2026-12-05).
+
+Dependabot's #268 (better-sqlite3 12.10.0 → 13.1.1) failed all four E2E
+shards at install: 13.x dropped `prebuild-install`, so pnpm runs `node-gyp
+rebuild`, and the E2E container has no Python (`gyp ERR! find Python`). It
+installs on a developer Mac only because Xcode's tools are there.
+
+- [x] Close #268 with the reason.
+- [x] Dependabot ignores better-sqlite3 major updates; minor and patch 12.x
+      updates still come in the npm group.
+
 ## Risks
 
 - **KaTeX 0.16 → 0.19 inside `rehype-katex`.** Out-of-range versions can change
