@@ -6,6 +6,9 @@ contact_links:
   - name: Report a security vulnerability
     url: https://github.com/dbracewell/Asterism/security/advisories/new
     about: Report it privately, as SECURITY.md describes. Never in a public issue.
+  - name: Report a code of conduct problem
+    url: https://github.com/dbracewell/Asterism/blob/main/CODE_OF_CONDUCT.md#enforcement
+    about: Email conduct@asterismchat.com privately, as the code of conduct describes.
   - name: Read the user guide
     url: https://github.com/dbracewell/Asterism/blob/main/docs/guide/README.md
     about: How to use Asterism, with a troubleshooting page.

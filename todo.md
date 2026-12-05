@@ -212,3 +212,12 @@ Source: user request (2026-12-03). [EPIC-140](docs/epics/EPIC-140-NVIDIA-GPU-DEP
 ## Public launch readiness (proposed 2026-12-05)
 
 Source: user request (2026-12-05). [EPIC-141](docs/epics/EPIC-141-PUBLIC-LAUNCH-READINESS.md) (US-141.1 to US-141.3) is complete and archived in the [2026-12-05 checklist](docs/archive/todo-completed-2026-12-05.md).
+
+## Code of conduct (proposed 2026-12-05)
+
+Source: user request (2026-12-05). [EPIC-142](docs/epics/EPIC-142-CODE-OF-CONDUCT.md).
+
+- [ ] US-142.1: Adopt the Contributor Covenant (implemented; awaiting confirmation)
+  - [x] Root `CODE_OF_CONDUCT.md` (2.1, contact `conduct@asterismchat.com`)
+  - [x] Links from `CONTRIBUTING.md`, the README and the new-issue page; `pnpm docs:check` coverage
+  - [ ] GitHub's community profile reports it after merge

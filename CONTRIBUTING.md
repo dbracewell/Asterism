@@ -4,6 +4,11 @@ Thank you for helping. This page covers how to report a problem, propose a
 change and get a pull request merged. The [development guide](docs/development.md)
 covers setting up and running the checks.
 
+Everyone taking part in Asterism's issues, discussions and pull requests
+follows the [code of conduct](CODE_OF_CONDUCT.md). Report a problem with
+someone's conduct privately to
+[conduct@asterismchat.com](mailto:conduct@asterismchat.com).
+
 ## Reporting a problem
 
 - **A security vulnerability:** report it privately, as the
