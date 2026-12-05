@@ -33,7 +33,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter @asterism/frontend build \
   && test ! -e /storage/users.db
 
-FROM python:3.13-slim-bookworm@sha256:a5a7017efc5969e00ae2b91c8eb0631049a569652aa4ffc4501769049ae45c72 AS backend-build
+FROM python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3 AS backend-build
 # Avoid compiling llama.cpp for build-host-only CPU features (notably ARM VMs).
 ENV UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 CMAKE_ARGS="-DGGML_NATIVE=OFF"
 # uv from its own image by digest, not from PyPI at build time (US-114.3).
@@ -72,7 +72,7 @@ RUN PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 .venv/bin/playwright install --
 
 # Runtime needs SQLite >=3.45 for the backend's JSONB SQL functions.
 # Bookworm-built native dependencies remain compatible with newer glibc.
-FROM python:3.13-slim-trixie@sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50 AS runtime
+FROM python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS runtime
 
 # Nothing at run time uses the base image's pip (the app runs from the
 # backend's venv), so it and the packages it vendors are removed (US-95.1).
