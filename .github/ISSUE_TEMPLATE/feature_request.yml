@@ -1,0 +1,35 @@
+name: Feature request
+description: Propose a change or a new feature.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem first: a maintainer agrees on the approach before
+        anyone starts on a larger change (see
+        [CONTRIBUTING.md](https://github.com/dbracewell/Asterism/blob/main/CONTRIBUTING.md#before-you-write-code)).
+        For an idea you'd like to talk through, start an
+        [Ideas discussion](https://github.com/dbracewell/Asterism/discussions/categories/ideas) instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Who runs into it (a student, an educator, an administrator) and what gets in their way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do now, or other options you considered
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to work on this myself.
