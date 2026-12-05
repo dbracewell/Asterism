@@ -101,6 +101,8 @@ Dependabot's one-week cooldown doesn't hold back security updates.
 
 ### US-138.4: Fixable image vulnerabilities found on 2026-12-05
 
+Confirmed complete (2026-12-05).
+
 Added 2026-12-05: the image scan began failing every pull request (#271 to
 #273, and Dependabot's base update #264) on three critical or high findings
 with a fix.

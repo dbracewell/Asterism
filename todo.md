@@ -196,7 +196,7 @@ Source: user request (2026-12-02). [EPIC-138](docs/epics/EPIC-138-DEPENDABOT-ALE
   - [ ] `cross-spawn` override (pinned by `@hey-api/shared`); fixed releases are inside the one-week `minimumReleaseAge` until about 2026-12-05
   - [ ] Every alert closed on GitHub after the merges; record it in the epic
   - [ ] Release 0.7.2
-- [ ] US-138.4: Fixable image vulnerabilities found on 2026-12-05 (implemented; awaiting confirmation)
+- [x] US-138.4: Fixable image vulnerabilities found on 2026-12-05 (confirmed complete 2026-12-05)
   - [x] OpenSSL 3.5.10 through `BASE_LAG_UPGRADES`
   - [x] DOMPurify 3.5.0
   - [x] Image scan clean; tests; release note
