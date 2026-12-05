@@ -34,6 +34,10 @@ Unreleased into its version and date.
 
 - The GPU build (`TORCH_VARIANT=gpu`) installs setuptools 84.2.1 instead of
   83.0.0, which had a Windows-only path escape in legacy wheel installs.
+- The image upgrades OpenSSL to 3.5.10-1~deb13u1 (CVE-2026-107494 and
+  CVE-2026-124709) until the Python base image carries it.
+- Sanitized diagrams and images use DOMPurify 3.5.0 (CVE-2026-144292). It
+  used 3.4.18.
 - Chat math renders with KaTeX 0.19.1. It used 0.16.47, which a polluted
   object prototype could make trust links and HTML extensions in math.
 
