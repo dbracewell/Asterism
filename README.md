@@ -35,7 +35,7 @@ a chat workspace built to help people learn rather than just hand them answers.
   accounts and groups, decide which models and tools each group may use, set token
   budgets, see usage and cost, and back up and restore while it runs.
 
-Planned work, such as sandboxed code execution, is tracked in [`todo.md`](todo.md).
+Planned work, such as sandboxed code execution, is in the [roadmap](ROADMAP.md).
 
 ## Quick start with Docker
 
@@ -94,9 +94,10 @@ the checks CI runs.
 | Run Asterism for real users                                    | [Deployment guide](docs/deployment.md)                                                  |
 | Check an image, or report a vulnerability                      | [Verify the image](docs/deployment.md#verify-the-image), [security policy](SECURITY.md) |
 | Set up a development environment and run the checks            | [Development guide](docs/development.md)                                                |
+| Report a bug or contribute a change                            | [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md)                  |
 | Understand how the system is built                             | [Architecture guides](docs/architecture/README.md)                                      |
 | Know why it is built that way                                  | [Architecture decision records](docs/adr/)                                              |
-| See what is being worked on                                    | [`todo.md`](todo.md) and [epics](docs/epics/)                                           |
+| See what is planned                                            | [Roadmap](ROADMAP.md)                                                                   |
 
 ## License
 
