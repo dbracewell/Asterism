@@ -99,6 +99,24 @@ Dependabot's one-week cooldown doesn't hold back security updates.
 - [ ] Release a patch version (0.7.2) so the published image carries the KaTeX
       fix.
 
+### US-138.4: Fixable image vulnerabilities found on 2026-12-05
+
+Added 2026-12-05: the image scan began failing every pull request (#271 to
+#273, and Dependabot's base update #264) on three critical or high findings
+with a fix.
+
+- [x] OpenSSL 3.5.10-1~deb13u1 (CVE-2026-107494, CVE-2026-124709): add
+      `libssl3t64`, `openssl` and `openssl-provider-legacy` to
+      `BASE_LAG_UPGRADES`; the newest base still had 3.5.9.
+- [x] DOMPurify 3.5.0 (CVE-2026-144292), the direct dependency that mermaid
+      shares; 3.5.1 is inside `minimumReleaseAge`.
+- [x] Image builds and `pnpm check:vulns --image` finds no fixable critical or
+      high; markdown-viewer and image tests pass; release note under Image.
+
+Done (2026-12-05): locally, the image scan and lockfile scan find no critical
+or high with a fix, `pnpm check:image` reports the four upgraded packages and
+renders a mermaid diagram, and 113 markdown-viewer and image tests pass.
+
 ## Risks
 
 - **KaTeX 0.16 → 0.19 inside `rehype-katex`.** Out-of-range versions can change

@@ -89,7 +89,10 @@ FROM python:3.13-slim-trixie@sha256:7249d5587b78209a006dc4a3b5340678f84ea7292391
 # `pnpm check:image` fails once it does, so the entry comes out.
 # - libzstd1: 1.5.7+dfsg-1+deb13u1 fixes CVE-2026-124851 (high). The latest
 #   base still had 1.5.7+dfsg-1 on 2026-11-25.
-ARG BASE_LAG_UPGRADES="libzstd1"
+# - libssl3t64, openssl, openssl-provider-legacy: 3.5.10-1~deb13u1 fixes
+#   CVE-2026-107494 and CVE-2026-124709 (critical or high). The latest base,
+#   including Dependabot's 2026-12-05 digest update, still had 3.5.9-1~deb13u1.
+ARG BASE_LAG_UPGRADES="libzstd1 libssl3t64 openssl openssl-provider-legacy"
 RUN apt-get update \
   && if [ -n "$BASE_LAG_UPGRADES" ]; then \
     apt-get install -y --no-install-recommends --only-upgrade $BASE_LAG_UPGRADES; fi \
