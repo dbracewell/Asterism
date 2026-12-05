@@ -94,6 +94,7 @@ the checks CI runs.
 | Run Asterism for real users                                    | [Deployment guide](docs/deployment.md)                                                  |
 | Check an image, or report a vulnerability                      | [Verify the image](docs/deployment.md#verify-the-image), [security policy](SECURITY.md) |
 | Set up a development environment and run the checks            | [Development guide](docs/development.md)                                                |
+| Report a bug or contribute a change                            | [Contributing](CONTRIBUTING.md)                                                         |
 | Understand how the system is built                             | [Architecture guides](docs/architecture/README.md)                                      |
 | Know why it is built that way                                  | [Architecture decision records](docs/adr/)                                              |
 | See what is being worked on                                    | [`todo.md`](todo.md) and [epics](docs/epics/)                                           |

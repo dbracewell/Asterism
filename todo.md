@@ -204,3 +204,16 @@ Source: user request (2026-12-02). [EPIC-139](docs/epics/EPIC-139-PRODUCTION-ERR
 ## NVIDIA GPU deployment guide (proposed 2026-12-03)
 
 Source: user request (2026-12-03). [EPIC-140](docs/epics/EPIC-140-NVIDIA-GPU-DEPLOYMENT-GUIDE.md) (US-140.1) is complete and archived in the [2026-12-03 checklist](docs/archive/todo-completed-2026-12-03.md).
+
+## Public launch readiness (proposed 2026-12-05)
+
+Source: user request (2026-12-05). [EPIC-141](docs/epics/EPIC-141-PUBLIC-LAUNCH-READINESS.md). Suggested order: US-141.1 → 141.2 → 141.3. Work one story at a time.
+
+- [ ] US-141.1: A contributing guide (implemented; awaiting confirmation)
+  - [x] Root `CONTRIBUTING.md`
+  - [x] README link and `pnpm docs:check` coverage
+- [ ] US-141.2: Issue and pull request templates
+  - [ ] Bug report and feature request forms; security and questions routed elsewhere
+  - [ ] Pull request template
+  - [ ] Discussions on (owner setting)
+- [ ] US-141.3: A public view of what is planned

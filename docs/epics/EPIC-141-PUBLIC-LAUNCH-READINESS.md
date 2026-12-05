@@ -1,0 +1,47 @@
+# EPIC-141: Public launch readiness
+
+Status: in progress (2026-12-05). Source: user request (2026-12-05): "Examine
+the project and see if we are at a good spot to announce it to the world",
+then "Let's start by adding a CONTRIBUTING.md".
+
+## Objective
+
+Someone who finds the repository after the announcement can tell how to report
+a problem, ask a question, propose a change and get a pull request merged,
+without reading the internal planning documents first.
+
+## Where things stand (verified 2026-12-05)
+
+- The repository is public, Apache-2.0, with a README, user guide, deployment
+  and development guides, `SECURITY.md` and private vulnerability reporting.
+- There is no root `CONTRIBUTING.md`. The only file of that name,
+  `docs/guide/CONTRIBUTING.md`, is about writing user-guide pages.
+- There are no issue or pull request templates, and Discussions are off.
+- The README's "See what is being worked on" row links `todo.md`, which opens
+  with paragraphs of epic-archive history.
+- Releasing 0.7.2 and closing the open Dependabot alert belong to US-138.3.
+
+## Stories
+
+### US-141.1: A contributing guide
+
+- [x] Add a root `CONTRIBUTING.md`: where to report bugs, security issues and
+      questions; discussing larger changes first; setting up (linking the
+      development guide); what a change ships with (tests, migrations, the
+      regenerated client, release notes, docs); the checks; commit messages
+      and pull requests; AI-assisted contributions; the license of
+      contributions.
+- [x] Link it from the README's documentation table, and include it in
+      `pnpm docs:check`.
+
+### US-141.2: Issue and pull request templates
+
+- [ ] Bug report and feature request issue forms; a config that sends security
+      reports to private reporting and questions to Discussions.
+- [ ] A pull request template with the checklist from `CONTRIBUTING.md`.
+- [ ] Turn on Discussions (a repository setting the owner changes).
+
+### US-141.3: A public view of what is planned
+
+- [ ] Point the README's "what is being worked on" row at a short roadmap
+      instead of the internal checklist, or trim the top of `todo.md`.
