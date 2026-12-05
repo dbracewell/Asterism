@@ -24,6 +24,8 @@ const ENTRY_DOCUMENTS = [
   "AGENTS.md",
   "todo.md",
   "SECURITY.md",
+  "CONTRIBUTING.md",
+  "ROADMAP.md",
   "apps/backend/README.md",
   "apps/frontend/README.md",
   "apps/frontend/AGENTS.md",
