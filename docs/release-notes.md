@@ -22,6 +22,15 @@ Unreleased into its version and date.
 
 ## Unreleased
 
+### Image
+
+- The backend uses filelock 4.3.2 (was 4.2.10), which fixes lock files on
+  shared or planted directories that could let two holders overlap or touch
+  files they don't own.
+- Development tooling outside the image uses cross-spawn 7.1.2 (Windows
+  command injection) and minimatch 11.0.10, through pnpm overrides because
+  `@hey-api/shared` pins cross-spawn 7.0.6.
+
 ## 0.7.2 (2026-12-05)
 
 ### Configuration
