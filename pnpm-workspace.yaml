@@ -21,8 +21,13 @@ overrides:
   # GHSA for minimatch globparts amplification (medium, Dependabot #285):
   # @typescript-eslint/typescript-estree < 8.73 and @ts-morph/common < 0.29.1
   # (through eslint-config-next, @tanstack/eslint-plugin-query and shadcn) ask
-  # for minimatch ^10. 11.0.8 is the version eslint already uses.
-  "minimatch@>=7.0.0 <11.0.1": 11.0.8
+  # for minimatch ^10. Raised to 11.0.10 for the shared matcher cache proto-key
+  # bypass (low, Dependabot #330), which also lifts eslint's 11.0.9.
+  "minimatch@>=7.0.0 <11.0.10": 11.0.10
+  # cross-spawn Windows command/argument injection (critical/high, Dependabot
+  # #297, #328, #329): @hey-api/shared 0.5.0 (through @hey-api/openapi-ts
+  # 0.99.0) pins 7.0.6 exactly; eslint's ^7.0.6 resolved to 7.1.0.
+  "cross-spawn@>=7.0.0 <7.1.1": ^7.1.2
   # postcss-selector-parser quadratic parsing (medium, Dependabot #273):
   # @tailwindcss/typography 0.5.20 pins 6.0.10 exactly.
   "@tailwindcss/typography>postcss-selector-parser": 6.1.6
