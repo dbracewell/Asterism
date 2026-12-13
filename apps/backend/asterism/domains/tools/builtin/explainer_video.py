@@ -1,0 +1,229 @@
+"""generate_explainer_video: a narrated explainer video from a short storyboard.
+
+An ordinary, admin-enabled tool. The model fills in a small storyboard (title,
+slides with points, narration and optional code); the optional Vector Video
+renderer (``docker-compose.video.yml``, ``VECTOR_VIDEO_URL``) lays it out and
+speaks it, and the .mp4 is saved as a produced chat file that plays in the reply.
+The model never writes raw scene files, so it cannot break the layout.
+
+Failures are returned as errors, not raised, so the registry never retries a
+render that can take minutes.
+"""
+
+import json
+import re
+from typing import Annotated, Literal
+
+import httpx
+from pydantic import BaseModel, ConfigDict, Field
+
+from asterism.common.log import get_logger
+from asterism.core import config
+from asterism.domains.tools.registry import ToolContext, tool_registry
+
+logger = get_logger("ExplainerVideo")
+
+TOOL_NAME = "generate_explainer_video"
+
+
+def _strict_schema(schema: dict[str, object]) -> None:
+    """Strict tool schemas (Groq, OpenAI strict mode) list every property as required.
+
+    Optional fields stay optional when validating; the model just sends them
+    empty or null. The registry only adjusts the top-level object, so the
+    nested slide object needs this too.
+    """
+    schema["additionalProperties"] = False
+    properties = schema.get("properties")
+    if isinstance(properties, dict):
+        schema["required"] = list(properties)
+
+
+VisualKind = Literal["none", "flow", "bars", "array"]
+# Words that name each picture kind in what the model writes ("bar chart" means bars).
+_VISUAL_WORDS: tuple[tuple[VisualKind, str], ...] = (("array", "array"), ("bars", "bar"), ("flow", "flow"))
+
+
+class ExplainerStep(BaseModel):
+    model_config = ConfigDict(extra="forbid", json_schema_extra=_strict_schema)
+
+    focus: list[Annotated[int, Field(ge=0)]] = Field(
+        max_length=10, description="Cell numbers (from 0) to highlight in this step; [] for none"
+    )
+    note: str = Field(max_length=100, description='Short note shown under the cells, or ""')
+
+
+class ExplainerSlide(BaseModel):
+    """One slide. The picture fields sit on the slide itself: small models fill flat fields more reliably."""
+
+    model_config = ConfigDict(extra="forbid", json_schema_extra=_strict_schema)
+
+    heading: str = Field(min_length=1, max_length=80, description="Short slide title")
+    narration: str = Field(
+        min_length=1,
+        max_length=700,
+        description=(
+            "What the voice says on this slide: 1-4 short, simple sentences, one per point or step. "
+            "Write numbers as digits and say symbols in words"
+        ),
+    )
+    points: list[str] = Field(
+        default_factory=list,
+        max_length=4,
+        description="Up to 4 short on-screen points (under 120 characters each), shown as narrated; [] for none",
+    )
+    # A plain string, not nullable: strict tool calls must include every key, and
+    # models drop optional ones. "" means a slide without code.
+    code: str = Field(
+        default="",
+        max_length=1200,
+        description='Code shown on the slide, at most 14 lines of up to 54 characters; "" for none',
+    )
+    # Plain text, not an enum: a model that writes "array of numbers" or "bar chart" still gets
+    # its picture, and anything unclear means no picture instead of a rejected tool call.
+    visual: str = Field(
+        default="none",
+        max_length=200,
+        description=(
+            'One word: "flow" (boxes with arrows for a process), "bars" (bar chart of numbers), '
+            '"array" (cells highlighted step by step, for algorithms) or "none". Use "none" with code'
+        ),
+    )
+    labels: list[str] = Field(
+        default_factory=list,
+        max_length=10,
+        description="flow: step names. bars: bar names. array: cell values, at most 6 characters each. [] for none",
+    )
+    values: list[float] = Field(
+        default_factory=list, max_length=10, description="bars only: one number of 0 or more per label; [] otherwise"
+    )
+    steps: list[ExplainerStep] = Field(
+        default_factory=list,
+        max_length=6,
+        description="array only: up to 6 steps, one per narration sentence; [] otherwise",
+    )
+
+    def visual_kind(self) -> VisualKind:
+        """Read the picture kind from whatever the model wrote, defaulting to none."""
+        text = self.visual.lower()
+        for kind, word in _VISUAL_WORDS:
+            if re.search(rf"\b{word}", text):
+                return kind
+        return "none"
+
+    def storyboard(self) -> dict[str, object]:
+        """The slide in the renderer's shape, with the picture as one object."""
+        slide: dict[str, object] = {
+            "heading": self.heading,
+            "narration": self.narration,
+            "points": self.points,
+            "code": self.code,
+        }
+        kind = self.visual_kind()
+        if kind != "none":
+            slide["visual"] = {
+                "kind": kind,
+                "labels": self.labels,
+                "values": self.values,
+                "steps": [step.model_dump() for step in self.steps],
+            }
+        return slide
+
+
+class ExplainerVideoArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid", json_schema_extra=_strict_schema)
+
+    title: str = Field(min_length=1, max_length=80, description="Video title, shown on the first screen")
+    slides: list[ExplainerSlide] = Field(
+        min_length=1, max_length=8, description="2-6 slides is best; one idea per slide"
+    )
+    intro: str = Field(default="", max_length=300, description='Spoken line on the title screen, or "" for none')
+    outro: str = Field(
+        default="", max_length=300, description='Closing summary that adds a recap screen, or "" for none'
+    )
+
+    def storyboard(self) -> dict[str, object]:
+        return {
+            "title": self.title,
+            "intro": self.intro,
+            "outro": self.outro,
+            "slides": [slide.storyboard() for slide in self.slides],
+        }
+
+
+# A worked example slide: small models copy the shape far more reliably than they follow field rules.
+_EXAMPLE_SLIDE = json.dumps(
+    {
+        "heading": "Check the middle",
+        "narration": "We look at the middle cell, 8. Our target is bigger, so we keep the right half.",
+        "points": [],
+        "code": "",
+        "visual": "array",
+        "labels": ["2", "5", "8", "12", "16"],
+        "values": [],
+        "steps": [{"focus": [2], "note": "Middle is 8"}, {"focus": [3, 4], "note": "Keep the right half"}],
+    }
+)
+
+VIDEO_TOOL_DESCRIPTION = (
+    "Make a short narrated explainer video (.mp4) for a topic, like a teacher's slides with a voice and "
+    "animated pictures. Fill in a title and 2-6 slides. Every slide has all of these keys: heading, narration, "
+    'points, code, visual, labels, values, steps (use [] or "" for ones you don\'t need). Give most slides a '
+    "visual: flow for a process, bars to compare numbers, array to walk through an algorithm. "
+    f"Example slide: {_EXAMPLE_SLIDE} Rendering takes under a minute. The video is saved to the user's files "
+    "and plays in the chat."
+)
+
+
+def _filename(title: str) -> str:
+    words = re.sub(r"[^A-Za-z0-9]+", " ", title).split()[:8]
+    return f"{'-'.join(words).lower()[:60] or 'explainer'}.mp4"
+
+
+async def render_video(storyboard: dict[str, object]) -> bytes:
+    """Ask the renderer for one video. Raises ``RuntimeError`` with a user-safe message."""
+    headers = {"authorization": f"Bearer {config.vector_video_token}"} if config.vector_video_token else {}
+    url = f"{config.vector_video_url.rstrip('/')}/render"
+    try:
+        # A minute past the renderer's own limit, so its clearer error arrives first.
+        async with httpx.AsyncClient(timeout=config.vector_video_timeout_s + 60) as client:
+            response = await client.post(url, json={"storyboard": storyboard}, headers=headers)
+    except httpx.TimeoutException as exc:
+        raise RuntimeError("The video took too long to render") from exc
+    except httpx.HTTPError as exc:
+        logger.warning(f"Video renderer unreachable: {type(exc).__name__}")
+        raise RuntimeError("The video renderer is not reachable; ask an administrator") from exc
+    if response.status_code != 200:
+        try:
+            detail = str(response.json().get("error", ""))[:300]
+        except ValueError:
+            detail = ""
+        if response.status_code in (400, 503) and detail:
+            raise RuntimeError(detail)
+        logger.warning(f"Video renderer returned {response.status_code}: {detail}")
+        raise RuntimeError("Video rendering failed; try again or ask an administrator")
+    if response.headers.get("content-type", "").split(";")[0] != "video/mp4" or not response.content:
+        raise RuntimeError("The video renderer returned something that isn't a video")
+    return response.content
+
+
+@tool_registry.tool(name=TOOL_NAME, description=VIDEO_TOOL_DESCRIPTION)
+async def generate_explainer_video(ctx: ToolContext[ExplainerVideoArgs]) -> dict[str, object]:
+    from asterism.domains.files.produced import ProducedFileRejected, register_produced_file
+
+    if not config.vector_video_url:
+        return {"error": "Explainer videos are not set up on this Asterism instance"}
+    scope = ctx.execution_scope
+    if scope is None or scope.user_id != ctx.user.id or scope.chat_id != ctx.session.info.id:
+        return {"error": "Explainer videos can only be made inside a chat"}
+
+    try:
+        video = await render_video(ctx.args.storyboard())
+        file = await register_produced_file(scope, tool=TOOL_NAME, name=_filename(ctx.args.title), content=video)
+    except (RuntimeError, ProducedFileRejected) as exc:
+        return {"error": str(exc)}
+    logger.info(f"Explainer video saved for user {ctx.user.id} in chat {scope.chat_id} ({file.size} bytes)")
+    return {
+        "video": {"file_id": str(file.file_id), "filename": file.filename, "size": file.size},
+        "show_in_reply": f"The video is saved. To show it in your reply, include exactly: {file.embed}",
+    }

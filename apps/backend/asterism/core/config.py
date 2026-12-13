@@ -136,6 +136,22 @@ class Config(BaseSettings):
     max_produced_bytes_per_run: int = 100 * 1024 * 1024
     """The maximum total size of files tools may produce in one chat run (in bytes)."""
 
+    vector_video_url: str = ""
+    """Base URL of the optional Vector Video renderer (``docker-compose.video.yml``).
+
+    Empty means explainer videos are not set up, and ``generate_explainer_video``
+    says so instead of trying.
+    """
+
+    vector_video_token: str = ""
+    """Shared token the renderer requires, if it was started with one (value redacted)."""
+
+    vector_video_timeout_s: int = 600
+    """How long the renderer may spend on one explainer video (in seconds).
+
+    The same value the renderer gets; Asterism waits a minute longer for queue time.
+    """
+
     max_concurrent_knowledge_embeddings: int = 2
     """Maximum simultaneous local ONNX embedding inferences."""
 
