@@ -1,0 +1,41 @@
+# Optional explainer videos (Vector Video). Use together with the main file:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.video.yml up -d
+#
+# This adds a separate renderer container and points Asterism at it. Then an
+# administrator turns on the generate_explainer_video tool in Admin settings →
+# Tools, and each user adds it to their main agent. Without this file the tool
+# reports that video generation is not set up.
+services:
+  asterism:
+    environment:
+      VECTOR_VIDEO_URL: http://vector-video:8080
+      VECTOR_VIDEO_TOKEN: ${VECTOR_VIDEO_TOKEN:-}
+      VECTOR_VIDEO_TIMEOUT_S: ${VECTOR_VIDEO_TIMEOUT_S:-600}
+    depends_on:
+      vector-video:
+        condition: service_healthy
+
+  vector-video:
+    build:
+      context: services/vector-video
+      args:
+        VECTOR_VIDEO_REF: ${VECTOR_VIDEO_REF:-v1.2.2}
+    image: asterism-vector-video:local
+    environment:
+      VV_TOKEN: ${VECTOR_VIDEO_TOKEN:-}
+      VV_TIMEOUT_S: ${VECTOR_VIDEO_TIMEOUT_S:-600}
+    # Only the Asterism container reaches it; no host port is published.
+    expose:
+      - "8080"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    volumes:
+      - video-models:/models
+    restart: unless-stopped
+
+volumes:
+  video-models:
