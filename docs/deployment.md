@@ -344,6 +344,42 @@ start, so that image takes longer.
   Check `COMPOSE_FILE` lists `docker-compose.gpu.yml`, then rebuild with
   `--build`.
 
+### Explainer videos (optional)
+
+The `generate_explainer_video` tool makes short narrated videos, like a
+teacher's slides with a voice, using [Vector Video](https://github.com/gsush701-gif/vector-video).
+The chat model writes a small storyboard (a title and up to 8 slides of points,
+narration, optional code and an optional picture: a flow of steps, a bar chart,
+or an array walked through step by step); a separate renderer container lays it
+out in a fixed design, speaks it and returns an `.mp4`, which is saved to the
+user's files and plays in the reply. Everything runs on your server, on the CPU:
+no GPU and no outside service. A one-minute video takes about 30 seconds to
+render on a 12-core machine.
+
+The renderer is its own image (about 1 GB with ffmpeg and the speech engine),
+so the main image stays small. Its ffmpeg build is GPL and stays in that
+optional image. On first use it downloads the Kokoro speech model (about
+330 MB, the full-precision build, which speaks faster on CPUs than the smaller
+one) into the `video-models` volume, so the first video takes longer.
+
+1. **Add the video file to `COMPOSE_FILE`** in `.env`, next to the others you
+   use, and optionally a shared token between Asterism and the renderer:
+
+   ```bash
+   COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml:docker-compose.video.yml
+   VECTOR_VIDEO_TOKEN=<openssl rand -base64 32>
+   ```
+
+2. **Build and start:** `docker compose up -d --build`. The renderer has no
+   host port; only the Asterism container reaches it.
+3. **Turn it on:** in Admin Settings → Tools, enable `generate_explainer_video`.
+   Each user then adds it to their main agent, and the chat model must support
+   tools.
+
+Then ask, for example, "Make a short video explaining binary search with C++
+code." Without the video file, the tool answers that explainer videos are not
+set up.
+
 ## 4. TLS proxy
 
 The proxy must forward `Host` (nginx answers 421 for any host other than
@@ -616,6 +652,9 @@ with validation rules, is in
 | `MAX_CONCURRENT_LLM_REQUESTS`                           | 32                                    | Model streams at once; lower it for a small local model server                                                                                                             |
 | `MAX_CONCURRENT_KNOWLEDGE_JOBS`                         | 4                                     | Files processed at once                                                                                                                                                    |
 | `BETTER_AUTH_DB_PATH`, `DB_URL`                         | in `STORAGE_ROOT`                     | Override the database locations; normally unnecessary                                                                                                                      |
+| `VECTOR_VIDEO_URL`                                      | none (videos off)                     | The explainer-video renderer; `docker-compose.video.yml` sets it ([Explainer videos](#explainer-videos-optional))                                                          |
+| `VECTOR_VIDEO_TOKEN`                                    | none                                  | Shared token between Asterism and the renderer, set on both by `docker-compose.video.yml`                                                                                  |
+| `VECTOR_VIDEO_TIMEOUT_S`                                | 600                                   | Seconds one video may take to render; Asterism waits a minute longer for the queue                                                                                         |
 
 **Secrets as files.** When `BETTER_AUTH_SECRET`, `SYSTEM_KEY` or `ADMIN_PASSPHRASE`
 isn't set, the container reads `/run/secrets/BETTER_AUTH_SECRET` and so on. Use
