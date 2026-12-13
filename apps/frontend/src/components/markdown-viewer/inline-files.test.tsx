@@ -164,6 +164,41 @@ it("renders resolved images through the scoped route only, as typed blobs", asyn
   ).toBeNull();
 });
 
+it("plays a resolved video inline from a typed blob, and offers big ones as a chip", async () => {
+  const VIDEO = "10000000-0000-4000-8000-000000000007";
+  const HUGE = "10000000-0000-4000-8000-000000000008";
+  const videos = [
+    ref(VIDEO, {
+      name: "binary-search.mp4",
+      mime_type: "video/mp4",
+      kind: "other",
+    }),
+    ref(HUGE, {
+      name: "long.mp4",
+      mime_type: "video/mp4",
+      kind: "other",
+      size: 200 * 1024 * 1024,
+    }),
+  ];
+  const { container } = view(
+    `![Binary search](${token(VIDEO)}) ![](${token(HUGE)})`,
+    { chatId: "chat-1", files: videos },
+  );
+  await waitFor(() => expect(container.querySelector("video")).not.toBeNull());
+  const video = container.querySelector("video")!;
+  expect(video).toHaveAttribute("src", expect.stringMatching(/^blob:/));
+  expect(video).toHaveAttribute("controls");
+  expect(video).toHaveAttribute("aria-label", "Binary search");
+  expect(created).toEqual(["video/mp4"]);
+  expect(downloads.mock.calls.map(([path]) => path)).toEqual([
+    { chat_id: "chat-1", file_id: VIDEO },
+  ]);
+  expect(
+    screen.getByRole("button", { name: "Open file long.mp4" }),
+  ).toBeInTheDocument();
+  expect(container.innerHTML).not.toContain("asterism-file:");
+});
+
 it("shows an SVG with nothing drawable left as unavailable", async () => {
   svgBody = "<html><script>alert(1)</script></html>";
   const { container } = view(`![](${token(SVG)})`, { chatId: "chat-1", files });

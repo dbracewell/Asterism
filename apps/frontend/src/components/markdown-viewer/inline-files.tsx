@@ -25,6 +25,7 @@ import {
   FileIcon,
   FileSpreadsheetIcon,
   FileTextIcon,
+  FileVideoIcon,
   FileWarningIcon,
   ImageIcon,
   ImagePlusIcon,
@@ -32,9 +33,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { formatBytes, formatPlural } from "@/lib/formatters";
-import { useDisplayableImageUrl } from "@/hooks/use-displayable-image-url";
+import {
+  toBlob,
+  useDisplayableImageUrl,
+} from "@/hooks/use-displayable-image-url";
 import { fileHref } from "@/features/files/routes";
 
 /**
@@ -98,6 +102,12 @@ export const INLINE_IMAGE_TYPES = new Set([
 /** Larger images are offered for download instead of being fetched inline. */
 export const MAX_INLINE_IMAGE_BYTES = 20 * 1024 * 1024;
 
+/** Videos the browser plays itself, such as generated explainer videos. */
+export const INLINE_VIDEO_TYPES = new Set(["video/mp4", "video/webm"]);
+
+/** Larger videos are offered for download instead of being fetched inline. */
+export const MAX_INLINE_VIDEO_BYTES = 100 * 1024 * 1024;
+
 const inert =
   "text-muted-foreground bg-muted rounded-control inline-flex max-w-full items-center gap-1 px-1.5 py-0.5 align-baseline text-[0.9em]";
 
@@ -106,6 +116,12 @@ const sizeLabel = (size?: number | null) =>
 
 const isInlineImage = (file: InlineFileReference) =>
   !!file.mime_type && INLINE_IMAGE_TYPES.has(file.mime_type);
+
+const isVideo = (file: InlineFileReference) =>
+  !!file.mime_type && INLINE_VIDEO_TYPES.has(file.mime_type);
+
+const isInlineVideo = (file: InlineFileReference) =>
+  isVideo(file) && (file.size ?? 0) <= MAX_INLINE_VIDEO_BYTES;
 
 /** Documents and text get a card with a server-made plain-text excerpt (US-56.5). */
 const hasTextPreview = (file: InlineFileReference) =>
@@ -138,7 +154,9 @@ export const fileType = (file: InlineFileReference) =>
   (file.mime_type && TYPES[file.mime_type]) ||
   (isInlineImage(file)
     ? { label: "Image", Icon: ImageIcon }
-    : { label: file.mime_type || "File", Icon: FileIcon });
+    : isVideo(file)
+      ? { label: "Video", Icon: FileVideoIcon }
+      : { label: file.mime_type || "File", Icon: FileIcon });
 
 export const countLabel = (preview?: FilePreview) =>
   preview?.slide_count != null
@@ -182,6 +200,8 @@ export function InlineFile({
     (file.size ?? 0) <= MAX_INLINE_IMAGE_BYTES
   )
     return <InlineImage chatId={chatId} file={file} alt={name} />;
+  if (embed && isInlineVideo(file))
+    return <InlineVideo chatId={chatId} file={file} name={name} />;
   if (embed && hasTextPreview(file))
     return <DocumentCard chatId={chatId} file={file} name={name} />;
   return <FileChip chatId={chatId} file={file} name={name} />;
@@ -260,6 +280,76 @@ function InlineImage({
         />
       </Lightbox>
     </Dialog>
+  );
+}
+
+/** An object URL for video bytes loaded through the scoped chat-file route. */
+function useVideoUrl(chatId: string, file: InlineFileReference) {
+  const { data, isError } = useQuery({
+    ...chatFileDownloadOptions({
+      client,
+      path: { chat_id: chatId, file_id: file.file_id },
+    }),
+    staleTime: Infinity,
+    retry: false,
+  });
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!data || !file.mime_type) return;
+    // Typed from the server-detected MIME type, never from the bytes' own claim.
+    const objectUrl = URL.createObjectURL(
+      new Blob([toBlob(data)], { type: file.mime_type }),
+    );
+    setUrl(objectUrl);
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+      setUrl(null);
+    };
+  }, [data, file.mime_type]);
+  return { url, isError };
+}
+
+function InlineVideo({
+  chatId,
+  file,
+  name,
+}: {
+  chatId: string;
+  file: InlineFileReference;
+  name: string;
+}) {
+  const { url, isError } = useVideoUrl(chatId, file);
+  if (isError)
+    return (
+      <span className={inert} data-inline-file="unavailable">
+        <FileWarningIcon aria-hidden="true" size={14} />
+        {`File unavailable: ${name}`}
+      </span>
+    );
+  if (!url)
+    return (
+      <span
+        role="status"
+        aria-label={`Loading ${name}`}
+        className="bg-muted rounded-surface my-2 block aspect-video w-full max-w-xl animate-pulse"
+      />
+    );
+  return (
+    <span className="my-2 block max-w-xl" data-inline-file="video">
+      <video
+        src={url}
+        controls
+        playsInline
+        preload="metadata"
+        aria-label={name}
+        className="rounded-surface block aspect-video w-full border bg-black"
+      />
+      <span className="text-muted-foreground mt-1 flex items-center gap-1 text-xs">
+        <FileVideoIcon aria-hidden="true" size={12} />
+        <span className="truncate">{name}</span>
+        {file.size != null && <span>· {sizeLabel(file.size)}</span>}
+      </span>
+    </span>
   );
 }
 
