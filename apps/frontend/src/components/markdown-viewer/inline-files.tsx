@@ -342,7 +342,7 @@ function InlineVideo({
         playsInline
         preload="metadata"
         aria-label={name}
-        className="rounded-surface block aspect-video w-full border bg-black"
+        className="rounded-surface block aspect-video w-full border bg-muted"
       />
       <span className="text-muted-foreground mt-1 flex items-center gap-1 text-xs">
         <FileVideoIcon aria-hidden="true" size={12} />

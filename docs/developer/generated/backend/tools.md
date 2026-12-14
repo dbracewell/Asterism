@@ -73,6 +73,7 @@ flowchart LR
 | [`builtin/__init__.py`](../../../../apps/backend/asterism/domains/tools/builtin/__init__.py) | Built-in tool registrations. |
 | [`builtin/canvas.py`](../../../../apps/backend/asterism/domains/tools/builtin/canvas.py) | Canvas tools for the main agent: create, update and read (ADR-0063). |
 | [`builtin/date.py`](../../../../apps/backend/asterism/domains/tools/builtin/date.py) | Time-related tools: current timestamp and timezone-rendered time. |
+| [`builtin/explainer_video.py`](../../../../apps/backend/asterism/domains/tools/builtin/explainer_video.py) | generate_explainer_video: a narrated explainer video from a short storyboard. |
 | [`builtin/fetch.py`](../../../../apps/backend/asterism/domains/tools/builtin/fetch.py) | Shared web-fetching pipeline used by the web_fetch and web_search tools. |
 | [`builtin/image_generation.py`](../../../../apps/backend/asterism/domains/tools/builtin/image_generation.py) | generate_image for the main agent (ADR-0064). |
 | [`builtin/image_search.py`](../../../../apps/backend/asterism/domains/tools/builtin/image_search.py) | image_search tool: web image search backed by an admin-configured provider. |
