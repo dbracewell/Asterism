@@ -26,7 +26,8 @@ Unreleased into its version and date.
 
 - New optional `docker-compose.video.yml` adds a Vector Video renderer
   container for the `generate_explainer_video` tool. Its settings are
-  `VECTOR_VIDEO_URL`, `VECTOR_VIDEO_TOKEN` and `VECTOR_VIDEO_TIMEOUT_S`. See
+  `VECTOR_VIDEO_URL`, `VECTOR_VIDEO_TOKEN` (required with the file) and
+  `VECTOR_VIDEO_TIMEOUT_S`. See
   [Explainer videos](deployment.md#explainer-videos-optional). Without the
   file nothing changes.
 
@@ -36,7 +37,9 @@ Unreleased into its version and date.
   narrated video with slides and simple animated pictures. An administrator
   enables it like any other tool; without the renderer it replies that videos
   aren't set up.
-- The chat plays embedded `.mp4` and `.webm` files inline.
+- The chat shows embedded `.mp4` and `.webm` files as a player that loads the
+  video when the user presses Play, with Download and Open in Files. A plain
+  link to a video opens the same player.
 
 ### Image
 

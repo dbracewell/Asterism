@@ -36,20 +36,20 @@ ARGS = {
 }
 
 
-def context(args=ARGS, *, scope=True):
-    user_id, chat_id = "user-1", uuid.uuid4()
+def context(args=ARGS, *, scope=True, sub_agent=False, user_id="user-1"):
+    chat_id = uuid.uuid4()
     return SimpleNamespace(
         args=ExplainerVideoArgs.model_validate(args),
         user=SimpleNamespace(id=user_id),
         session=SimpleNamespace(info=SimpleNamespace(id=chat_id)),
-        execution_scope=SimpleNamespace(user_id=user_id, chat_id=chat_id) if scope else None,
+        execution_scope=SimpleNamespace(user_id=user_id, chat_id=chat_id, is_sub_agent=sub_agent) if scope else None,
     )
 
 
 @pytest.fixture
 def renderer(monkeypatch):
     """A fake renderer and file store; returns what each saw."""
-    seen: dict[str, object] = {}
+    seen: dict[str, object] = {"purpose": "conversation"}
     reply = {"status": 200, "body": MP4, "type": "video/mp4"}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -67,7 +67,11 @@ def renderer(monkeypatch):
             file_id=uuid.uuid4(), filename=name, mime_type="video/mp4", kind="other", size=len(content)
         )
 
+    async def purpose(user_id, chat_id):
+        return seen["purpose"]
+
     monkeypatch.setattr(explainer_video.httpx, "AsyncClient", client)
+    monkeypatch.setattr(explainer_video, "_chat_purpose", purpose)
     monkeypatch.setattr(produced, "register_produced_file", register)
     monkeypatch.setattr(config, "vector_video_url", "http://vector-video:8080/")
     monkeypatch.setattr(config, "vector_video_token", "")
@@ -136,6 +140,11 @@ def test_a_visual_is_sent_to_the_renderer_as_one_object():
         ("bar chart", "bars"),
         ("BARS", "bars"),
         ("flow", "flow"),
+        ("flowchart", "flow"),
+        ("arrays", "array"),
+        ("barcode scanner", "none"),
+        ("a barrier", "none"),
+        ("overflow", "none"),
         ("none", "none"),
         ("a diagram of the map", "none"),
         ("", "none"),
@@ -186,8 +195,55 @@ async def test_it_says_so_when_videos_are_not_set_up(renderer, monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_it_only_runs_inside_a_chat(renderer):
-    assert "inside a chat" in (await generate_explainer_video(context(scope=False)))["error"]
+async def test_it_only_runs_for_the_main_agent_in_a_conversation(renderer):
+    seen, _ = renderer
+    assert "main agent in a chat" in (await generate_explainer_video(context(scope=False)))["error"]
+    assert "main agent in a chat" in (await generate_explainer_video(context(sub_agent=True)))["error"]
+    seen["purpose"] = "skill_draft"
+    assert "in a conversation" in (await generate_explainer_video(context()))["error"]
+    seen["purpose"] = None  # someone else's chat
+    assert "in a conversation" in (await generate_explainer_video(context()))["error"]
+    assert "saved" not in seen
+
+
+def test_slides_follow_the_renderers_limits():
+    base = ARGS["slides"][0]
+    for bad in (
+        {"points": ["x" * 121]},
+        {"points": ["   "]},
+        {"code": "\n".join(["x = 1"] * 15)},
+        {"values": [float("nan")]},
+        {"values": [float("inf")]},
+        {"values": [-1]},
+    ):
+        with pytest.raises(ValidationError):
+            ExplainerSlide.model_validate({**base, **bad})
+    # Blank lines around code don't count toward the limit.
+    ExplainerSlide.model_validate({**base, "code": "\n" + "\n".join(["x = 1"] * 14) + "\n"})
+
+
+@pytest.mark.asyncio
+async def test_one_video_at_a_time_per_user(renderer, monkeypatch):
+    import asyncio
+
+    started, release = asyncio.Event(), asyncio.Event()
+
+    async def slow_render(storyboard):
+        if storyboard["title"] == "Binary search":
+            started.set()
+            await release.wait()
+        return MP4
+
+    monkeypatch.setattr(explainer_video, "render_video", slow_render)
+    first = asyncio.create_task(generate_explainer_video(context()))
+    await started.wait()
+    assert "already rendering" in (await generate_explainer_video(context()))["error"]
+    # Another user isn't held up.
+    assert "video" in await generate_explainer_video(context({**ARGS, "title": "Other"}, user_id="user-2"))
+    release.set()
+    assert "video" in await first
+    # Finished renders free the user again, errors included.
+    assert "video" in await generate_explainer_video(context())
 
 
 @pytest.mark.asyncio
@@ -199,6 +255,28 @@ async def test_renderer_errors_become_tool_errors(renderer):
     assert "Video rendering failed" in (await generate_explainer_video(context()))["error"]
     reply.update(status=200, body=b"<html>", type="text/html")
     assert "isn't a video" in (await generate_explainer_video(context()))["error"]
+    reply.update(status=200, body=MP4, type=" Video/MP4 ; codecs=avc1")
+    assert "video" in await generate_explainer_video(context())
+    seen.pop("saved")
+    reply.update(status=200, body=b"", type="video/mp4")
+    assert "isn't a video" in (await generate_explainer_video(context()))["error"]
+    assert "saved" not in seen
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("body", [b'["not", "an", "object"]', b'"text"', b"42", b"null", b"<html>busy</html>"])
+async def test_an_error_reply_that_isnt_an_object_is_still_a_tool_error(renderer, body):
+    """Not an exception: one would make the registry retry a render that can take minutes."""
+    _, reply = renderer
+    reply.update(status=503, body=body, type="application/json")
+    assert "Video rendering failed" in (await generate_explainer_video(context()))["error"]
+
+
+@pytest.mark.asyncio
+async def test_a_video_over_the_file_limit_is_refused_while_downloading(renderer, monkeypatch):
+    seen, reply = renderer
+    monkeypatch.setattr(config, "max_upload_file_size_bytes", len(MP4) - 1)
+    assert "file size limit" in (await generate_explainer_video(context()))["error"]
     assert "saved" not in seen
 
 
@@ -213,3 +291,22 @@ async def test_an_unreachable_renderer_is_reported(renderer, monkeypatch):
         lambda **kwargs: REAL_CLIENT(transport=httpx.MockTransport(refuse), **kwargs),
     )
     assert "not reachable" in (await generate_explainer_video(context()))["error"]
+
+
+@pytest.mark.parametrize(
+    ("url", "ok"),
+    [
+        ("http://vector-video:8080", True),
+        ("https://render.internal/", True),
+        ("ftp://vector-video", False),
+        ("vector-video:8080", False),
+        ("http://user:pass@vector-video", False),
+        ("http://vector-video?x=1", False),
+        ("http://vector-video:notaport", False),
+        ("http://", False),
+    ],
+)
+def test_the_renderer_url_is_checked_at_startup(url, ok):
+    from asterism.core.config import _valid_service_url
+
+    assert _valid_service_url(url) is ok

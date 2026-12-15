@@ -68,7 +68,7 @@ if [[ "$command" == restore ]]; then
     cd /app/apps/frontend
     env -u SYSTEM_KEY -u ADMIN_PASSPHRASE -u DB_URL \
         -u MAX_CHARS_FOR_RETRIEVAL -u CORS_ALLOWED_ORIGINS \
-        -u DEFAULT_ALLOWED_TOOLS ASTERISM_CONFIG_PROFILE=auth-migrate \
+        -u DEFAULT_ALLOWED_TOOLS -u VECTOR_VIDEO_TOKEN ASTERISM_CONFIG_PROFILE=auth-migrate \
         node node_modules/auth/dist/index.mjs migrate --config ./src/lib/auth-cli.ts --yes
     echo "Restore complete; start the app normally"
     exit 0
@@ -78,7 +78,7 @@ fi
 cd /app/apps/frontend
 env -u SYSTEM_KEY -u ADMIN_PASSPHRASE -u DB_URL \
     -u MAX_CHARS_FOR_RETRIEVAL -u CORS_ALLOWED_ORIGINS \
-    -u DEFAULT_ALLOWED_TOOLS ASTERISM_CONFIG_PROFILE=auth-migrate \
+    -u DEFAULT_ALLOWED_TOOLS -u VECTOR_VIDEO_TOKEN ASTERISM_CONFIG_PROFILE=auth-migrate \
     node node_modules/auth/dist/index.mjs migrate --config ./src/lib/auth-cli.ts --yes
 
 # Upload limit, HSTS and trusted proxies for nginx, from the validated settings (US-86.5).
@@ -110,11 +110,11 @@ env -u BETTER_AUTH_SECRET -u ADMIN_PASSPHRASE -u BETTER_AUTH_DB_PATH \
 pids+=("$!")
 cd /app/apps/frontend
 env -u DB_URL -u MAX_CHARS_FOR_RETRIEVAL -u CORS_ALLOWED_ORIGINS \
-    -u DEFAULT_ALLOWED_TOOLS \
+    -u DEFAULT_ALLOWED_TOOLS -u VECTOR_VIDEO_TOKEN \
     node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3001 &
 pids+=("$!")
 env -u BETTER_AUTH_SECRET -u SYSTEM_KEY -u ADMIN_PASSPHRASE \
-    -u BETTER_AUTH_DB_PATH -u DB_URL \
+    -u BETTER_AUTH_DB_PATH -u DB_URL -u VECTOR_VIDEO_TOKEN \
     nginx -c /app/docker/nginx.conf -g 'daemon off;' &
 pids+=("$!")
 

@@ -29,6 +29,7 @@ import {
   FileWarningIcon,
   ImageIcon,
   ImagePlusIcon,
+  PlayIcon,
   PresentationIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -283,14 +284,24 @@ function InlineImage({
   );
 }
 
-/** An object URL for video bytes loaded through the scoped chat-file route. */
-function useVideoUrl(chatId: string, file: InlineFileReference) {
+/**
+ * An object URL for video bytes loaded through the scoped chat-file route.
+ * Nothing is fetched until `enabled`, and the bytes leave the query cache as
+ * soon as no player uses them, so a long chat history holds no videos.
+ */
+function useVideoUrl(
+  chatId: string,
+  file: InlineFileReference,
+  enabled: boolean,
+) {
   const { data, isError } = useQuery({
     ...chatFileDownloadOptions({
       client,
       path: { chat_id: chatId, file_id: file.file_id },
     }),
+    enabled,
     staleTime: Infinity,
+    gcTime: 0,
     retry: false,
   });
   const [url, setUrl] = useState<string | null>(null);
@@ -309,6 +320,64 @@ function useVideoUrl(chatId: string, file: InlineFileReference) {
   return { url, isError };
 }
 
+/**
+ * A video player that loads the file on Play. The bearer-token API can't be
+ * a plain `<video src>`, so the bytes come through the API first, and only
+ * for a video someone chose to watch.
+ */
+function VideoPlayer({
+  chatId,
+  file,
+  name,
+}: {
+  chatId: string;
+  file: InlineFileReference;
+  name: string;
+}) {
+  const [requested, setRequested] = useState(false);
+  const { url, isError } = useVideoUrl(chatId, file, requested);
+  if (isError)
+    return (
+      <span className={inert} data-inline-file="unavailable">
+        <FileWarningIcon aria-hidden="true" size={14} />
+        {`File unavailable: ${name}`}
+      </span>
+    );
+  if (!requested)
+    return (
+      <Button
+        variant="ghost"
+        onClick={() => setRequested(true)}
+        aria-label={`Play video ${name}`}
+        className="bg-muted rounded-surface flex aspect-video h-auto w-full flex-col items-center justify-center gap-2 border"
+        data-inline-file="video-poster"
+      >
+        <PlayIcon aria-hidden="true" className="size-10" />
+        <span className="text-muted-foreground text-xs">
+          {["Play", sizeLabel(file.size)].filter(Boolean).join(" · ")}
+        </span>
+      </Button>
+    );
+  if (!url)
+    return (
+      <span
+        role="status"
+        aria-label={`Loading ${name}`}
+        className="bg-muted rounded-surface block aspect-video w-full animate-pulse"
+      />
+    );
+  return (
+    <video
+      src={url}
+      controls
+      autoPlay
+      playsInline
+      aria-label={name}
+      className="rounded-surface bg-muted block aspect-video w-full border"
+    />
+  );
+}
+
 function InlineVideo({
   chatId,
   file,
@@ -318,36 +387,31 @@ function InlineVideo({
   file: InlineFileReference;
   name: string;
 }) {
-  const { url, isError } = useVideoUrl(chatId, file);
-  if (isError)
-    return (
-      <span className={inert} data-inline-file="unavailable">
-        <FileWarningIcon aria-hidden="true" size={14} />
-        {`File unavailable: ${name}`}
-      </span>
-    );
-  if (!url)
-    return (
-      <span
-        role="status"
-        aria-label={`Loading ${name}`}
-        className="bg-muted rounded-surface my-2 block aspect-video w-full max-w-xl animate-pulse"
-      />
-    );
   return (
     <span className="my-2 block max-w-xl" data-inline-file="video">
-      <video
-        src={url}
-        controls
-        playsInline
-        preload="metadata"
-        aria-label={name}
-        className="rounded-surface block aspect-video w-full border bg-muted"
-      />
-      <span className="text-muted-foreground mt-1 flex items-center gap-1 text-xs">
-        <FileVideoIcon aria-hidden="true" size={12} />
-        <span className="truncate">{name}</span>
-        {file.size != null && <span>· {sizeLabel(file.size)}</span>}
+      <VideoPlayer chatId={chatId} file={file} name={name} />
+      <span className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+        <span className="flex min-w-0 items-center gap-1">
+          <FileVideoIcon aria-hidden="true" size={12} />
+          <span className="truncate">{name}</span>
+          {file.size != null && <span>· {sizeLabel(file.size)}</span>}
+        </span>
+        <APIDownload
+          chatId={chatId}
+          fileId={file.file_id}
+          filename={file.name || name}
+          linkText="Download"
+          className="text-xs"
+        />
+        {file.filename && (
+          <Button
+            variant="link"
+            asChild
+            className="h-auto p-0 text-xs font-normal"
+          >
+            <Link href={fileHref(file.filename)}>Open in Files</Link>
+          </Button>
+        )}
       </span>
     </span>
   );
@@ -381,6 +445,10 @@ function FileChip({
       <Lightbox chatId={chatId} file={file} name={name}>
         {image && (file.size ?? 0) <= MAX_INLINE_IMAGE_BYTES ? (
           <LightboxImage chatId={chatId} file={file} alt={name} />
+        ) : isInlineVideo(file) ? (
+          <span className="block w-[min(48rem,85vw)]">
+            <VideoPlayer chatId={chatId} file={file} name={name} />
+          </span>
         ) : hasTextPreview(file) ? (
           <PreviewText chatId={chatId} file={file} />
         ) : (

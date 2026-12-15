@@ -164,7 +164,7 @@ it("renders resolved images through the scoped route only, as typed blobs", asyn
   ).toBeNull();
 });
 
-it("plays a resolved video inline from a typed blob, and offers big ones as a chip", async () => {
+it("loads a video only when played, from a typed blob, and offers big ones as a chip", async () => {
   const VIDEO = "10000000-0000-4000-8000-000000000007";
   const HUGE = "10000000-0000-4000-8000-000000000008";
   const videos = [
@@ -184,6 +184,14 @@ it("plays a resolved video inline from a typed blob, and offers big ones as a ch
     `![Binary search](${token(VIDEO)}) ![](${token(HUGE)})`,
     { chatId: "chat-1", files: videos },
   );
+  // Nothing is fetched until someone presses Play.
+  const play = await screen.findByRole("button", {
+    name: "Play video Binary search",
+  });
+  expect(downloads).not.toHaveBeenCalled();
+  expect(container.querySelector("video")).toBeNull();
+  expect(screen.getByText("Download")).toBeInTheDocument();
+  fireEvent.click(play);
   await waitFor(() => expect(container.querySelector("video")).not.toBeNull());
   const video = container.querySelector("video")!;
   expect(video).toHaveAttribute("src", expect.stringMatching(/^blob:/));
@@ -197,6 +205,36 @@ it("plays a resolved video inline from a typed blob, and offers big ones as a ch
     screen.getByRole("button", { name: "Open file long.mp4" }),
   ).toBeInTheDocument();
   expect(container.innerHTML).not.toContain("asterism-file:");
+});
+
+it("plays a video from a plain file link in its dialog", async () => {
+  const VIDEO = "10000000-0000-4000-8000-000000000009";
+  view(`[the video](${token(VIDEO)})`, {
+    chatId: "chat-1",
+    files: [
+      ref(VIDEO, {
+        name: "binary-search.mp4",
+        mime_type: "video/mp4",
+        kind: "other",
+      }),
+    ],
+  });
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Open file the video" }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  expect(
+    within(dialog).queryByText("No preview is available for this file."),
+  ).toBeNull();
+  fireEvent.click(
+    within(dialog).getByRole("button", { name: "Play video the video" }),
+  );
+  await waitFor(() =>
+    expect(dialog.querySelector("video")).toHaveAttribute(
+      "src",
+      expect.stringMatching(/^blob:/),
+    ),
+  );
 });
 
 it("shows an SVG with nothing drawable left as unavailable", async () => {

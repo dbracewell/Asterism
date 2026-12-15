@@ -5,6 +5,7 @@ import {
   buildScene,
   LIMITS,
   sentences,
+  shortlyAfter,
   StoryboardError,
   validateStoryboard,
   wrap,
@@ -191,4 +192,64 @@ test("a picture that doesn't fit is dropped or trimmed, never failing the video"
     slides: [slide({ code: "x = 1", visual: visual("flow") })],
   });
   assert.equal(withCode.slides[0].visual, null);
+});
+
+test("a blank label drops its own bar and value, never shifting the others", () => {
+  const { visual } = validateStoryboard({
+    title: "T",
+    slides: [slide({ visual: { kind: "bars", labels: ["A", " ", "C"], values: [1, 2, 3] } })],
+  }).slides[0];
+  assert.deepEqual(visual.labels, ["A", "C"]);
+  assert.deepEqual(visual.values, [1, 3]);
+});
+
+test("a blank array cell keeps its place, so step numbers still point at the right cells", () => {
+  const { visual } = validateStoryboard({
+    title: "T",
+    slides: [slide({ visual: { kind: "array", labels: ["2", "", "8"], steps: [{ focus: [2], note: "" }] } })],
+  }).slides[0];
+  assert.deepEqual(visual.labels, ["2", "", "8"]);
+  assert.deepEqual(visual.steps[0].focus, [2]);
+});
+
+test("whitespace alone is no code, and blank lines around code don't count", () => {
+  const visual = { kind: "flow", labels: ["a", "b"] };
+  const blank = validateStoryboard({ title: "T", slides: [slide({ code: "  \n\t \n", visual })] }).slides[0];
+  assert.deepEqual(blank.code, []);
+  assert.equal(blank.visual.kind, "flow");
+  const padded = validateStoryboard({
+    title: "T",
+    slides: [slide({ code: `\n${Array(LIMITS.codeLines).fill("x = 1").join("\n")}\n\n` })],
+  }).slides[0];
+  assert.equal(padded.code.length, LIMITS.codeLines);
+});
+
+test("a time shortly after a scene percentage stays a percentage", () => {
+  assert.equal(shortlyAfter("@2", 0.5), "@2+0.5");
+  assert.equal(shortlyAfter("67%", 0.5), "70%");
+  assert.equal(shortlyAfter("98%", 0.5), "99%");
+  // More bars than sentences: no value label gets a time like "67%+0.5" (67 seconds).
+  const scene = buildScene({
+    title: "T",
+    slides: [{ heading: "H", narration: "One sentence.", visual: { kind: "bars", labels: ["a", "b", "c"], values: [1, 2, 3] } }],
+  });
+  const times = JSON.stringify(scene.scenes[1]);
+  assert.doesNotMatch(times, /%\+/);
+});
+
+test("code without points gets the whole width", () => {
+  const [, alone] = buildScene({ title: "T", slides: [slide({ points: [], code: "x = 1" })] }).scenes;
+  const [, beside] = buildScene({ title: "T", slides: [slide({ code: "x = 1" })] }).scenes;
+  const code = (s) => s.elements.find((e) => e.type === "code");
+  assert.ok(code(alone).w > code(beside).w);
+  assert.equal(code(alone).x, 64);
+});
+
+test("the recap lists all eight slides inside the screen", () => {
+  const slides = Array.from({ length: 8 }, (_, i) => slide({ heading: `Slide ${i + 1}` }));
+  const recap = buildScene({ title: "T", slides, outro: "Done." }).scenes.at(-1);
+  const rows = recap.elements.filter((e) => e.type === "group");
+  assert.equal(rows.length, 8);
+  const lastY = rows.at(-1).children[0].cy;
+  assert.ok(lastY < 720 - 100, `last row at ${lastY}`);
 });

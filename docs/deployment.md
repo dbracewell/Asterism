@@ -352,9 +352,9 @@ The chat model writes a small storyboard (a title and up to 8 slides of points,
 narration, optional code and an optional picture: a flow of steps, a bar chart,
 or an array walked through step by step); a separate renderer container lays it
 out in a fixed design, speaks it and returns an `.mp4`, which is saved to the
-user's files and plays in the reply. Everything runs on your server, on the CPU:
-no GPU and no outside service. A one-minute video takes about 30 seconds to
-render on a 12-core machine.
+user's files and plays in the reply when the user presses Play. Everything runs
+on your server, on the CPU: no GPU and no outside service. A one-minute video
+takes about 30 seconds to render on a 12-core machine.
 
 The renderer is its own image (about 1 GB with ffmpeg and the speech engine),
 so the main image stays small. Its ffmpeg build is GPL and stays in that
@@ -362,8 +362,16 @@ optional image. On first use it downloads the Kokoro speech model (about
 330 MB, the full-precision build, which speaks faster on CPUs than the smaller
 one) into the `video-models` volume, so the first video takes longer.
 
+The renderer makes one video at a time and keeps up to two more waiting; a
+request that waits over two minutes is told the renderer is busy. Each user has
+one video rendering at a time. The container is read-only (frames and audio go
+to a 2 GB in-memory `/tmp`) and capped at 3 GB of memory and 4 CPUs; one render
+peaks at about 1.4 GB. Raise `mem_limit` and `cpus` in the file on a larger
+machine.
+
 1. **Add the video file to `COMPOSE_FILE`** in `.env`, next to the others you
-   use, and optionally a shared token between Asterism and the renderer:
+   use, and a shared token between Asterism and the renderer. It's required:
+   Compose refuses to start without it.
 
    ```bash
    COMPOSE_FILE=docker-compose.yml:docker-compose.build.yml:docker-compose.video.yml
@@ -653,8 +661,8 @@ with validation rules, is in
 | `MAX_CONCURRENT_KNOWLEDGE_JOBS`                         | 4                                     | Files processed at once                                                                                                                                                    |
 | `BETTER_AUTH_DB_PATH`, `DB_URL`                         | in `STORAGE_ROOT`                     | Override the database locations; normally unnecessary                                                                                                                      |
 | `VECTOR_VIDEO_URL`                                      | none (videos off)                     | The explainer-video renderer; `docker-compose.video.yml` sets it ([Explainer videos](#explainer-videos-optional))                                                          |
-| `VECTOR_VIDEO_TOKEN`                                    | none                                  | Shared token between Asterism and the renderer, set on both by `docker-compose.video.yml`                                                                                  |
-| `VECTOR_VIDEO_TIMEOUT_S`                                | 600                                   | Seconds one video may take to render; Asterism waits a minute longer for the queue                                                                                         |
+| `VECTOR_VIDEO_TOKEN`                                    | none                                  | Shared token between Asterism and the renderer, set on both by `docker-compose.video.yml`, which requires it                                                               |
+| `VECTOR_VIDEO_TIMEOUT_S`                                | 600                                   | Seconds one video may take to render (10 to 3600); Asterism also waits up to two minutes in the queue                                                                      |
 
 **Secrets as files.** When `BETTER_AUTH_SECRET`, `SYSTEM_KEY` or `ADMIN_PASSPHRASE`
 isn't set, the container reads `/run/secrets/BETTER_AUTH_SECRET` and so on. Use

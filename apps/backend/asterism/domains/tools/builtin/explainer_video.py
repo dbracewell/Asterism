@@ -11,11 +11,13 @@ render that can take minutes.
 """
 
 import json
+import math
 import re
+import uuid
 from typing import Annotated, Literal
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from asterism.common.log import get_logger
 from asterism.core import config
@@ -40,8 +42,18 @@ def _strict_schema(schema: dict[str, object]) -> None:
 
 
 VisualKind = Literal["none", "flow", "bars", "array"]
-# Words that name each picture kind in what the model writes ("bar chart" means bars).
-_VISUAL_WORDS: tuple[tuple[VisualKind, str], ...] = (("array", "array"), ("bars", "bar"), ("flow", "flow"))
+# Words that name each picture kind in what the model writes: "bar chart" means bars and
+# "flowchart" means flow, but "barcode" or "barrier" mean nothing.
+_VISUAL_WORDS: tuple[tuple[VisualKind, str], ...] = (
+    ("array", r"\barrays?\b"),
+    ("bars", r"\bbars?\b"),
+    ("flow", r"\bflow(?:s|chart)?\b"),
+)
+
+# The renderer's own limits (services/vector-video/storyboard.mjs), checked here so the
+# model gets a clear validation error instead of a failed render.
+_POINT_CHARS = 120
+_CODE_LINES = 14
 
 
 class ExplainerStep(BaseModel):
@@ -67,7 +79,7 @@ class ExplainerSlide(BaseModel):
             "Write numbers as digits and say symbols in words"
         ),
     )
-    points: list[str] = Field(
+    points: list[Annotated[str, Field(max_length=_POINT_CHARS)]] = Field(
         default_factory=list,
         max_length=4,
         description="Up to 4 short on-screen points (under 120 characters each), shown as narrated; [] for none",
@@ -94,7 +106,7 @@ class ExplainerSlide(BaseModel):
         max_length=10,
         description="flow: step names. bars: bar names. array: cell values, at most 6 characters each. [] for none",
     )
-    values: list[float] = Field(
+    values: list[Annotated[float, Field(ge=0)]] = Field(
         default_factory=list, max_length=10, description="bars only: one number of 0 or more per label; [] otherwise"
     )
     steps: list[ExplainerStep] = Field(
@@ -103,11 +115,33 @@ class ExplainerSlide(BaseModel):
         description="array only: up to 6 steps, one per narration sentence; [] otherwise",
     )
 
+    @field_validator("points")
+    @classmethod
+    def _points_have_text(cls, points: list[str]) -> list[str]:
+        if any(not point.strip() for point in points):
+            raise ValueError("points can't be blank; leave them out instead")
+        return points
+
+    @field_validator("code")
+    @classmethod
+    def _code_fits(cls, code: str) -> str:
+        if len(code.strip("\n").splitlines()) > _CODE_LINES:
+            raise ValueError(f"code can have at most {_CODE_LINES} lines")
+        return code
+
+    @field_validator("values")
+    @classmethod
+    def _values_are_finite(cls, values: list[float]) -> list[float]:
+        # NaN and Infinity aren't JSON; the renderer couldn't read the request.
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError("values must be ordinary numbers")
+        return values
+
     def visual_kind(self) -> VisualKind:
         """Read the picture kind from whatever the model wrote, defaulting to none."""
         text = self.visual.lower()
-        for kind, word in _VISUAL_WORDS:
-            if re.search(rf"\b{word}", text):
+        for kind, pattern in _VISUAL_WORDS:
+            if re.search(pattern, text):
                 return kind
         return "none"
 
@@ -180,31 +214,76 @@ def _filename(title: str) -> str:
     return f"{'-'.join(words).lower()[:60] or 'explainer'}.mp4"
 
 
+# How long the renderer lets a request wait for its turn (VV_QUEUE_WAIT_S in the service).
+QUEUE_WAIT_S = 120
+
+# Users with a video rendering now. One at a time each, so parallel tool calls or one
+# busy user can't take every place in the renderer's queue. The backend runs as one
+# process (the container launch contract), so a set in memory is enough.
+_rendering: set[str] = set()
+
+
+def _error_detail(response: httpx.Response) -> str:
+    """The renderer's ``{"error": ...}`` message, or "" for anything else (a proxy page, a list)."""
+    try:
+        payload = json.loads(response.content)
+    except ValueError:
+        return ""
+    if not isinstance(payload, dict):
+        return ""
+    return str(payload.get("error", ""))[:300]
+
+
 async def render_video(storyboard: dict[str, object]) -> bytes:
     """Ask the renderer for one video. Raises ``RuntimeError`` with a user-safe message."""
     headers = {"authorization": f"Bearer {config.vector_video_token}"} if config.vector_video_token else {}
     url = f"{config.vector_video_url.rstrip('/')}/render"
+    limit = config.max_upload_file_size_bytes
+    # Past the renderer's own queue and render limits, so its clearer error arrives first.
+    timeout = httpx.Timeout(config.vector_video_timeout_s + QUEUE_WAIT_S + 60, connect=10)
     try:
-        # A minute past the renderer's own limit, so its clearer error arrives first.
-        async with httpx.AsyncClient(timeout=config.vector_video_timeout_s + 60) as client:
-            response = await client.post(url, json={"storyboard": storyboard}, headers=headers)
+        async with (
+            httpx.AsyncClient(timeout=timeout) as client,
+            client.stream("POST", url, json={"storyboard": storyboard}, headers=headers) as response,
+        ):
+            if response.status_code != 200:
+                await response.aread()
+                detail = _error_detail(response)
+                if response.status_code in (400, 413, 503) and detail:
+                    raise RuntimeError(detail)
+                logger.warning(f"Video renderer returned {response.status_code}: {detail}")
+                raise RuntimeError("Video rendering failed; try again or ask an administrator")
+            content_type = response.headers.get("content-type", "").split(";")[0].strip().lower()
+            if content_type != "video/mp4":
+                raise RuntimeError("The video renderer returned something that isn't a video")
+            declared = response.headers.get("content-length", "")
+            if declared.isdigit() and int(declared) > limit:
+                raise RuntimeError("The video is larger than the file size limit")
+            # Read in chunks and stop at the limit, instead of holding whatever arrives.
+            video = bytearray()
+            async for chunk in response.aiter_bytes():
+                video += chunk
+                if len(video) > limit:
+                    raise RuntimeError("The video is larger than the file size limit")
     except httpx.TimeoutException as exc:
         raise RuntimeError("The video took too long to render") from exc
     except httpx.HTTPError as exc:
         logger.warning(f"Video renderer unreachable: {type(exc).__name__}")
         raise RuntimeError("The video renderer is not reachable; ask an administrator") from exc
-    if response.status_code != 200:
-        try:
-            detail = str(response.json().get("error", ""))[:300]
-        except ValueError:
-            detail = ""
-        if response.status_code in (400, 503) and detail:
-            raise RuntimeError(detail)
-        logger.warning(f"Video renderer returned {response.status_code}: {detail}")
-        raise RuntimeError("Video rendering failed; try again or ask an administrator")
-    if response.headers.get("content-type", "").split(";")[0] != "video/mp4" or not response.content:
+    if not video:
         raise RuntimeError("The video renderer returned something that isn't a video")
-    return response.content
+    return bytes(video)
+
+
+async def _chat_purpose(user_id: str, chat_id: uuid.UUID) -> str | None:
+    from asterism.db.database import get_async_db_session
+    from asterism.domains.chat.models import ChatModel
+    from asterism.domains.chat.queries import select_owned_chats
+
+    async with get_async_db_session() as session:
+        return await session.scalar(
+            select_owned_chats(user_id=user_id).with_only_columns(ChatModel.purpose).where(ChatModel.id == chat_id)
+        )
 
 
 @tool_registry.tool(name=TOOL_NAME, description=VIDEO_TOOL_DESCRIPTION)
@@ -214,14 +293,22 @@ async def generate_explainer_video(ctx: ToolContext[ExplainerVideoArgs]) -> dict
     if not config.vector_video_url:
         return {"error": "Explainer videos are not set up on this Asterism instance"}
     scope = ctx.execution_scope
-    if scope is None or scope.user_id != ctx.user.id or scope.chat_id != ctx.session.info.id:
-        return {"error": "Explainer videos can only be made inside a chat"}
+    # Like generate_image: the main agent, in an ordinary conversation of the user's own.
+    if scope is None or scope.is_sub_agent or scope.user_id != ctx.user.id or scope.chat_id != ctx.session.info.id:
+        return {"error": "Explainer videos can only be made by the main agent in a chat"}
+    if await _chat_purpose(scope.user_id, scope.chat_id) != "conversation":
+        return {"error": "Explainer videos can only be made in a conversation"}
+    if scope.user_id in _rendering:
+        return {"error": "A video is already rendering for you; wait for it to finish, then try again"}
 
+    _rendering.add(scope.user_id)
     try:
         video = await render_video(ctx.args.storyboard())
         file = await register_produced_file(scope, tool=TOOL_NAME, name=_filename(ctx.args.title), content=video)
     except (RuntimeError, ProducedFileRejected) as exc:
         return {"error": str(exc)}
+    finally:
+        _rendering.discard(scope.user_id)
     logger.info(f"Explainer video saved for user {ctx.user.id} in chat {scope.chat_id} ({file.size} bytes)")
     return {
         "video": {"file_id": str(file.file_id), "filename": file.filename, "size": file.size},

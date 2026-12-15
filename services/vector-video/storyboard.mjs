@@ -93,23 +93,36 @@ function cleanVisual(input) {
   const kind = input.kind;
   if (!VISUAL_KINDS.includes(kind) || kind === "none") return null;
   const max = { flow: 6, bars: 8, array: LIMITS.visualLabels }[kind];
-  const labels = asList(input.labels)
-    .map((l) => shortText(l, LIMITS.visualLabel))
-    .filter(Boolean)
-    .slice(0, max);
-  if (labels.length < 2) return null;
-  const visual = { kind, labels, values: [], steps: [] };
-  if (kind === "bars") {
-    const values = asList(input.values).slice(0, labels.length);
+  const raw = asList(input.labels).map((l) =>
+    shortText(l, kind === "array" ? LIMITS.arrayCell : LIMITS.visualLabel),
+  );
+  const visual = { kind, labels: [], values: [], steps: [] };
+  if (kind === "flow") {
+    // Boxes carry no other data, so blank names can simply go.
+    visual.labels = raw.filter(Boolean).slice(0, max);
+  } else if (kind === "bars") {
+    // Each value belongs to the label at the same position: check them as
+    // pairs, so a blank name drops its own value and nothing shifts.
+    const values = asList(input.values);
+    if (values.length !== raw.length) return null;
+    const pairs = raw.map((label, i) => [label, values[i]]);
     if (
-      values.length !== labels.length ||
-      !values.every(
-        (v) => typeof v === "number" && Number.isFinite(v) && v >= 0,
+      !pairs.every(
+        ([, v]) => typeof v === "number" && Number.isFinite(v) && v >= 0,
       )
     )
       return null;
-    visual.values = values;
+    const kept = pairs.filter(([label]) => label).slice(0, max);
+    visual.labels = kept.map(([label]) => label);
+    visual.values = kept.map(([, v]) => v);
+  } else {
+    // Cell numbers in the steps point at positions, so cells keep theirs:
+    // a blank cell stays as an empty box.
+    visual.labels = raw.slice(0, max);
+    if (visual.labels.filter(Boolean).length < 2) return null;
   }
+  const labels = visual.labels;
+  if (labels.length < 2) return null;
   if (kind === "array") {
     visual.steps = asList(input.steps)
       .slice(0, LIMITS.steps)
@@ -169,11 +182,14 @@ export function validateStoryboard(input) {
     if (slide.code !== undefined && slide.code !== null && slide.code !== "") {
       if (typeof slide.code !== "string")
         throw new StoryboardError(`${n} code must be text`);
-      code = slide.code
+      const text = slide.code
+        .replace(/\r\n?/g, "\n")
         .replace(/\t/g, "    ")
         .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, "")
-        .replace(/\s+$/, "")
-        .split("\n");
+        // Blank lines around the code don't count; whitespace alone is no code.
+        .replace(/^\s*\n/, "")
+        .replace(/\s+$/, "");
+      code = text ? text.split("\n") : [];
       if (code.length > LIMITS.codeLines) {
         throw new StoryboardError(
           `${n} code has more than ${LIMITS.codeLines} lines`,
@@ -337,6 +353,17 @@ function codeElement(code, x, top) {
 const cueAt = (i, n, cueCount) =>
   i < cueCount ? `@${i}` : `${Math.round((100 * i) / n)}%`;
 
+/**
+ * A time a little after `t`. Cue times take a seconds offset ("@1+0.5"), but
+ * scene percentages don't ("67%+0.5" would read as 67 seconds), so those move
+ * on by a few percent instead.
+ */
+export function shortlyAfter(t, seconds) {
+  const percent = /^(\d+(?:\.\d+)?)%$/.exec(t);
+  if (!percent) return `${t}+${seconds}`;
+  return `${Math.min(99, Number(percent[1]) + 3)}%`;
+}
+
 /** Multi-line text centered on (cx, cy). */
 function centeredText(lines, cx, cy, size, extra = {}) {
   const lh = 1.25;
@@ -478,7 +505,7 @@ function barElements(labels, values, cueCount, box) {
         size: 21,
         bold: true,
         fill: C.text,
-        appear: { t: `${t}+0.5`, effect: "fade", dur: 0.3 },
+        appear: { t: shortlyAfter(t, 0.5), effect: "fade", dur: 0.3 },
       },
     );
   });
@@ -588,7 +615,10 @@ function slideScene(slide, index) {
   const elements = [...headingElements(slide.heading)];
   const top = 210;
   const area = { y: top - 30, h: CONTENT_BOTTOM - (top - 30) };
-  if (slide.code.length) {
+  if (slide.code.length && !slide.points.length) {
+    // Code alone gets the whole width.
+    elements.push(codeElement(slide.code, MARGIN, top));
+  } else if (slide.code.length) {
     const split = 560;
     elements.push(
       ...pointElements(slide.points, lines.length, split - MARGIN, top),
@@ -669,11 +699,13 @@ function titleScene(title, intro) {
 }
 
 function recapScene(slides, outro) {
-  const size = 26;
-  const rows = slides.slice(0, 6);
+  // Every slide gets a row; rows close up when there are more than six.
+  const rows = slides;
+  const gap = Math.min(62, Math.floor((CONTENT_BOTTOM - 220) / rows.length));
+  const size = gap < 56 ? 23 : 26;
   const elements = [...headingElements("Recap")];
   rows.forEach((slide, i) => {
-    const y = 220 + i * 62;
+    const y = 220 + i * gap;
     elements.push({
       type: "group",
       x: 0,
