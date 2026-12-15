@@ -17,7 +17,6 @@ export const LIMITS = Object.freeze({
   outro: 300,
   visualLabels: 10,
   visualLabel: 40,
-  arrayCell: 6,
   steps: 6,
   note: 100,
 });
@@ -93,9 +92,7 @@ function cleanVisual(input) {
   const kind = input.kind;
   if (!VISUAL_KINDS.includes(kind) || kind === "none") return null;
   const max = { flow: 6, bars: 8, array: LIMITS.visualLabels }[kind];
-  const raw = asList(input.labels).map((l) =>
-    shortText(l, kind === "array" ? LIMITS.arrayCell : LIMITS.visualLabel),
-  );
+  const raw = asList(input.labels).map((l) => shortText(l, LIMITS.visualLabel));
   const visual = { kind, labels: [], values: [], steps: [] };
   if (kind === "flow") {
     // Boxes carry no other data, so blank names can simply go.
@@ -380,10 +377,13 @@ function centeredText(lines, cx, cy, size, extra = {}) {
   };
 }
 
-/** Largest size (from `sizes`) at which `text` wraps into `maxLines` inside `width`. */
+/** Largest size (from `sizes`) at which `text` wraps into `maxLines` inside `width` without splitting a word. */
 function fitText(text, width, sizes, maxLines) {
+  const longest = Math.max(...text.split(" ").map((word) => word.length));
   for (const size of sizes) {
-    const lines = wrap(text, charsFor(width, size));
+    const max = Math.floor(width / (size * 0.6));
+    if (longest > max) continue;
+    const lines = wrap(text, max);
     if (lines.length <= maxLines) return { size, lines };
   }
   const size = sizes[sizes.length - 1];
@@ -421,6 +421,8 @@ function flowElements(labels, cueCount, box) {
       type: "group",
       x: 0,
       y: 0,
+      // A group grows from (0, 0) by default; grow each box from its own center.
+      origin: [x + bw / 2, y + bh / 2],
       appear: { t, effect: "pop", dur: 0.4 },
       children: [
         {
@@ -522,22 +524,62 @@ function barElements(labels, values, cueCount, box) {
   return elements;
 }
 
+/** Estimated width of bold DejaVu Sans text, rounded up so text never runs past its box. */
+export function boldWidth(text, size) {
+  let em = 0;
+  for (const ch of text) em += /[mwMW@%…]/.test(ch) ? 1.12 : /[A-Z]/.test(ch) ? 0.86 : 0.73;
+  return em * size;
+}
+
+/** Splits `text` at a space into one or two lines of at most `width`, or null when it doesn't fit. */
+function cellLines(text, width, size) {
+  const fits = (line) => boldWidth(line, size) <= width;
+  if (fits(text)) return [text];
+  const words = text.split(" ");
+  for (let i = words.length - 1; i > 0; i--) {
+    const lines = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
+    if (lines.every(fits)) return lines;
+  }
+  return null;
+}
+
+/**
+ * One text size and cell size for a whole row: numbers get square cells, and
+ * words widen the cells first, then wrap or shrink. Only a word too long for
+ * the smallest size is cut.
+ */
+export function fitCells(labels, width, gap) {
+  const n = labels.length;
+  const maxW = Math.min(190, (width - (n - 1) * gap) / n);
+  const h = Math.min(88, maxW);
+  const room = maxW - 16;
+  const smallest = 14;
+  for (let size = 30; size >= smallest; size -= 2) {
+    const lines = labels.map((label) => cellLines(label, room, size));
+    if (lines.some((l) => !l || l.length * size * 1.25 > h - 8)) continue;
+    const widest = Math.max(...lines.flat().map((line) => boldWidth(line, size)));
+    return { w: Math.min(maxW, Math.max(h, widest + 16)), h, size, lines };
+  }
+  const lines = labels.map((label) => {
+    let text = label;
+    while (text && boldWidth(`${text}…`, smallest) > room) text = text.slice(0, -1);
+    return boldWidth(label, smallest) <= room ? [label] : [`${text.trim()}…`];
+  });
+  return { w: maxW, h, size: smallest, lines };
+}
+
 // A row of array cells with index numbers. Each step highlights some cells and shows a note.
 function arrayElements(labels, steps, cueCount, box) {
   const n = labels.length;
   const gap = 8;
-  const cell = Math.min(88, (box.w - (n - 1) * gap) / n);
-  const rowW = n * cell + (n - 1) * gap;
+  const cells = fitCells(labels, box.w, gap);
+  const rowW = n * cells.w + (n - 1) * gap;
   const x0 = box.x + (box.w - rowW) / 2;
   const y0 = box.y + Math.min(60, box.h * 0.15);
-  const cellText = (label) =>
-    label.length > LIMITS.arrayCell
-      ? `${label.slice(0, LIMITS.arrayCell - 1)}…`
-      : label;
   const times = steps.map((_, k) => cueAt(k, steps.length, cueCount));
   const elements = [];
-  labels.forEach((label, i) => {
-    const x = x0 + i * (cell + gap);
+  labels.forEach((_, i) => {
+    const x = x0 + i * (cells.w + gap);
     const keyframes = steps.map((step, k) => {
       const on = step.focus.includes(i);
       return {
@@ -552,24 +594,25 @@ function arrayElements(labels, steps, cueCount, box) {
         type: "box",
         x,
         y: y0,
-        w: cell,
-        h: cell,
+        w: cells.w,
+        h: cells.h,
         rx: 10,
-        text: cellText(label),
-        size: Math.round(Math.min(30, cell * 0.36)),
+        text: "",
         fill: C.panel,
         stroke: C.line,
         strokeWidth: 3,
-        textColor: C.text,
-        weight: 600,
         appear: { t: 0.2 + i * 0.06, effect: "pop", dur: 0.3 },
         keyframes,
       },
+      centeredText(cells.lines[i], x + cells.w / 2, y0 + cells.h / 2, cells.size, {
+        bold: true,
+        appear: { t: 0.2 + i * 0.06, effect: "fade", dur: 0.3 },
+      }),
       {
         type: "text",
         text: String(i),
-        x: x + cell / 2,
-        y: y0 + cell + 26,
+        x: x + cells.w / 2,
+        y: y0 + cells.h + 26,
         size: 16,
         fill: C.dim,
         align: "center",
@@ -588,7 +631,7 @@ function arrayElements(labels, steps, cueCount, box) {
       type: "text",
       text: fitted[0].lines.join("\n"),
       x: box.x + box.w / 2,
-      y: y0 + cell + 100,
+      y: y0 + cells.h + 100,
       size,
       fill: C.text,
       align: "center",

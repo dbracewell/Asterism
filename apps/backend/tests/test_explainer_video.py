@@ -132,6 +132,38 @@ def test_a_visual_is_sent_to_the_renderer_as_one_object():
     assert "visual" not in board["slides"][1]
 
 
+def test_numbers_and_text_are_accepted_in_either_form():
+    """Groq refuses a whole reply over one wrong type, so the schema allows both and the slide converts."""
+    base = {**ARGS["slides"][0], "visual": "array", "values": []}
+    words = {
+        **base,
+        "labels": ["Demand", "Supply", "Regulation"],
+        "steps": [{"focus": ["regulation ", "Price"], "note": ""}, {"focus": ["0", 1, 9], "note": ""}],
+    }
+    picture = ExplainerSlide.model_validate(words).storyboard()["visual"]
+    assert [step["focus"] for step in picture["steps"]] == [[2], [0, 1]]
+
+    # A number is a position first, and the cell's own text when there is no such position.
+    numbers = {**base, "labels": [2, 5, 8, 12.5], "steps": [{"focus": ["2", "8"], "note": ""}]}
+    picture = ExplainerSlide.model_validate(numbers).storyboard()["visual"]
+    assert picture["labels"] == ["2", "5", "8", "12.5"]
+    assert picture["steps"][0]["focus"] == [2, 2]
+
+    bars = {
+        **base,
+        "visual": "bars",
+        "labels": ["a", "b", "c", "d"],
+        "values": ["40%", "$10.9", "1,200", 5],
+        "steps": [],
+    }
+    assert ExplainerSlide.model_validate(bars).storyboard()["visual"]["values"] == [40, 10.9, 1200, 5]
+    with pytest.raises(ValidationError):
+        ExplainerSlide.model_validate({**bars, "values": ["a lot", 1, 2, 3]})
+
+    schema = str(ExplainerVideoArgs.model_json_schema()["$defs"]["ExplainerStep"]["properties"]["focus"]["items"])
+    assert "integer" in schema and "string" in schema
+
+
 @pytest.mark.parametrize(
     ("written", "kind"),
     [

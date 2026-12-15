@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  boldWidth,
   buildScene,
+  fitCells,
   LIMITS,
   sentences,
   shortlyAfter,
@@ -161,11 +163,48 @@ test("array steps highlight the focused cells and switch the note", () => {
     }),
   );
   const cells = els.filter((e) => e.type === "box");
-  assert.equal(cells[3].text, "12345…");
+  assert.ok(els.some((e) => e.text === "123456789"));
   assert.equal(cells[1].keyframes[0].stroke, "#d97706");
   assert.equal(cells[1].keyframes[1].stroke, "#cbd5e1");
   const note = els.find((e) => e.text === "Look at 5");
   assert.equal(note.keyframes[0].text, "Then the right side");
+});
+
+test("words in array cells are shown whole, inside their own cell", () => {
+  const rows = [
+    ["Demand", "Supply", "Regulation", "Valuation"],
+    ["Socket", "Tensioner Tool", "Gloves", "Jack"],
+    ["2", "5", "8", "12", "16"],
+  ];
+  for (const labels of rows) {
+    const { w, h, size, lines } = fitCells(labels, 656, 8);
+    assert.deepEqual(lines.map((l) => l.join(" ")), labels);
+    assert.ok(labels.length * w + (labels.length - 1) * 8 <= 656.01);
+    for (const l of lines) {
+      assert.ok(l.length * size * 1.25 <= h);
+      for (const line of l) assert.ok(boldWidth(line, size) <= w - 15.99, `${line} fits`);
+    }
+  }
+  // Numbers keep square cells; a word that can't fit even at the smallest size is cut.
+  const numbers = fitCells(["2", "5", "8"], 656, 8);
+  assert.equal(numbers.w, numbers.h);
+  const crowded = fitCells(Array(10).fill("Regulation"), 656, 8);
+  for (const [line] of crowded.lines) {
+    assert.match(line, /…$/);
+    assert.ok(boldWidth(line, crowded.size) <= crowded.w - 15.99);
+  }
+});
+
+test("flow boxes shrink a long word instead of splitting it", () => {
+  const els = slideElements(
+    slide({ points: [], visual: visual("flow", { labels: ["Alternator", "Compressor", "c", "d", "e", "f"] }) }),
+  );
+  const groups = els.filter((e) => e.type === "group");
+  assert.deepEqual(groups.slice(0, 2).map((g) => g.children[1].text), ["Alternator", "Compressor"]);
+  // Each box grows from its own center, not from the corner of the screen.
+  for (const { origin, children: [rect] } of groups) {
+    assert.deepEqual(origin, [rect.x + rect.w / 2, rect.y + rect.h / 2]);
+  }
 });
 
 test("a picture that doesn't fit is dropped or trimmed, never failing the video", () => {

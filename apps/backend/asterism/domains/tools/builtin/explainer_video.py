@@ -55,11 +55,25 @@ _VISUAL_WORDS: tuple[tuple[VisualKind, str], ...] = (
 _POINT_CHARS = 120
 _CODE_LINES = 14
 
+# Providers such as Groq check a tool call against the schema before Asterism sees it, so a
+# model that writes a cell's name where a number belongs fails the whole reply. These fields
+# take either form, and the slide converts them.
+_Label = float | str
+
+
+def _cell_index(cell: int | str, labels: list[str]) -> int | None:
+    """The cell meant by a number (``2``, ``"2"``) or by the text shown in it (``"Demand"``)."""
+    text = str(cell).strip()
+    if text.isascii() and text.isdigit() and int(text) < len(labels):
+        return int(text)
+    names = [label.strip().lower() for label in labels]
+    return names.index(text.lower()) if text and text.lower() in names else None
+
 
 class ExplainerStep(BaseModel):
     model_config = ConfigDict(extra="forbid", json_schema_extra=_strict_schema)
 
-    focus: list[Annotated[int, Field(ge=0)]] = Field(
+    focus: list[Annotated[int, Field(ge=0)] | str] = Field(
         max_length=10, description="Cell numbers (from 0) to highlight in this step; [] for none"
     )
     note: str = Field(max_length=100, description='Short note shown under the cells, or ""')
@@ -101,12 +115,12 @@ class ExplainerSlide(BaseModel):
             '"array" (cells highlighted step by step, for algorithms) or "none". Use "none" with code'
         ),
     )
-    labels: list[str] = Field(
+    labels: list[_Label] = Field(
         default_factory=list,
         max_length=10,
-        description="flow: step names. bars: bar names. array: cell values, at most 6 characters each. [] for none",
+        description="flow: step names. bars: bar names. array: cell values, a number or a word each. [] for none",
     )
-    values: list[Annotated[float, Field(ge=0)]] = Field(
+    values: list[float | str] = Field(
         default_factory=list, max_length=10, description="bars only: one number of 0 or more per label; [] otherwise"
     )
     steps: list[ExplainerStep] = Field(
@@ -131,11 +145,19 @@ class ExplainerSlide(BaseModel):
 
     @field_validator("values")
     @classmethod
-    def _values_are_finite(cls, values: list[float]) -> list[float]:
-        # NaN and Infinity aren't JSON; the renderer couldn't read the request.
-        if not all(math.isfinite(value) for value in values):
-            raise ValueError("values must be ordinary numbers")
-        return values
+    def _values_are_numbers(cls, values: list[float | str]) -> list[float | str]:
+        numbers: list[float | str] = []
+        for value in values:
+            # "40%", "$10.9" and "1,200" are numbers written as text.
+            try:
+                number = float(value.strip(" $€£%").replace(",", "")) if isinstance(value, str) else value
+            except ValueError:
+                number = math.nan
+            # NaN and Infinity aren't JSON; the renderer couldn't read the request.
+            if not math.isfinite(number) or number < 0:
+                raise ValueError("values must be ordinary numbers of 0 or more")
+            numbers.append(number)
+        return numbers
 
     def visual_kind(self) -> VisualKind:
         """Read the picture kind from whatever the model wrote, defaulting to none."""
@@ -155,11 +177,18 @@ class ExplainerSlide(BaseModel):
         }
         kind = self.visual_kind()
         if kind != "none":
+            labels = [str(int(x)) if isinstance(x, float) and x.is_integer() else str(x) for x in self.labels]
             slide["visual"] = {
                 "kind": kind,
-                "labels": self.labels,
+                "labels": labels,
                 "values": self.values,
-                "steps": [step.model_dump() for step in self.steps],
+                "steps": [
+                    {
+                        "focus": [i for cell in step.focus if (i := _cell_index(cell, labels)) is not None],
+                        "note": step.note,
+                    }
+                    for step in self.steps
+                ],
             }
         return slide
 
