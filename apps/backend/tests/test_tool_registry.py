@@ -1,7 +1,9 @@
 import json
 
 from asterism.domains.llm.schemas import Function, ToolCall
-from asterism.domains.tools.registry import ToolRegistry
+from asterism.domains.tools.builtin import load_builtin_tools
+from asterism.domains.tools.registry import ToolContext, ToolRegistry, tool_registry
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy.exc import StatementError
 
 
@@ -17,3 +19,60 @@ def test_tool_failures_are_json_serializable_for_message_persistence():
     assert result.raw_result == json.loads(result.content)
     # This mirrors serialization into the messages JSON column.
     assert json.dumps(result.to_dict())
+
+
+class _AllRequired(BaseModel):
+    query: str
+
+
+class _HasOptional(BaseModel):
+    query: str
+    limit: int = 5
+
+
+class _OpenItem(BaseModel):
+    name: str
+
+
+class _ClosedItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+
+
+class _NestedOpen(BaseModel):
+    items: list[_OpenItem]
+
+
+class _NestedClosed(BaseModel):
+    items: list[_ClosedItem]
+
+
+def _claims_strict(args: type[BaseModel]) -> bool:
+    registry = ToolRegistry()
+
+    def example(ctx):
+        """An example tool."""
+
+    example.__annotations__["ctx"] = ToolContext[args]
+    registry.tool()(example)
+    return registry.registry["example"].schema["function"]["strict"]
+
+
+def test_a_tool_claims_strict_only_when_its_schema_follows_the_strict_rules():
+    """Groq refuses the whole request when one offered tool breaks these rules."""
+    assert _claims_strict(_AllRequired) is True
+    assert _claims_strict(_NestedClosed) is True
+    # An argument the model may leave out.
+    assert _claims_strict(_HasOptional) is False
+    # A nested object that allows unknown keys.
+    assert _claims_strict(_NestedOpen) is False
+
+
+def test_builtin_tools_with_optional_arguments_are_not_strict():
+    load_builtin_tools()
+    functions = {name: tool.schema["function"] for name, tool in tool_registry.registry.items()}
+
+    assert functions["search_knowledge"]["strict"] is False
+    assert functions["canvas_update"]["strict"] is False
+    assert functions["web_fetch"]["strict"] is True
