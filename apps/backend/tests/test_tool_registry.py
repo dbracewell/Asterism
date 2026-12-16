@@ -48,6 +48,14 @@ class _NestedClosed(BaseModel):
     items: list[_ClosedItem]
 
 
+class _OpenDict(BaseModel):
+    labels: dict[str, str]
+
+
+class _OpenDictInList(BaseModel):
+    rows: list[dict[str, str]]
+
+
 def _claims_strict(args: type[BaseModel]) -> bool:
     registry = ToolRegistry()
 
@@ -67,6 +75,9 @@ def test_a_tool_claims_strict_only_when_its_schema_follows_the_strict_rules():
     assert _claims_strict(_HasOptional) is False
     # A nested object that allows unknown keys.
     assert _claims_strict(_NestedOpen) is False
+    # The same, written inside the argument instead of under "$defs".
+    assert _claims_strict(_OpenDict) is False
+    assert _claims_strict(_OpenDictInList) is False
 
 
 def test_builtin_tools_with_optional_arguments_are_not_strict():
