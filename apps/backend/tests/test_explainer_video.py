@@ -93,6 +93,17 @@ def test_every_object_in_the_schema_is_strict():
     assert all(sorted(item["required"]) == sorted(item["properties"]) for item in objects)
 
 
+def test_size_limits_are_checked_here_and_not_by_the_provider():
+    """Groq ends the whole reply over a broken limit; an error from us lets the model try again."""
+    schema = json.dumps(tool_registry.registry["generate_explainer_video"].schema["function"]["parameters"])
+    limits = ("minItems", "maxItems", "minLength", "maxLength", "minimum", "maximum")
+    assert [limit for limit in limits if f'"{limit}"' in schema] == []
+
+    slide = {**ARGS["slides"][0], "visual": "array", "labels": list(range(12))}
+    with pytest.raises(ValidationError, match="at most 10 items"):
+        ExplainerVideoArgs.model_validate({**ARGS, "slides": [slide]})
+
+
 def test_optional_fields_still_default_when_validating():
     args = ExplainerVideoArgs.model_validate(ARGS)
     assert (args.intro, args.outro, args.slides[0].code, args.slides[0].visual) == ("", "", "", "none")

@@ -28,16 +28,33 @@ logger = get_logger("ExplainerVideo")
 TOOL_NAME = "generate_explainer_video"
 
 
+_LIMIT_KEYS = ("minItems", "maxItems", "minLength", "maxLength", "minimum", "maximum")
+
+
+def _without_limits(schema: object) -> object:
+    """The same schema without its size limits, at any depth."""
+    if isinstance(schema, list):
+        return [_without_limits(item) for item in schema]
+    if isinstance(schema, dict):
+        return {key: _without_limits(value) for key, value in schema.items() if key not in _LIMIT_KEYS}
+    return schema
+
+
 def _strict_schema(schema: dict[str, object]) -> None:
     """Strict tool schemas (Groq, OpenAI strict mode) list every property as required.
 
     Optional fields stay optional when validating; the model just sends them
     empty or null. The registry only adjusts the top-level object, so the
     nested slide object needs this too.
+
+    Size limits are left out: Groq ends the whole reply when a call breaks one.
+    They are still checked here, where the model sees the error and can try
+    again, so each description names its limit.
     """
     schema["additionalProperties"] = False
     properties = schema.get("properties")
     if isinstance(properties, dict):
+        schema["properties"] = {name: _without_limits(value) for name, value in properties.items()}
         schema["required"] = list(properties)
 
 
@@ -76,7 +93,7 @@ class ExplainerStep(BaseModel):
     focus: list[Annotated[int, Field(ge=0)] | str] = Field(
         max_length=10, description="Cell numbers (from 0) to highlight in this step; [] for none"
     )
-    note: str = Field(max_length=100, description='Short note shown under the cells, or ""')
+    note: str = Field(max_length=100, description='Short note (under 100 characters) shown under the cells, or ""')
 
 
 class ExplainerSlide(BaseModel):
@@ -84,12 +101,13 @@ class ExplainerSlide(BaseModel):
 
     model_config = ConfigDict(extra="forbid", json_schema_extra=_strict_schema)
 
-    heading: str = Field(min_length=1, max_length=80, description="Short slide title")
+    heading: str = Field(min_length=1, max_length=80, description="Short slide title, under 80 characters")
     narration: str = Field(
         min_length=1,
         max_length=700,
         description=(
-            "What the voice says on this slide: 1-4 short, simple sentences, one per point or step. "
+            "What the voice says on this slide: 1-4 short, simple sentences, one per point or step, "
+            "under 700 characters in all. "
             "Write numbers as digits and say symbols in words"
         ),
     )
@@ -118,7 +136,10 @@ class ExplainerSlide(BaseModel):
     labels: list[_Label] = Field(
         default_factory=list,
         max_length=10,
-        description="flow: step names. bars: bar names. array: cell values, a number or a word each. [] for none",
+        description=(
+            "flow: up to 6 step names. bars: up to 8 bar names. array: up to 10 cell values, a number or a word "
+            "each; use a smaller example if there are more. [] for none"
+        ),
     )
     values: list[float | str] = Field(
         default_factory=list, max_length=10, description="bars only: one number of 0 or more per label; [] otherwise"
@@ -200,9 +221,11 @@ class ExplainerSlide(BaseModel):
 class ExplainerVideoArgs(BaseModel):
     model_config = ConfigDict(extra="forbid", json_schema_extra=_strict_schema)
 
-    title: str = Field(min_length=1, max_length=80, description="Video title, shown on the first screen")
+    title: str = Field(
+        min_length=1, max_length=80, description="Video title, under 80 characters, shown on the first screen"
+    )
     slides: list[ExplainerSlide] = Field(
-        min_length=1, max_length=8, description="2-6 slides is best; one idea per slide"
+        min_length=1, max_length=8, description="2-6 slides is best, 8 at most; one idea per slide"
     )
     intro: str = Field(default="", max_length=300, description='Spoken line on the title screen, or "" for none')
     outro: str = Field(
