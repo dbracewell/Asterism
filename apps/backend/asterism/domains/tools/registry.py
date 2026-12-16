@@ -207,6 +207,20 @@ logger = get_logger("ToolRegistry")
 EXPECTED_TOOL_ERRORS: tuple[type[Exception], ...] = (AsterismException, ValueError)
 
 
+def _follows_strict_rules(schema: Any) -> bool:
+    """Whether every object, at any depth, requires all its properties and allows no others."""
+    if isinstance(schema, list):
+        return all(_follows_strict_rules(item) for item in schema)
+    if not isinstance(schema, dict):
+        return True
+    if schema.get("type") == "object":
+        if schema.get("additionalProperties") is not False:
+            return False
+        if set(schema.get("properties", {})) != set(schema.get("required", [])):
+            return False
+    return all(_follows_strict_rules(value) for value in schema.values())
+
+
 class ToolRegistry:
     """Holds registered tools and mediates their invocation.
 
@@ -494,7 +508,7 @@ class ToolRegistry:
                 function=FunctionDefinition(
                     name=func_name,
                     description=func_description,
-                    strict=True,
+                    strict=_follows_strict_rules(param_schema),
                     parameters=param_schema,
                 ),
             )
