@@ -17,7 +17,7 @@ import uuid
 from typing import Annotated, Literal
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from asterism.common.log import get_logger
 from asterism.core import config
@@ -143,11 +143,14 @@ class ExplainerSlide(BaseModel):
             raise ValueError(f"code can have at most {_CODE_LINES} lines")
         return code
 
-    @field_validator("values")
-    @classmethod
-    def _values_are_numbers(cls, values: list[float | str]) -> list[float | str]:
+    @model_validator(mode="after")
+    def _bar_values_are_numbers(self) -> "ExplainerSlide":
+        # Only a bar chart draws values; with another picture they don't matter.
+        if self.visual_kind() != "bars":
+            self.values = []
+            return self
         numbers: list[float | str] = []
-        for value in values:
+        for value in self.values:
             # "40%", "$10.9" and "1,200" are numbers written as text.
             try:
                 number = float(value.strip(" $€£%").replace(",", "")) if isinstance(value, str) else value
@@ -157,7 +160,8 @@ class ExplainerSlide(BaseModel):
             if not math.isfinite(number) or number < 0:
                 raise ValueError("values must be ordinary numbers of 0 or more")
             numbers.append(number)
-        return numbers
+        self.values = numbers
+        return self
 
     def visual_kind(self) -> VisualKind:
         """Read the picture kind from whatever the model wrote, defaulting to none."""

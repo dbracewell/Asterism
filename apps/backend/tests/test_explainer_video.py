@@ -159,6 +159,9 @@ def test_numbers_and_text_are_accepted_in_either_form():
     assert ExplainerSlide.model_validate(bars).storyboard()["visual"]["values"] == [40, 10.9, 1200, 5]
     with pytest.raises(ValidationError):
         ExplainerSlide.model_validate({**bars, "values": ["a lot", 1, 2, 3]})
+    # Only a bar chart draws values, so anything sent with another picture is dropped.
+    hex_bytes = {**base, "labels": ["0x100", "0x101"], "values": ["AB", "12"], "steps": []}
+    assert ExplainerSlide.model_validate(hex_bytes).storyboard()["visual"]["values"] == []
 
     schema = str(ExplainerVideoArgs.model_json_schema()["$defs"]["ExplainerStep"]["properties"]["focus"]["items"])
     assert "integer" in schema and "string" in schema
@@ -244,9 +247,9 @@ def test_slides_follow_the_renderers_limits():
         {"points": ["x" * 121]},
         {"points": ["   "]},
         {"code": "\n".join(["x = 1"] * 15)},
-        {"values": [float("nan")]},
-        {"values": [float("inf")]},
-        {"values": [-1]},
+        {"visual": "bars", "values": [float("nan")]},
+        {"visual": "bars", "values": [float("inf")]},
+        {"visual": "bars", "values": [-1]},
     ):
         with pytest.raises(ValidationError):
             ExplainerSlide.model_validate({**base, **bad})
