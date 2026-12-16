@@ -1,0 +1,12 @@
+{
+  "name": "@asterism/vector-video-service",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Optional HTTP renderer that turns explainer storyboards into narrated .mp4 videos with Vector Video.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}

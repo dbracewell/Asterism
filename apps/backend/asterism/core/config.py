@@ -61,6 +61,23 @@ def default_allowed_tools() -> list[str]:
     ]
 
 
+def _valid_service_url(value: str) -> bool:
+    """An internal service's base URL: http(s), a host, no credentials, query or fragment."""
+    try:
+        url = urlsplit(value)
+        url.port  # noqa: B018 - raises for a port that isn't a number
+    except ValueError:
+        return False
+    return (
+        url.scheme in ("http", "https")
+        and bool(url.hostname)
+        and url.username is None
+        and url.password is None
+        and not url.query
+        and not url.fragment
+    )
+
+
 def _valid_origin(value: str, production: bool) -> bool:
     """Check whether *value* is a well-formed browser-facing origin.
 
@@ -135,6 +152,22 @@ class Config(BaseSettings):
 
     max_produced_bytes_per_run: int = 100 * 1024 * 1024
     """The maximum total size of files tools may produce in one chat run (in bytes)."""
+
+    vector_video_url: str = ""
+    """Base URL of the optional Vector Video renderer (``docker-compose.video.yml``).
+
+    Empty means explainer videos are not set up, and ``generate_explainer_video``
+    says so instead of trying.
+    """
+
+    vector_video_token: str = ""
+    """Shared token the renderer requires, if it was started with one (value redacted)."""
+
+    vector_video_timeout_s: int = 600
+    """How long the renderer may spend on one explainer video (in seconds).
+
+    The same value the renderer gets; Asterism waits a minute longer for queue time.
+    """
 
     max_concurrent_knowledge_embeddings: int = 2
     """Maximum simultaneous local ONNX embedding inferences."""
@@ -338,6 +371,12 @@ class Config(BaseSettings):
             raise ConfigValidationError("CORS_ALLOWED_ORIGINS cannot contain a wildcard")
         if self.db_url and not self.db_url.startswith("sqlite+aiosqlite:////"):
             raise ConfigValidationError("DB_URL must use SQLite with an absolute path (URL redacted)")
+        if self.vector_video_url and not _valid_service_url(self.vector_video_url):
+            raise ConfigValidationError(
+                "VECTOR_VIDEO_URL must be an http or https URL without credentials, query or fragment"
+            )
+        if not 10 <= self.vector_video_timeout_s <= 3600:
+            raise ConfigValidationError("VECTOR_VIDEO_TIMEOUT_S must be from 10 to 3600")
 
     def prepare_storage(self) -> None:
         """Create the storage root and all derived subdirectories if they do not exist."""

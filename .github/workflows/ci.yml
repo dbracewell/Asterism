@@ -86,6 +86,9 @@ jobs:
       - name: Test the configuration scripts
         run: pnpm test:config
 
+      - name: Test the optional explainer-video renderer
+        run: pnpm test:video
+
       - name: Lint the shell scripts
         # US-137.1: the install script and the image's entrypoint. The runner
         # image includes shellcheck.
