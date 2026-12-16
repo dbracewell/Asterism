@@ -144,8 +144,10 @@ is absent, the jobs pull anonymously. Fork pull requests always pull
 anonymously and may encounter Docker Hub rate limits.
 
 Same-repository pull requests can use these secrets: only give branch write
-access to contributors trusted to run code with access to them. Rotate or
-revoke the token if it may have been exposed.
+access to contributors trusted to run code with access to them. Keep GitHub's
+fork pull request secret restrictions enabled: a fork can change its workflow
+and remove its own login guard. Rotate or revoke the token if it may have been
+exposed.
 
 CI's **Build and check the image** job (`image-checks`, US-91.2) builds the full
 CPU image on every push and pull request, with the build cache kept in GitHub
