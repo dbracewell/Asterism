@@ -24,6 +24,9 @@ Unreleased into its version and date.
 
 ### Image
 
+- The runtime upgrades glibc and shadow packages for CVE-2026-136270 and
+  CVE-2026-150246 until the Python base image carries the fixes. Its Chromium
+  dependencies also pick up the Debian fix for CVE-2026-143951.
 - The backend uses filelock 4.3.2 (was 4.2.10), which fixes lock files on
   shared or planted directories that could let two holders overlap or touch
   files they don't own.

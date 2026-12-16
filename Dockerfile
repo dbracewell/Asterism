@@ -92,7 +92,10 @@ FROM python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefee
 # - libssl3t64, openssl, openssl-provider-legacy: 3.5.10-1~deb13u1 fixes
 #   CVE-2026-107494 and CVE-2026-124709 (critical or high). The latest base,
 #   including Dependabot's 2026-12-05 digest update, still had 3.5.9-1~deb13u1.
-ARG BASE_LAG_UPGRADES="libzstd1 libssl3t64 openssl openssl-provider-legacy"
+# - libc-bin, libc6: 2.41-12+deb13u6 fixes CVE-2026-136270; login.defs,
+#   passwd: 1:4.17.5-0+deb13u1 fixes CVE-2026-150246. The pinned base still
+#   had the older versions on 2026-12-16.
+ARG BASE_LAG_UPGRADES="libzstd1 libssl3t64 openssl openssl-provider-legacy libc-bin libc6 login.defs passwd"
 RUN apt-get update \
   && if [ -n "$BASE_LAG_UPGRADES" ]; then \
     apt-get install -y --no-install-recommends --only-upgrade $BASE_LAG_UPGRADES; fi \
