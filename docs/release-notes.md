@@ -22,6 +22,8 @@ Unreleased into its version and date.
 
 ## Unreleased
 
+## 0.7.3 (2026-12-16)
+
 ### Configuration
 
 - New optional `docker-compose.video.yml` adds a Vector Video renderer
