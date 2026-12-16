@@ -39,6 +39,52 @@ test("E2E shards use the hosted runner and configured Node version", () => {
   );
 });
 
+test("Docker Hub login is optional, fork-safe, and precedes image pulls", () => {
+  const workflow = parse(readFileSync(".github/workflows/ci.yml", "utf8"));
+  const affected = {
+    "repository-checks":
+      "Verify Docker frontend build needs no dotenv or runtime secrets",
+    backend: "Verify single-worker backend container launch contract",
+    "image-checks": "Set up Docker Buildx",
+  };
+  for (const [name, firstPull] of Object.entries(affected)) {
+    const steps = workflow.jobs[name].steps;
+    const loginIndex = steps.findIndex(
+      (step) => step.name === "Log in to Docker Hub",
+    );
+    const login = steps[loginIndex];
+    assert.ok(loginIndex >= 0, name);
+    assert.ok(
+      loginIndex < steps.findIndex((step) => step.name === firstPull),
+      name,
+    );
+    assert.equal(
+      login.uses,
+      "docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+    );
+    assert.equal(
+      login.env.DOCKERHUB_AVAILABLE,
+      "${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}",
+    );
+    assert.equal(
+      login.if,
+      "${{ env.DOCKERHUB_AVAILABLE == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}",
+    );
+    assert.deepEqual(login.with, {
+      username: "${{ secrets.DOCKERHUB_USERNAME }}",
+      password: "${{ secrets.DOCKERHUB_TOKEN }}",
+    });
+  }
+  for (const [name, job] of Object.entries(workflow.jobs)) {
+    if (!(name in affected)) {
+      assert.ok(
+        !job.steps.some((step) => step.name === "Log in to Docker Hub"),
+        name,
+      );
+    }
+  }
+});
+
 test("workspace check accepts source-storage prose and rejects shell sourcing", () => {
   const root = mkdtempSync(join(tmpdir(), "asterism-workspace-check-"));
   const files = [
