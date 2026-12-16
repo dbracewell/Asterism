@@ -281,6 +281,7 @@ jobs:
         run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Log in to Docker Hub
+        id: dockerhub_login
         if: ${{ env.DOCKERHUB_AVAILABLE == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         env:
           DOCKERHUB_AVAILABLE: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
@@ -311,6 +312,10 @@ jobs:
           # Only main writes the cache (exporting it takes about 3 minutes);
           # pull requests build from main's.
           cache-to: ${{ github.event_name == 'push' && 'type=gha,scope=asterism-image,mode=max' || '' }}
+
+      - name: Log out of Docker Hub
+        if: ${{ always() && steps.dockerhub_login.outcome == 'success' }}
+        run: docker logout
 
       - name: Start the image and check its size
         run: pnpm check:image --image asterism:ci

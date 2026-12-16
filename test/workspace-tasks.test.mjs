@@ -83,6 +83,29 @@ test("Docker Hub login is optional, fork-safe, and precedes image pulls", () => 
       );
     }
   }
+  const imageSteps = workflow.jobs["image-checks"].steps;
+  const buildIndex = imageSteps.findIndex(
+    (step) => step.name === "Build the CPU image",
+  );
+  const logoutIndex = imageSteps.findIndex(
+    (step) => step.name === "Log out of Docker Hub",
+  );
+  assert.equal(
+    imageSteps.find((step) => step.name === "Log in to Docker Hub").id,
+    "dockerhub_login",
+  );
+  assert.ok(logoutIndex > buildIndex);
+  assert.ok(
+    logoutIndex <
+      imageSteps.findIndex(
+        (step) => step.name === "Start the image and check its size",
+      ),
+  );
+  assert.equal(
+    imageSteps[logoutIndex].if,
+    "${{ always() && steps.dockerhub_login.outcome == 'success' }}",
+  );
+  assert.equal(imageSteps[logoutIndex].run, "docker logout");
 });
 
 test("workspace check accepts source-storage prose and rejects shell sourcing", () => {
