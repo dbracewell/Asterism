@@ -135,6 +135,20 @@ its previous run.
 
 ### Container checks
 
+The repository, backend and image CI jobs optionally authenticate their Docker
+Hub pulls. To enable this, create a Docker Hub personal access token with
+read-only permissions, then add `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` as
+separate repository secrets under GitHub Settings → Secrets and variables →
+Actions. Never commit the token or use an account password. If either secret
+is absent, the jobs pull anonymously. Fork pull requests always pull
+anonymously and may encounter Docker Hub rate limits.
+
+Same-repository pull requests can use these secrets: only give branch write
+access to contributors trusted to run code with access to them. Keep GitHub's
+fork pull request secret restrictions enabled: a fork can change its workflow
+and remove its own login guard. Rotate or revoke the token if it may have been
+exposed.
+
 CI's **Build and check the image** job (`image-checks`, US-91.2) builds the full
 CPU image on every push and pull request, with the build cache kept in GitHub
 Actions, and runs the first four checks below against it. A change that breaks
