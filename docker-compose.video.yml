@@ -1,0 +1,50 @@
+# Optional explainer videos (Vector Video). Use together with the main file:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.video.yml up -d
+#
+# This adds a separate renderer container and points Asterism at it. Set
+# VECTOR_VIDEO_TOKEN in .env first (openssl rand -base64 32); Compose refuses to
+# start without it. Then an administrator turns on the generate_explainer_video
+# tool in Admin settings → Tools, and each user adds it to their main agent.
+# Without this file the tool reports that video generation is not set up.
+services:
+  asterism:
+    environment:
+      VECTOR_VIDEO_URL: http://vector-video:8080
+      VECTOR_VIDEO_TOKEN: ${VECTOR_VIDEO_TOKEN:?Set VECTOR_VIDEO_TOKEN in .env (openssl rand -base64 32)}
+      VECTOR_VIDEO_TIMEOUT_S: ${VECTOR_VIDEO_TIMEOUT_S:-600}
+    depends_on:
+      vector-video:
+        condition: service_healthy
+
+  vector-video:
+    build:
+      context: services/vector-video
+    image: asterism-vector-video:local
+    environment:
+      VV_TOKEN: ${VECTOR_VIDEO_TOKEN:?Set VECTOR_VIDEO_TOKEN in .env (openssl rand -base64 32)}
+      VV_TIMEOUT_S: ${VECTOR_VIDEO_TIMEOUT_S:-600}
+    # Only the Asterism container reaches it; no host port is published.
+    expose:
+      - "8080"
+    # Reaps the ffmpeg and speech processes a stopped render leaves behind.
+    init: true
+    read_only: true
+    tmpfs:
+      # Each render's frames, speech and video, removed after the reply.
+      - /tmp:size=2g,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    # One render at a time uses about 1.5 GB and up to 4 cores; the caps keep
+    # it from starving Asterism on the same host. Raise them on a larger machine.
+    mem_limit: 3g
+    cpus: 4
+    volumes:
+      - video-models:/models
+    restart: unless-stopped
+
+volumes:
+  video-models:

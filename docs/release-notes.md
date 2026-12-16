@@ -22,8 +22,30 @@ Unreleased into its version and date.
 
 ## Unreleased
 
+### Configuration
+
+- New optional `docker-compose.video.yml` adds a Vector Video renderer
+  container for the `generate_explainer_video` tool. Its settings are
+  `VECTOR_VIDEO_URL`, `VECTOR_VIDEO_TOKEN` (required with the file) and
+  `VECTOR_VIDEO_TIMEOUT_S`. See
+  [Explainer videos](deployment.md#explainer-videos-optional). Without the
+  file nothing changes.
+
+### Behavior
+
+- New built-in tool `generate_explainer_video` turns an answer into a short
+  narrated video with slides and simple animated pictures. An administrator
+  enables it like any other tool; without the renderer it replies that videos
+  aren't set up.
+- The chat shows embedded `.mp4` and `.webm` files as a player that loads the
+  video when the user presses Play, with Download and Open in Files. A plain
+  link to a video opens the same player.
+
 ### Image
 
+- The runtime upgrades glibc and shadow packages for CVE-2026-136270 and
+  CVE-2026-150246 until the Python base image carries the fixes. Its Chromium
+  dependencies also pick up the Debian fix for CVE-2026-143951.
 - The backend uses filelock 4.3.2 (was 4.2.10), which fixes lock files on
   shared or planted directories that could let two holders overlap or touch
   files they don't own.
