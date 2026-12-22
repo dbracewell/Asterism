@@ -146,3 +146,18 @@ it("greets returning users without setup steps", async () => {
   await userEvent.tab();
   expect(screen.getByLabelText("Email")).toHaveFocus();
 });
+it("tells visitors from a class join link how to get an account", () => {
+  render(<AuthForm view="login" referer="/classes?join=ABC123" />);
+  expect(
+    screen.getByText("No account? Ask your educator for an invite link."),
+  ).toBeVisible();
+});
+it.each([
+  ["a normal sign-in", "login", undefined],
+  ["the classes page without a code", "login", "/classes"],
+  ["another page", "login", "/chat/abc?join=ABC123"],
+  ["first-run setup", "install", "/classes?join=ABC123"],
+] as const)("hides the invite link note for %s", (_name, view, referer) => {
+  render(<AuthForm view={view} referer={referer} />);
+  expect(screen.queryByText(/No account\?/)).not.toBeInTheDocument();
+});
