@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Field,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -55,6 +56,9 @@ export function AuthForm({
     errorRef.current?.scrollIntoView({ block: "start" });
   };
   const safeRedirect = sanitizeRedirectPath(referer);
+  // A class join link only works with an account, and there is no open sign-up.
+  const fromJoinLink =
+    view === "login" && safeRedirect.startsWith("/classes?join=");
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -196,6 +200,11 @@ export function AuthForm({
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {view === "login" ? "Sign in" : "Sign up"}
             </Button>
+            {fromJoinLink && (
+              <FieldDescription className="text-center">
+                No account? Ask your educator for an invite link.
+              </FieldDescription>
+            )}
           </Field>
         </FieldGroup>
       </form>
