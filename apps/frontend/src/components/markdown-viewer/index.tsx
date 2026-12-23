@@ -13,6 +13,7 @@ import { CodeBlock } from "./code-block";
 import { isClosedFence } from "./diagram";
 import { DiagramBlock } from "./diagram-block";
 import { diagramTheme } from "./diagram-theme";
+import { dollarMath } from "./math-delimiters";
 import { syntaxTheme } from "./syntax-theme";
 import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
@@ -60,6 +61,8 @@ const MarkdownViewer = ({
       ),
     [globalTheme.currentTheme, palette, globalTheme.currentThemeType],
   );
+  // Positions in the parsed tree point into this text, not into `content`.
+  const source = useMemo(() => dollarMath(content), [content]);
   return (
     <div
       className={cn(
@@ -192,7 +195,7 @@ const MarkdownViewer = ({
                 closed={
                   !!span &&
                   isClosedFence(
-                    content.slice(span.start.offset, span.end.offset),
+                    source.slice(span.start.offset, span.end.offset),
                   )
                 }
                 theme={diagram}
@@ -214,7 +217,7 @@ const MarkdownViewer = ({
           },
         }}
       >
-        {content}
+        {source}
       </ReactMarkdown>
     </div>
   );

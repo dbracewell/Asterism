@@ -96,6 +96,11 @@ reparsed into an element tree. KaTeX uses `output: "html"`, `trust: false`,
 `strict: "error"`, `throwOnError: false`, `maxSize: 20` and `maxExpand: 1000`.
 These settings cover inline math, display math and math fences.
 
+`remark-math` reads only dollar signs, but models often write `\( ... \)` and
+`\[ ... \]`. `math-delimiters.ts` rewrites those as `$$` math before parsing and
+leaves fenced code and inline code alone. The result goes through the same KaTeX
+settings.
+
 Untrusted input cannot enable HTML/style/ID/class extensions, hyperlinks or
 `includegraphics` through math. Invalid and over-expanding expressions render an
 inert error representation rather than throwing through the application. Standard
