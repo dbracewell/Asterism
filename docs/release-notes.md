@@ -22,6 +22,11 @@ Unreleased into its version and date.
 
 ## Unreleased
 
+### Image
+
+- Updated the math HTML parser's parse5 dependency from 7.3.0 to 8.1.1,
+  fixing CVE-2026-133245.
+
 ## 0.7.3 (2026-12-16)
 
 ### Configuration
