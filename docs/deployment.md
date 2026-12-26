@@ -109,14 +109,14 @@ answering questions.
 To write `.env` by hand instead, copy `.env.example` and set the values below, one
 `openssl rand -base64 32` value for each secret:
 
-| Setting              | Value                                                                                                                                                                        |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ASTERISM_VERSION`   | The release to run, e.g. `0.2.0`. Compose runs `ghcr.io/dbracewell/asterism:<version>` and refuses to start without it.                                                      |
-| `PUBLIC_URL`         | The browser-facing origin, e.g. `https://asterism.example.edu`, no trailing slash. It is also the JWT issuer and the cookie origin.                                          |
-| `BETTER_AUTH_SECRET` | Random. Encrypts the auth signing keys. **Never change it**: every session and the signing keys depend on it.                                                                |
-| `SYSTEM_KEY`         | Random. Signs internal requests and encrypts stored provider keys. **Never change it**: backups refuse to restore with a different one.                                      |
-| `ADMIN_PASSPHRASE`   | Random. Used once, to create the first administrator.                                                                                                                        |
-| `TRUSTED_PROXIES`    | The TLS proxy's address or network, e.g. `172.18.0.0/16`. Without it, every request seems to come from the proxy, and the per-address rate limits apply to everyone at once. |
+| Setting              | Value                                                                                                                                                                                                       |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ASTERISM_VERSION`   | The release to run, e.g. `0.2.0`. Compose runs `ghcr.io/dbracewell/asterism:<version>` and refuses to start without it.                                                                                     |
+| `PUBLIC_URL`         | The browser-facing origin, e.g. `https://asterism.example.edu`, no trailing slash. It is also the JWT issuer and the cookie origin.                                                                         |
+| `BETTER_AUTH_SECRET` | Random. Encrypts the auth signing keys. **Never change it**: every session and the signing keys depend on it.                                                                                               |
+| `SYSTEM_KEY`         | Random. Signs internal requests and encrypts stored provider keys. **Never change it**: backups refuse to restore with a different one.                                                                     |
+| `ADMIN_PASSPHRASE`   | Random. Used once, to create the first administrator.                                                                                                                                                       |
+| `TRUSTED_PROXIES`    | The TLS proxy's address or network, e.g. `172.18.0.0/16`. Without it, every request seems to come from the proxy, and the per-address rate limits apply to everyone at once, including the sign-up timeout. |
 
 All settings, with defaults: the [configuration reference](#configuration-reference)
 and `.env.example`. The file has a [strict syntax](#env-file-syntax). The values are validated before anything starts, and a bad value
@@ -470,8 +470,9 @@ are listed under [security defaults](#security-defaults).
    Admin Settings → Status shows the last backup. Keep `SYSTEM_KEY` and
    `BETTER_AUTH_SECRET` apart from the backups.
 
-People join through class invite links, which educators (and administrators,
-who can run classes too) create for a class. The
+People join with an invite code, which an administrator creates in Admin
+Settings → Users for a student or an educator, or through a class invite link,
+which an educator creates for a class. The
 [first-time setup guide](guide/08-for-administrators/first-time-setup.md) shows
 each step.
 

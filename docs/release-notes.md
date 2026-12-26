@@ -22,10 +22,25 @@ Unreleased into its version and date.
 
 ## Unreleased
 
+### Data
+
+- A migration adds an empty `account_invites` table for the new invite codes.
+  Existing data is unchanged.
+
 ### Image
 
 - Updated the math HTML parser's parse5 dependency from 7.3.0 to 8.1.1,
   fixing CVE-2026-133245.
+
+### Behavior
+
+- Administrators can invite a student or an educator directly: **Admin
+  Settings** › **Users** › **Invite someone** creates a code that makes one
+  account, works once and expires after 14 days. New people enter it on the new
+  `/sign-up` page, linked from sign-in. Class invite links are unchanged.
+- After 10 failed sign-ups with a code from one network address in 15 minutes,
+  codes from that address are refused for 15 minutes. If you run a TLS proxy,
+  check that `TRUSTED_PROXIES` is set, or everyone shares one count.
 
 ## 0.7.3 (2026-12-16)
 

@@ -2,7 +2,7 @@
 
 # API map
 
-The backend serves 285 routes. Each domain page lists its own, with the frontend code that calls each one, and each frontend feature page lists the operations it calls. The frontend reaches them through the Hey API client generated from the OpenAPI schema into [`lib/client/`](../../../apps/frontend/src/lib/client), mostly as TanStack Query `…Options` and `…Mutation` helpers.
+The backend serves 290 routes. Each domain page lists its own, with the frontend code that calls each one, and each frontend feature page lists the operations it calls. The frontend reaches them through the Hey API client generated from the OpenAPI schema into [`lib/client/`](../../../apps/frontend/src/lib/client), mostly as TanStack Query `…Options` and `…Mutation` helpers.
 
 **Access** comes from each route's dependencies: *signed in* needs a user token (`get_current_user`), *admin* needs the admin role (`get_current_admin`), and *own check* means the route checks access itself, for example with the system key, a token in the query string, or not at all for health checks. A caller is a frontend feature or top-level folder whose code names the operation's client function or query helper.
 
@@ -10,6 +10,7 @@ The backend serves 285 routes. Each domain page lists its own, with the frontend
 
 | Domain | Routes | Signed in | Admin | Own check |
 | --- | --- | --- | --- | --- |
+| [account_invites](backend/account_invites.md) | 5 | 0 | 3 | 2 |
 | [agent](backend/agent.md) | 5 | 5 | 0 | 0 |
 | [availability](backend/availability.md) | 1 | 1 | 0 | 0 |
 | [canvas](backend/canvas.md) | 11 | 9 | 2 | 0 |
@@ -45,6 +46,8 @@ These operations are not called through the generated client, so no frontend cod
 
 | Method | Path | Operation | How | Reason |
 | --- | --- | --- | --- | --- |
+| POST | `/account-invites/check` | `accountInviteCheck` | server fetch | Signing up with an administrator's invite code checks it on the frontend server, with the system key, before creating an account. ([`invites.ts`](../../../apps/frontend/src/features/auth/server/invites.ts)) |
+| POST | `/account-invites/redeem` | `accountInviteRedeem` | server fetch | Signing up with an invite code redeems it on the frontend server, with the system key. ([`invites.ts`](../../../apps/frontend/src/features/auth/server/invites.ts)) |
 | GET | `/chatgpt/callback` | `callback_chatgpt_callback_get` | OAuth redirect | The ChatGPT sign-in sends the browser back to this URL after the person approves the connection. |
 | POST | `/class-invites/check` | `classInviteCheck` | server fetch | The invite page checks a class invite on the frontend server, with the system key, before anyone is signed in. ([`invites.ts`](../../../apps/frontend/src/features/auth/server/invites.ts)) |
 | POST | `/class-invites/redeem` | `classInviteRedeem` | server fetch | Signing up with a class invite redeems it on the frontend server, with the system key. ([`invites.ts`](../../../apps/frontend/src/features/auth/server/invites.ts)) |

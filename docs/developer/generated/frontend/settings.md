@@ -47,6 +47,7 @@ Tests are left out.
 
 ### `ui/`
 
+- [`ui/admin-settings/account-invites.tsx`](../../../../apps/frontend/src/features/settings/ui/admin-settings/account-invites.tsx)
 - [`ui/admin-settings/admin-pane-state.tsx`](../../../../apps/frontend/src/features/settings/ui/admin-settings/admin-pane-state.tsx)
 - [`ui/admin-settings/boolean-admin-policy-settings.tsx`](../../../../apps/frontend/src/features/settings/ui/admin-settings/boolean-admin-policy-settings.tsx)
 - [`ui/admin-settings/canvas-policy-settings.tsx`](../../../../apps/frontend/src/features/settings/ui/admin-settings/canvas-policy-settings.tsx)
@@ -94,10 +95,13 @@ Tests are left out.
 
 ## API calls
 
-The 94 backend operations this feature calls through the generated client.
+The 97 backend operations this feature calls through the generated client.
 
 | Method | Path | Operation | Access | Domain |
 | --- | --- | --- | --- | --- |
+| GET | `/account-invites` | `accountInviteGetMany` | admin | [account_invites](../backend/account_invites.md) |
+| POST | `/account-invites` | `accountInviteCreate` | admin | [account_invites](../backend/account_invites.md) |
+| DELETE | `/account-invites/{invite_id}` | `accountInviteRevoke` | admin | [account_invites](../backend/account_invites.md) |
 | GET | `/agents/sub-agents` | `subAgentsList` | signed in | [agent](../backend/agent.md) |
 | POST | `/agents/sub-agents` | `subAgentCreate` | signed in | [agent](../backend/agent.md) |
 | DELETE | `/agents/sub-agents/{agent_id}` | `subAgentDelete` | signed in | [agent](../backend/agent.md) |

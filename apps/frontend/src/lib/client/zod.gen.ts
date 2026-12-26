@@ -32,6 +32,61 @@ export const zAboutYouUpdate = z.object({
 });
 
 /**
+ * AccountInvite
+ *
+ * An administrator's view of an invite, without its code.
+ */
+export const zAccountInvite = z.object({
+  id: z.uuid(),
+  label: z.string(),
+  group: z.enum(["student", "educator"]),
+  status: z.enum(["unused", "used", "expired", "revoked", "inactive"]),
+  expires_at: z.int(),
+  created_at: z.int(),
+  redeemed_at: z.int().nullable(),
+  redeemed_name: z.string().nullable(),
+});
+
+/**
+ * AccountInviteCheckRequest
+ *
+ * Server-to-server: sign-up asks whether a code can be used before creating an account.
+ */
+export const zAccountInviteCheckRequest = z.object({
+  code: z.string().min(1).max(64),
+});
+
+/**
+ * AccountInviteCreate
+ */
+export const zAccountInviteCreate = z.object({
+  label: z.string().min(1).max(80),
+  group: z.enum(["student", "educator"]),
+});
+
+/**
+ * AccountInvitePage
+ */
+export const zAccountInvitePage = z.object({
+  items: z.array(zAccountInvite),
+  total: z.int(),
+  page: z.int(),
+  page_size: z.int(),
+});
+
+/**
+ * AccountInviteRedeemRequest
+ *
+ * Server-to-server: provision a just-created account through an invite.
+ */
+export const zAccountInviteRedeemRequest = z.object({
+  code: z.string().min(1).max(64),
+  user_id: z.string().min(1).max(255),
+  display_name: z.string().min(1).max(255),
+  email: z.string().min(1).max(320),
+});
+
+/**
  * ActiveSkill
  */
 export const zActiveSkill = z.object({
@@ -841,6 +896,19 @@ export const zCreateUserRequest = z.object({
   name: z.string().min(1).max(255).nullish(),
   email: z.string().min(1).max(320).nullish(),
   system_key: z.null().optional(),
+});
+
+/**
+ * CreatedAccountInvite
+ *
+ * Returned once, at creation. The code is not stored and can't be shown again.
+ */
+export const zCreatedAccountInvite = z.object({
+  id: z.uuid(),
+  label: z.string(),
+  group: z.enum(["student", "educator"]),
+  code: z.string(),
+  expires_at: z.int(),
 });
 
 /**
@@ -5641,6 +5709,29 @@ export const zVerifyRequest = z.object({
 });
 
 /**
+ * AccountInviteCheckRequest
+ *
+ * Server-to-server: sign-up asks whether a code can be used before creating an account.
+ */
+export const zAccountInviteCheckRequestWritable = z.object({
+  code: z.string().min(1).max(64),
+  system_key: z.string(),
+});
+
+/**
+ * AccountInviteRedeemRequest
+ *
+ * Server-to-server: provision a just-created account through an invite.
+ */
+export const zAccountInviteRedeemRequestWritable = z.object({
+  code: z.string().min(1).max(64),
+  user_id: z.string().min(1).max(255),
+  display_name: z.string().min(1).max(255),
+  email: z.string().min(1).max(320),
+  system_key: z.string(),
+});
+
+/**
  * CreateUserRequest
  *
  * Request model for creating a new user.
@@ -6691,6 +6782,46 @@ export const zClassInviteRedeemBody = zInviteRedeemRequestWritable;
  * Successful Response
  */
 export const zClassInviteRedeemResponse = zInvitePreview;
+
+export const zAccountInviteGetManyQuery = z.object({
+  page: z.int().gte(1).optional().default(1),
+  page_size: z.int().gte(1).lte(100).optional().default(20),
+});
+
+/**
+ * Successful Response
+ */
+export const zAccountInviteGetManyResponse = zAccountInvitePage;
+
+export const zAccountInviteCreateBody = zAccountInviteCreate;
+
+/**
+ * Successful Response
+ */
+export const zAccountInviteCreateResponse = zCreatedAccountInvite;
+
+export const zAccountInviteRevokePath = z.object({
+  invite_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zAccountInviteRevokeResponse = z.void();
+
+export const zAccountInviteCheckBody = zAccountInviteCheckRequestWritable;
+
+/**
+ * Successful Response
+ */
+export const zAccountInviteCheckResponse = z.void();
+
+export const zAccountInviteRedeemBody = zAccountInviteRedeemRequestWritable;
+
+/**
+ * Successful Response
+ */
+export const zAccountInviteRedeemResponse = z.void();
 
 export const zClassCourseGetPath = z.object({
   class_id: z.uuid(),

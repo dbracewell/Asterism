@@ -22,7 +22,7 @@ Each product feature, with the architecture guides that explain it, the decision
 | [Long term memory](#long-term-memory) | [memory](backend/memory.md) | [memory](frontend/memory.md) | [context-isolation](../../architecture/context-isolation.md) |
 | [Classes and courses](#classes-and-courses) | [classes](backend/classes.md), [courses](backend/courses.md) | [classes](frontend/classes.md) | [classes-and-courses](../../architecture/classes-and-courses.md) |
 | [Team packs](#team-packs) | [packs](backend/packs.md) | — | [team-packs](../../architecture/team-packs.md) |
-| [Accounts and groups](#accounts-and-groups) | [user](backend/user.md), [groups](backend/groups.md) | [auth](frontend/auth.md) | [auth-and-security](../../architecture/auth-and-security.md) |
+| [Accounts and groups](#accounts-and-groups) | [user](backend/user.md), [groups](backend/groups.md), [account_invites](backend/account_invites.md) | [auth](frontend/auth.md) | [auth-and-security](../../architecture/auth-and-security.md) |
 | [Settings and availability](#settings-and-availability) | [settings](backend/settings.md), [availability](backend/availability.md) | [settings](frontend/settings.md), [availability](frontend/availability.md) | [operations](../../architecture/operations.md) |
 | [Guided setup](#guided-setup) | [setup](backend/setup.md) | [setup](frontend/setup.md) | [operations](../../architecture/operations.md) |
 | [Settings export and import](#settings-export-and-import) | [settings_transfer](backend/settings_transfer.md) | — | [operations](../../architecture/operations.md) |
@@ -370,11 +370,11 @@ Shareable, inert pack files of sub-agents, skills, templates and rubrics: export
 
 ### Accounts and groups
 
-Sign-in with Better Auth and JWTs, the backend's copy of each user, About you, groups, and account suspension and deletion.
+Sign-in with Better Auth and JWTs, the backend's copy of each user, About you, groups, invite codes for new people, and account suspension and deletion.
 
 **Architecture guides:** [auth-and-security](../../architecture/auth-and-security.md).
 
-**Backend domains:** [user](backend/user.md), [groups](backend/groups.md). **Frontend features:** [auth](frontend/auth.md).
+**Backend domains:** [user](backend/user.md), [groups](backend/groups.md), [account_invites](backend/account_invites.md). **Frontend features:** [auth](frontend/auth.md).
 
 **Decisions:**
 
@@ -383,6 +383,7 @@ Sign-in with Better Auth and JWTs, the backend's copy of each user, About you, g
 - [ADR-0066](../../adr/0066-about-you.md): ADR-0066 — About you replaces personas
 - [ADR-0070](../../adr/0070-account-lifecycle.md): suspension, reset links, deletion
 - [ADR-0071](../../adr/0071-edge-hardening.md): CSP, one upload limit, rate limits
+- [ADR-0087](../../adr/0087-account-invite-codes.md): ADR-0087 — Account invite codes
 
 **Read first:**
 

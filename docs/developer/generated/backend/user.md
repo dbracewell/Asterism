@@ -21,6 +21,7 @@ flowchart LR
   d_user --> d_groups[groups]
   d_user --> d_knowledge[knowledge]
   d_user --> d_memory[memory]
+  d_account_invites[account_invites] --> d_user
   d_agent[agent] --> d_user
   d_availability[availability] --> d_user
   d_canvas[canvas] --> d_user
@@ -64,6 +65,7 @@ flowchart LR
 
 **Used by:**
 
+- [account_invites](account_invites.md)
 - [agent](agent.md)
 - [availability](availability.md)
 - [canvas](canvas.md)

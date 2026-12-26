@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createRateLimiter } from "@/lib/rate-limit";
+import { createFailureLimiter, createRateLimiter } from "@/lib/rate-limit";
 
 const WINDOW_MS = 15 * 60_000;
 
@@ -24,7 +24,16 @@ export const inviteTokenLimiter = createRateLimiter({
   windowMs: WINDOW_MS,
 });
 
+// Failed sign-ups with an account invite code from one address (ADR-0087). Only
+// failures count, so people joining normally from one school don't trip it.
+export const inviteCodeFailures = createFailureLimiter({
+  max: 10,
+  windowMs: WINDOW_MS,
+  blockMs: WINDOW_MS,
+});
+
 export function clearSignupLimits() {
+  inviteCodeFailures.clear();
   installLimiter.clear();
   inviteAddressLimiter.clear();
   inviteTokenLimiter.clear();

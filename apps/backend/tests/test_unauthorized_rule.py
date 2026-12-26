@@ -26,7 +26,7 @@ ALLOWED = {
     ("domains/user/lifecycle.py", "assert_active"),  # suspended account
     ("domains/user/service.py", "ensure_user"),  # deleted account
     ("domains/user/router.py", "create_user"),  # no token and no system key
-    ("domains/classes/invites.py", "require_system_key"),  # server-to-server key
+    ("core/invites.py", "require_system_key"),  # server-to-server key
     ("domains/data_export/service.py", "archive_for_ticket"),  # signed download link
 }
 

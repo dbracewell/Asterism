@@ -28,6 +28,7 @@ import {
   useTimeZone,
 } from "@/features/auth/components/user-context";
 import { userDeletionRequestDismissMutation } from "@/lib/client/@tanstack/react-query.gen";
+import { AccountInvites } from "./account-invites";
 import { UserAccountActions } from "./user-account-actions";
 import { formatPlural } from "@/lib/formatters";
 import { formatDate, fromSeconds } from "@/lib/relative-time";
@@ -146,7 +147,8 @@ function Row({
 
 /**
  * Who has an account (US-64.3), which group they are in (US-70.3), and
- * suspension, reset links, deletion and deletion requests (US-86.2).
+ * suspension, reset links, deletion and deletion requests (US-86.2), and
+ * invite codes for new people (US-143.1).
  */
 export function UsersSettings() {
   const selfId = useContext(UserContext).user?.id;
@@ -164,6 +166,8 @@ export function UsersSettings() {
   });
   return (
     <div className="grid max-w-2xl gap-3">
+      <AccountInvites />
+      <h3 className="mt-3 text-lg font-medium">Accounts</h3>
       <p className="text-sm">
         Everyone with an account and their group. Names and emails come from
         sign-in and update the next time each person uses Asterism. The admin

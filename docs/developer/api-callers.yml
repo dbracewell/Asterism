@@ -20,6 +20,20 @@ operations:
       The ChatGPT sign-in sends the browser back to this URL after the person
       approves the connection.
 
+  accountInviteCheck:
+    how: server fetch
+    reason: >-
+      Signing up with an administrator's invite code checks it on the frontend
+      server, with the system key, before creating an account.
+    file: apps/frontend/src/features/auth/server/invites.ts
+
+  accountInviteRedeem:
+    how: server fetch
+    reason: >-
+      Signing up with an invite code redeems it on the frontend server, with
+      the system key.
+    file: apps/frontend/src/features/auth/server/invites.ts
+
   classInviteCheck:
     how: server fetch
     reason: >-

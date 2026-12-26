@@ -48,6 +48,9 @@ cannot be used to probe classes.
 
 ### Student invites (US-60.2)
 
+Administrators can also invite students and educators without a class, using
+account invite codes ([ADR-0087](0087-account-invite-codes.md)).
+
 An invite creates an ordinary account and joins one class, once.
 
 - **Made by educators.** An approved educator creates up to 50 at a time for their

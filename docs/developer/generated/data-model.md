@@ -2,7 +2,7 @@
 
 # Data model
 
-The backend database has 60 tables, defined as SQLAlchemy models in each domain's `models.py` and registered in [`db/model_registry.py`](../../../apps/backend/asterism/db/model_registry.py). Schema changes ship as Alembic migrations in [`db/migrations/versions/`](../../../apps/backend/asterism/db/migrations/versions) ([ADR-0069](../../adr/0069-versioned-schema-migrations.md)). Each domain page draws its own tables as an ER diagram.
+The backend database has 61 tables, defined as SQLAlchemy models in each domain's `models.py` and registered in [`db/model_registry.py`](../../../apps/backend/asterism/db/model_registry.py). Schema changes ship as Alembic migrations in [`db/migrations/versions/`](../../../apps/backend/asterism/db/migrations/versions) ([ADR-0069](../../adr/0069-versioned-schema-migrations.md)). Each domain page draws its own tables as an ER diagram.
 
 Better Auth keeps its own tables (`user`, `session`, `account`, `verification`, and `jwks` for the JWT plugin) in a separate SQLite database that the frontend owns and migrates. The backend's `users` table holds a display copy of each identity ([ADR-0057](../../adr/0057-user-identity-copy.md)).
 
@@ -10,6 +10,7 @@ Better Auth keeps its own tables (`user`, `session`, `account`, `verification`, 
 
 | Domain | Tables |
 | --- | --- |
+| [account_invites](backend/account_invites.md) | `account_invites` |
 | [agent](backend/agent.md) | `agent_profiles`, `general_sub_agents`, `sub_agent_traces` |
 | [canvas](backend/canvas.md) | `canvas_items`, `canvas_versions` |
 | [chat](backend/chat.md) | `chat_compactions`, `chat_draft_files`, `chat_drafts`, `chat_executions`, `chat_files`, `chat_send_receipts`, `chats`, `messages` |
@@ -38,6 +39,7 @@ An arrow means a table in the domain at its tail has a foreign key to a table in
 
 ```mermaid
 flowchart LR
+  d_account_invites[account_invites] --> d_user[user]
   d_agent[agent] --> d_chat[chat]
   d_agent[agent] --> d_settings[settings]
   d_agent[agent] --> d_user[user]

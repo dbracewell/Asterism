@@ -10,6 +10,21 @@ import {
 } from "./client";
 import { client } from "./client.gen";
 import type {
+  AccountInviteCheckData,
+  AccountInviteCheckErrors,
+  AccountInviteCheckResponses,
+  AccountInviteCreateData,
+  AccountInviteCreateErrors,
+  AccountInviteCreateResponses,
+  AccountInviteGetManyData,
+  AccountInviteGetManyErrors,
+  AccountInviteGetManyResponses,
+  AccountInviteRedeemData,
+  AccountInviteRedeemErrors,
+  AccountInviteRedeemResponses,
+  AccountInviteRevokeData,
+  AccountInviteRevokeErrors,
+  AccountInviteRevokeResponses,
   AppCaptioningGetData,
   AppCaptioningGetErrors,
   AppCaptioningGetResponses,
@@ -3172,6 +3187,123 @@ export class ApiClient extends HeyApiClient {
       ThrowOnError
     >({
       url: "/class-invites/redeem",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    });
+  }
+
+  /**
+   * List Invites
+   */
+  public accountInviteGetMany<ThrowOnError extends boolean = false>(
+    options?: Options<AccountInviteGetManyData, ThrowOnError>,
+  ): RequestResult<
+    AccountInviteGetManyResponses,
+    AccountInviteGetManyErrors,
+    ThrowOnError
+  > {
+    return (options?.client ?? this.client).get<
+      AccountInviteGetManyResponses,
+      AccountInviteGetManyErrors,
+      ThrowOnError
+    >({
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/account-invites",
+      ...options,
+    });
+  }
+
+  /**
+   * Create Invite
+   *
+   * Create a single-use invite. Its code is shown only in this response.
+   */
+  public accountInviteCreate<ThrowOnError extends boolean = false>(
+    options: Options<AccountInviteCreateData, ThrowOnError>,
+  ): RequestResult<
+    AccountInviteCreateResponses,
+    AccountInviteCreateErrors,
+    ThrowOnError
+  > {
+    return (options.client ?? this.client).post<
+      AccountInviteCreateResponses,
+      AccountInviteCreateErrors,
+      ThrowOnError
+    >({
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/account-invites",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    });
+  }
+
+  /**
+   * Revoke Invite
+   */
+  public accountInviteRevoke<ThrowOnError extends boolean = false>(
+    options: Options<AccountInviteRevokeData, ThrowOnError>,
+  ): RequestResult<
+    AccountInviteRevokeResponses,
+    AccountInviteRevokeErrors,
+    ThrowOnError
+  > {
+    return (options.client ?? this.client).delete<
+      AccountInviteRevokeResponses,
+      AccountInviteRevokeErrors,
+      ThrowOnError
+    >({
+      security: [{ scheme: "bearer", type: "http" }],
+      url: "/account-invites/{invite_id}",
+      ...options,
+    });
+  }
+
+  /**
+   * Check Invite
+   */
+  public accountInviteCheck<ThrowOnError extends boolean = false>(
+    options: Options<AccountInviteCheckData, ThrowOnError>,
+  ): RequestResult<
+    AccountInviteCheckResponses,
+    AccountInviteCheckErrors,
+    ThrowOnError
+  > {
+    return (options.client ?? this.client).post<
+      AccountInviteCheckResponses,
+      AccountInviteCheckErrors,
+      ThrowOnError
+    >({
+      url: "/account-invites/check",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    });
+  }
+
+  /**
+   * Redeem Invite
+   */
+  public accountInviteRedeem<ThrowOnError extends boolean = false>(
+    options: Options<AccountInviteRedeemData, ThrowOnError>,
+  ): RequestResult<
+    AccountInviteRedeemResponses,
+    AccountInviteRedeemErrors,
+    ThrowOnError
+  > {
+    return (options.client ?? this.client).post<
+      AccountInviteRedeemResponses,
+      AccountInviteRedeemErrors,
+      ThrowOnError
+    >({
+      url: "/account-invites/redeem",
       ...options,
       headers: {
         "Content-Type": "application/json",

@@ -32,7 +32,7 @@ what your group can use.
 1. [What Asterism is](01-getting-started/what-is-asterism.md): what it can help
    you with, and what to keep in mind.
 2. [Signing in and out](01-getting-started/signing-in.md): creating your account
-   from an invite link, signing in, setting a new password and signing out.
+   from an invite link or code, signing in, setting a new password and signing out.
 3. [Finding your way around](01-getting-started/finding-your-way-around.md): the
    sidebar, your chats and projects, settings and help, on a computer and a phone.
 4. [Your first chat](01-getting-started/your-first-chat.md): asking a question,

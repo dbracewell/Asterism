@@ -49,6 +49,124 @@ export type AboutYouUpdate = {
 };
 
 /**
+ * AccountInvite
+ *
+ * An administrator's view of an invite, without its code.
+ */
+export type AccountInvite = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Label
+   */
+  label: string;
+  /**
+   * Group
+   */
+  group: "student" | "educator";
+  /**
+   * Status
+   *
+   * inactive: unused, but whoever made it is no longer an active administrator
+   */
+  status: "unused" | "used" | "expired" | "revoked" | "inactive";
+  /**
+   * Expires At
+   */
+  expires_at: number;
+  /**
+   * Created At
+   */
+  created_at: number;
+  /**
+   * Redeemed At
+   */
+  redeemed_at: number | null;
+  /**
+   * Redeemed Name
+   *
+   * The live name of who used it, or their signup name if the account is gone
+   */
+  redeemed_name: string | null;
+};
+
+/**
+ * AccountInviteCheckRequest
+ *
+ * Server-to-server: sign-up asks whether a code can be used before creating an account.
+ */
+export type AccountInviteCheckRequest = {
+  /**
+   * Code
+   */
+  code: string;
+};
+
+/**
+ * AccountInviteCreate
+ */
+export type AccountInviteCreate = {
+  /**
+   * Label
+   *
+   * Who the invite is for; a reminder, not a check on who uses it
+   */
+  label: string;
+  /**
+   * Group
+   */
+  group: "student" | "educator";
+};
+
+/**
+ * AccountInvitePage
+ */
+export type AccountInvitePage = {
+  /**
+   * Items
+   */
+  items: Array<AccountInvite>;
+  /**
+   * Total
+   */
+  total: number;
+  /**
+   * Page
+   */
+  page: number;
+  /**
+   * Page Size
+   */
+  page_size: number;
+};
+
+/**
+ * AccountInviteRedeemRequest
+ *
+ * Server-to-server: provision a just-created account through an invite.
+ */
+export type AccountInviteRedeemRequest = {
+  /**
+   * Code
+   */
+  code: string;
+  /**
+   * User Id
+   */
+  user_id: string;
+  /**
+   * Display Name
+   */
+  display_name: string;
+  /**
+   * Email
+   */
+  email: string;
+};
+
+/**
  * ActiveSkill
  */
 export type ActiveSkill = {
@@ -2291,6 +2409,34 @@ export type CreateUserRequest = {
    * Optional system key for user creation.
    */
   system_key?: null;
+};
+
+/**
+ * CreatedAccountInvite
+ *
+ * Returned once, at creation. The code is not stored and can't be shown again.
+ */
+export type CreatedAccountInvite = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Label
+   */
+  label: string;
+  /**
+   * Group
+   */
+  group: "student" | "educator";
+  /**
+   * Code
+   */
+  code: string;
+  /**
+   * Expires At
+   */
+  expires_at: number;
 };
 
 /**
@@ -11038,6 +11184,50 @@ export type VerifyRequest = {
 };
 
 /**
+ * AccountInviteCheckRequest
+ *
+ * Server-to-server: sign-up asks whether a code can be used before creating an account.
+ */
+export type AccountInviteCheckRequestWritable = {
+  /**
+   * Code
+   */
+  code: string;
+  /**
+   * System Key
+   */
+  system_key: string;
+};
+
+/**
+ * AccountInviteRedeemRequest
+ *
+ * Server-to-server: provision a just-created account through an invite.
+ */
+export type AccountInviteRedeemRequestWritable = {
+  /**
+   * Code
+   */
+  code: string;
+  /**
+   * User Id
+   */
+  user_id: string;
+  /**
+   * Display Name
+   */
+  display_name: string;
+  /**
+   * Email
+   */
+  email: string;
+  /**
+   * System Key
+   */
+  system_key: string;
+};
+
+/**
  * ApplicationSettings
  *
  * Aggregate of global application settings (admin view).
@@ -15453,6 +15643,235 @@ export type ClassInviteRedeemResponses = {
 
 export type ClassInviteRedeemResponse =
   ClassInviteRedeemResponses[keyof ClassInviteRedeemResponses];
+
+export type AccountInviteGetManyData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Page
+     */
+    page?: number;
+    /**
+     * Page Size
+     */
+    page_size?: number;
+  };
+  url: "/account-invites";
+};
+
+export type AccountInviteGetManyErrors = {
+  /**
+   * Bad Request
+   */
+  400: ErrorDetail;
+  /**
+   * Unauthorized
+   */
+  401: ErrorDetail;
+  /**
+   * Forbidden
+   */
+  403: ErrorDetail;
+  /**
+   * Not Found
+   */
+  404: ErrorDetail;
+  /**
+   * Validation Error
+   */
+  422: ErrorDetail;
+};
+
+export type AccountInviteGetManyError =
+  AccountInviteGetManyErrors[keyof AccountInviteGetManyErrors];
+
+export type AccountInviteGetManyResponses = {
+  /**
+   * Successful Response
+   */
+  200: AccountInvitePage;
+};
+
+export type AccountInviteGetManyResponse =
+  AccountInviteGetManyResponses[keyof AccountInviteGetManyResponses];
+
+export type AccountInviteCreateData = {
+  body: AccountInviteCreate;
+  path?: never;
+  query?: never;
+  url: "/account-invites";
+};
+
+export type AccountInviteCreateErrors = {
+  /**
+   * Bad Request
+   */
+  400: ErrorDetail;
+  /**
+   * Unauthorized
+   */
+  401: ErrorDetail;
+  /**
+   * Forbidden
+   */
+  403: ErrorDetail;
+  /**
+   * Not Found
+   */
+  404: ErrorDetail;
+  /**
+   * Validation Error
+   */
+  422: ErrorDetail;
+};
+
+export type AccountInviteCreateError =
+  AccountInviteCreateErrors[keyof AccountInviteCreateErrors];
+
+export type AccountInviteCreateResponses = {
+  /**
+   * Successful Response
+   */
+  201: CreatedAccountInvite;
+};
+
+export type AccountInviteCreateResponse =
+  AccountInviteCreateResponses[keyof AccountInviteCreateResponses];
+
+export type AccountInviteRevokeData = {
+  body?: never;
+  path: {
+    /**
+     * Invite Id
+     */
+    invite_id: string;
+  };
+  query?: never;
+  url: "/account-invites/{invite_id}";
+};
+
+export type AccountInviteRevokeErrors = {
+  /**
+   * Bad Request
+   */
+  400: ErrorDetail;
+  /**
+   * Unauthorized
+   */
+  401: ErrorDetail;
+  /**
+   * Forbidden
+   */
+  403: ErrorDetail;
+  /**
+   * Not Found
+   */
+  404: ErrorDetail;
+  /**
+   * Validation Error
+   */
+  422: ErrorDetail;
+};
+
+export type AccountInviteRevokeError =
+  AccountInviteRevokeErrors[keyof AccountInviteRevokeErrors];
+
+export type AccountInviteRevokeResponses = {
+  /**
+   * Successful Response
+   */
+  204: void;
+};
+
+export type AccountInviteRevokeResponse =
+  AccountInviteRevokeResponses[keyof AccountInviteRevokeResponses];
+
+export type AccountInviteCheckData = {
+  body: AccountInviteCheckRequestWritable;
+  path?: never;
+  query?: never;
+  url: "/account-invites/check";
+};
+
+export type AccountInviteCheckErrors = {
+  /**
+   * Bad Request
+   */
+  400: ErrorDetail;
+  /**
+   * Unauthorized
+   */
+  401: ErrorDetail;
+  /**
+   * Forbidden
+   */
+  403: ErrorDetail;
+  /**
+   * Not Found
+   */
+  404: ErrorDetail;
+  /**
+   * Validation Error
+   */
+  422: ErrorDetail;
+};
+
+export type AccountInviteCheckError =
+  AccountInviteCheckErrors[keyof AccountInviteCheckErrors];
+
+export type AccountInviteCheckResponses = {
+  /**
+   * Successful Response
+   */
+  204: void;
+};
+
+export type AccountInviteCheckResponse =
+  AccountInviteCheckResponses[keyof AccountInviteCheckResponses];
+
+export type AccountInviteRedeemData = {
+  body: AccountInviteRedeemRequestWritable;
+  path?: never;
+  query?: never;
+  url: "/account-invites/redeem";
+};
+
+export type AccountInviteRedeemErrors = {
+  /**
+   * Bad Request
+   */
+  400: ErrorDetail;
+  /**
+   * Unauthorized
+   */
+  401: ErrorDetail;
+  /**
+   * Forbidden
+   */
+  403: ErrorDetail;
+  /**
+   * Not Found
+   */
+  404: ErrorDetail;
+  /**
+   * Validation Error
+   */
+  422: ErrorDetail;
+};
+
+export type AccountInviteRedeemError =
+  AccountInviteRedeemErrors[keyof AccountInviteRedeemErrors];
+
+export type AccountInviteRedeemResponses = {
+  /**
+   * Successful Response
+   */
+  204: void;
+};
+
+export type AccountInviteRedeemResponse =
+  AccountInviteRedeemResponses[keyof AccountInviteRedeemResponses];
 
 export type ClassCourseGetData = {
   body?: never;
