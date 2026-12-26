@@ -10,6 +10,21 @@ import {
 import { client } from "../client.gen";
 import { ApiClient, type Options } from "../sdk.gen";
 import type {
+  AccountInviteCheckData,
+  AccountInviteCheckError,
+  AccountInviteCheckResponse,
+  AccountInviteCreateData,
+  AccountInviteCreateError,
+  AccountInviteCreateResponse,
+  AccountInviteGetManyData,
+  AccountInviteGetManyError,
+  AccountInviteGetManyResponse,
+  AccountInviteRedeemData,
+  AccountInviteRedeemError,
+  AccountInviteRedeemResponse,
+  AccountInviteRevokeData,
+  AccountInviteRevokeError,
+  AccountInviteRevokeResponse,
   AppCaptioningGetData,
   AppCaptioningGetError,
   AppCaptioningGetResponse,
@@ -4322,6 +4337,196 @@ export const classInviteRedeemMutation = (
   > = {
     mutationFn: async (fnOptions) => {
       const { data } = await ApiClient.__registry.get().classInviteRedeem({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const accountInviteGetManyQueryKey = (
+  options?: Options<AccountInviteGetManyData>,
+) => createQueryKey("accountInviteGetMany", options);
+
+/**
+ * List Invites
+ */
+export const accountInviteGetManyOptions = (
+  options?: Options<AccountInviteGetManyData>,
+) =>
+  queryOptions<
+    AccountInviteGetManyResponse,
+    AccountInviteGetManyError,
+    AccountInviteGetManyResponse,
+    ReturnType<typeof accountInviteGetManyQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await ApiClient.__registry.get().accountInviteGetMany({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: accountInviteGetManyQueryKey(options),
+  });
+
+export const accountInviteGetManyInfiniteQueryKey = (
+  options?: Options<AccountInviteGetManyData>,
+): QueryKey<Options<AccountInviteGetManyData>> =>
+  createQueryKey("accountInviteGetMany", options, true);
+
+/**
+ * List Invites
+ */
+export const accountInviteGetManyInfiniteOptions = (
+  options?: Options<AccountInviteGetManyData>,
+) => {
+  const opts = infiniteQueryOptions<
+    AccountInviteGetManyResponse,
+    AccountInviteGetManyError,
+    InfiniteData<AccountInviteGetManyResponse>,
+    QueryKey<Options<AccountInviteGetManyData>>,
+    | number
+    | Pick<
+        QueryKey<Options<AccountInviteGetManyData>>[0],
+        "body" | "headers" | "path" | "query"
+      >
+  >(
+    // @ts-ignore
+    {
+      queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<
+          QueryKey<Options<AccountInviteGetManyData>>[0],
+          "body" | "headers" | "path" | "query"
+        > =
+          typeof pageParam === "object"
+            ? pageParam
+            : {
+                query: {
+                  page: pageParam,
+                },
+              };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await ApiClient.__registry.get().accountInviteGetMany({
+          ...options,
+          ...params,
+          signal,
+          throwOnError: true,
+        });
+        return data;
+      },
+      queryKey: accountInviteGetManyInfiniteQueryKey(options),
+    },
+  );
+  return opts as Omit<typeof opts, "initialData">;
+};
+
+/**
+ * Create Invite
+ *
+ * Create a single-use invite. Its code is shown only in this response.
+ */
+export const accountInviteCreateMutation = (
+  options?: Partial<Options<AccountInviteCreateData>>,
+): UseMutationOptions<
+  AccountInviteCreateResponse,
+  AccountInviteCreateError,
+  Options<AccountInviteCreateData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    AccountInviteCreateResponse,
+    AccountInviteCreateError,
+    Options<AccountInviteCreateData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await ApiClient.__registry.get().accountInviteCreate({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+/**
+ * Revoke Invite
+ */
+export const accountInviteRevokeMutation = (
+  options?: Partial<Options<AccountInviteRevokeData>>,
+): UseMutationOptions<
+  AccountInviteRevokeResponse,
+  AccountInviteRevokeError,
+  Options<AccountInviteRevokeData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    AccountInviteRevokeResponse,
+    AccountInviteRevokeError,
+    Options<AccountInviteRevokeData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await ApiClient.__registry.get().accountInviteRevoke({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+/**
+ * Check Invite
+ */
+export const accountInviteCheckMutation = (
+  options?: Partial<Options<AccountInviteCheckData>>,
+): UseMutationOptions<
+  AccountInviteCheckResponse,
+  AccountInviteCheckError,
+  Options<AccountInviteCheckData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    AccountInviteCheckResponse,
+    AccountInviteCheckError,
+    Options<AccountInviteCheckData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await ApiClient.__registry.get().accountInviteCheck({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+/**
+ * Redeem Invite
+ */
+export const accountInviteRedeemMutation = (
+  options?: Partial<Options<AccountInviteRedeemData>>,
+): UseMutationOptions<
+  AccountInviteRedeemResponse,
+  AccountInviteRedeemError,
+  Options<AccountInviteRedeemData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    AccountInviteRedeemResponse,
+    AccountInviteRedeemError,
+    Options<AccountInviteRedeemData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await ApiClient.__registry.get().accountInviteRedeem({
         ...options,
         ...fnOptions,
         throwOnError: true,

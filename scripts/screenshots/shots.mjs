@@ -51,7 +51,7 @@ export const shots = [
   // --- Getting started -------------------------------------------------------------
   {
     name: "sign-in",
-    alt: "The Asterism sign-in page, with boxes for your email and password and a Sign in button",
+    alt: "The Asterism sign-in page, with boxes for your email and password, a Sign in button and a link to create an account with an invite code",
     as: "visitor",
     path: () => "/sign-in",
     ready: ["Where will your curiosity lead you today?"],
@@ -62,6 +62,13 @@ export const shots = [
     as: "visitor",
     path: (ids) => `/invite/${ids.invite}`,
     ready: ["You're invited to join", "Create account and join"],
+  },
+  {
+    name: "invite-code-sign-up",
+    alt: "The page for creating an account with an invite code, with boxes for the code, your name, email and a new password",
+    as: "visitor",
+    path: () => "/sign-up",
+    ready: ["Create your account with an invite code."],
   },
   {
     name: "reset-password",
@@ -1156,10 +1163,23 @@ export const shots = [
   // --- Administrators --------------------------------------------------------------
   {
     name: "admin-users",
-    alt: "Admin Settings, Users: the administrator, an educator and two students with their groups, a menu button for each account, and Leo Martins marked as having asked for deletion",
+    alt: "Admin Settings, Users: Invites with an Invite someone button, then the administrator, an educator and two students with their groups, a menu button for each account, and Leo Martins marked as having asked for deletion",
     as: "admin",
     path: () => "/settings?t=admin&setting=user-permissions",
     ready: ["Dana Okafor", "Maya Chen", "Asked for deletion"],
+  },
+  {
+    name: "admin-invite-code",
+    alt: "The Invite code for Noor Haddad window: a code in four groups of four, a note that it works once and when it expires, and Copy code and Done",
+    as: "admin",
+    path: () => "/settings?t=admin&setting=user-permissions",
+    ready: ["Invite someone"],
+    steps: async (page) => {
+      await page.getByRole("button", { name: "Invite someone" }).click();
+      await page.getByLabel("Who it's for").fill("Noor Haddad");
+      await page.getByRole("button", { name: "Create invite code" }).click();
+      await page.getByRole("button", { name: "Copy code" }).waitFor();
+    },
   },
   {
     name: "admin-account-menu",

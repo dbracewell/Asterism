@@ -17,6 +17,7 @@ from asterism.core.exceptions import CodedException
 from asterism.core.lifespan import lifespan
 from asterism.core.request_id import RequestIdMiddleware
 from asterism.core.schemas import ErrorDetail
+from asterism.domains.account_invites.router import account_invites_router
 from asterism.domains.agent.router import agents_router
 from asterism.domains.availability.router import availability_router
 from asterism.domains.canvas.router import canvas_router
@@ -173,6 +174,7 @@ app.include_router(settings_transfer_router)
 app.include_router(educator_access_router)
 app.include_router(classes_router)
 app.include_router(class_invites_router)
+app.include_router(account_invites_router)
 app.include_router(courses_router)
 app.include_router(study_router)
 app.include_router(study_proposal_router)

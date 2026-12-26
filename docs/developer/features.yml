@@ -229,10 +229,11 @@ features:
   - name: Accounts and groups
     summary: >-
       Sign-in with Better Auth and JWTs, the backend's copy of each user, About
-      you, groups, and account suspension and deletion.
+      you, groups, invite codes for new people, and account suspension and
+      deletion.
     guides: [auth-and-security]
-    adrs: ["0057", "0058", "0066", "0070", "0071"]
-    backend: [user, groups]
+    adrs: ["0057", "0058", "0066", "0070", "0071", "0087"]
+    backend: [user, groups, account_invites]
     frontend: [auth]
     entry_points:
       - apps/frontend/src/lib/auth-core.ts

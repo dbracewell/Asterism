@@ -523,3 +523,37 @@ async def test_study_drafts_upgrade_keeps_decks_and_quizzes(migration_db):
                 "VALUES (?, 'user-1', ?, 'No model', 'chat', '[]', 0, 0)",
                 (uuid.uuid4().hex, project),
             )
+
+
+@pytest.mark.asyncio
+async def test_account_invites_upgrade_keeps_users_and_allows_only_two_groups(migration_db):
+    """7c1e4f9a2d63 (US-143.1): users and class invites survive; the new table is empty and checks its group."""
+    await upgrade_to(migration_db, "9be2d4a01c7f")
+    class_id = uuid.uuid4().hex
+    with sqlite3.connect(migration_db) as connection:
+        connection.execute("INSERT INTO users (id, name, group_id) VALUES ('teach', 'Dr T', 'educator')")
+        connection.execute(
+            "INSERT INTO classes (id, educator_id, name, join_code, answer_reveal, created_at, updated_at) "
+            "VALUES (?, 'teach', 'Biology', 'JOIN1234', 1, 0, 0)",
+            (class_id,),
+        )
+        connection.execute(
+            "INSERT INTO class_invites (id, class_id, token_hash, label, expires_at, created_at, updated_at) "
+            "VALUES (?, ?, 'hash', 'Priya', 9, 0, 0)",
+            (uuid.uuid4().hex, class_id),
+        )
+
+    await upgrade_to(migration_db, "head")
+
+    insert = (
+        "INSERT INTO account_invites (id, code_hash, label, group_id, expires_at, created_at, updated_at) "
+        "VALUES (?, ?, 'Ann', ?, 9, 0, 0)"
+    )
+    with sqlite3.connect(migration_db) as connection:
+        assert connection.execute("SELECT name, group_id FROM users").fetchall() == [("Dr T", "educator")]
+        assert connection.execute("SELECT label FROM class_invites").fetchall() == [("Priya",)]
+        assert connection.execute("SELECT count(*) FROM account_invites").fetchone() == (0,)
+        for group in ("student", "educator"):
+            connection.execute(insert, (uuid.uuid4().hex, group, group))
+        with pytest.raises(sqlite3.IntegrityError):
+            connection.execute(insert, (uuid.uuid4().hex, "other", "admin"))

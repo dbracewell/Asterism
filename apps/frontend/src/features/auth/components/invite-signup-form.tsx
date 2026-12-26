@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -9,16 +9,18 @@ import {
   FieldDescription,
   FieldError,
   FieldGroup,
-  FieldLabel,
 } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import {
   AuthHeading,
   authCardClassName,
 } from "@/features/auth/components/setup-steps";
+import {
+  EMPTY_ACCOUNT,
+  SignupFields,
+} from "@/features/auth/components/signup-fields";
 import { signUpWithInvite } from "@/features/auth/server/actions";
+import { useFormError } from "@/features/auth/components/use-form-error";
 import { cn } from "@/lib/utils";
-import { PASSWORD_HINT } from "@/features/auth/schemas";
 
 type InviteSignupFormProps = {
   token: string;
@@ -31,27 +33,19 @@ export function InviteSignupForm({
   courseName,
   educatorName,
 }: InviteSignupFormProps) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [account, setAccount] = useState(EMPTY_ACCOUNT);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const errorRef = useRef<HTMLDivElement>(null);
-
-  const showError = (message: string) => {
-    setError(message);
-    // Focus after render, including when the same message repeats.
-    queueMicrotask(() => errorRef.current?.focus());
-  };
+  const { error, errorRef, showError, clearError } = useFormError();
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const { name, email, password } = account;
     if (!name.trim() || !email.trim() || !password.trim()) {
       showError("Name, email and password are required");
       return;
     }
     setLoading(true);
-    setError(null);
+    clearError();
     try {
       const result = await signUpWithInvite({
         token,
@@ -93,42 +87,12 @@ export function InviteSignupForm({
               {error}
             </FieldError>
           )}
-          <Field>
-            <FieldLabel htmlFor="invite-name">Your name</FieldLabel>
-            <Input
-              id="invite-name"
-              autoComplete="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              disabled={loading}
-            />
-            <FieldDescription>
-              Your educator sees this name. They can&apos;t see your chats.
-            </FieldDescription>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="invite-email">Email</FieldLabel>
-            <Input
-              id="invite-email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              disabled={loading}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="invite-password">Password</FieldLabel>
-            <Input
-              id="invite-password"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              disabled={loading}
-            />
-            <FieldDescription>{PASSWORD_HINT}</FieldDescription>
-          </Field>
+          <SignupFields
+            values={account}
+            onChange={setAccount}
+            disabled={loading}
+            nameHint="Your educator sees this name. They can't see your chats."
+          />
           <Field>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

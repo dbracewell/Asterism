@@ -17,6 +17,7 @@ flowchart LR
   d_groups --> d_settings[settings]
   d_groups --> d_tools[tools]
   d_groups --> d_user[user]
+  d_account_invites[account_invites] --> d_groups
   d_chatgpt[chatgpt] --> d_groups
   d_classes[classes] --> d_groups
   d_data_export[data_export] --> d_groups
@@ -40,6 +41,7 @@ flowchart LR
 
 **Used by:**
 
+- [account_invites](account_invites.md)
 - [chatgpt](chatgpt.md)
 - [classes](classes.md)
 - [data_export](data_export.md)

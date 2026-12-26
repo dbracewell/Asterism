@@ -15,6 +15,7 @@ DB_COMPOSITION_ROOTS = {
     # Alembic's environment compares migrations against the full model registry.
     "asterism.db.migrations.env": set(),
     "asterism.db.model_registry": {
+        "asterism.domains.account_invites.models",
         "asterism.domains.agent.models",
         "asterism.domains.canvas.models",
         "asterism.domains.image_generation.models",

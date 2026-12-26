@@ -217,3 +217,21 @@ Source: user request (2026-12-05). [EPIC-141](docs/epics/EPIC-141-PUBLIC-LAUNCH-
 ## Code of conduct (proposed 2026-12-05)
 
 Source: user request (2026-12-05). [EPIC-142](docs/epics/EPIC-142-CODE-OF-CONDUCT.md) (US-142.1) is complete and archived in the [2026-12-05 checklist](docs/archive/todo-completed-2026-12-05.md).
+
+## Admin invite codes (proposed 2026-12-25)
+
+Source: user request (2026-12-25). [EPIC-143](docs/epics/EPIC-143-ADMIN-INVITE-CODES.md). One story; acceptance criteria are in the epic.
+
+- [ ] US-143.1: Invite a student or educator with a single-use code
+  - [x] ADR-0087; update ADR-0053
+  - [x] `account_invites` table, migration and upgrade test
+  - [x] Admin create, list and withdraw routes; system-key check and redeem routes
+  - [x] Regenerate the API client
+  - [x] Failure-only sign-up timeout (10 failures in 15 minutes, then 15 minutes blocked)
+  - [x] Sign-up page and server action, sharing steps with class invites
+  - [x] Invite dialog and list in Admin Settings → Users
+  - [x] Backend, frontend and E2E tests
+  - [x] User guide, auth-and-security, `CLAUDE.md` group rule, generated docs
+  - [x] Release notes (Data, Behavior)
+  - [x] Quality gates
+  - [x] Full isolated E2E suite

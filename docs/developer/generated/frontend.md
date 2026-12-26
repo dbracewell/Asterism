@@ -24,6 +24,7 @@ Each product screen, with the features its page imports directly. 28 more pages 
 | `/reset-password` | [`(auth)/reset-password/page.tsx`](../../../apps/frontend/src/app/(auth)/reset-password/page.tsx) | [auth](frontend/auth.md) |
 | `/setup` | [`(auth)/setup/page.tsx`](../../../apps/frontend/src/app/(auth)/setup/page.tsx) | [auth](frontend/auth.md), [setup](frontend/setup.md) |
 | `/sign-in` | [`(auth)/sign-in/page.tsx`](../../../apps/frontend/src/app/(auth)/sign-in/page.tsx) | [auth](frontend/auth.md) |
+| `/sign-up` | [`(auth)/sign-up/page.tsx`](../../../apps/frontend/src/app/(auth)/sign-up/page.tsx) | [auth](frontend/auth.md) |
 | `/c/[chatId]/files/[fileId]` | [`(main)/c/[chatId]/files/[fileId]/page.tsx`](../../../apps/frontend/src/app/(main)/c/[chatId]/files/[fileId]/page.tsx) | [chat](frontend/chat.md) |
 | `/c/[chatId]` | [`(main)/c/[chatId]/page.tsx`](../../../apps/frontend/src/app/(main)/c/[chatId]/page.tsx) | [chat](frontend/chat.md) |
 | `/classes/[classId]` | [`(main)/classes/[classId]/page.tsx`](../../../apps/frontend/src/app/(main)/classes/[classId]/page.tsx) | [classes](frontend/classes.md) |

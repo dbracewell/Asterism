@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from asterism.common.log import get_logger
 from asterism.core.exceptions import BadDataException, ConflictException, NotFoundException
+from asterism.core.invites import CODE_ALPHABET, normalize_code
 from asterism.core.schemas import AuthedUser
 from asterism.db.mixins import get_unix_timestamp
 from asterism.db.queries import paginate_select
@@ -40,8 +41,7 @@ from .schemas import (
 
 logger = get_logger("Classes")
 
-# No 0/O or 1/I, because codes get read aloud and copied from a board.
-JOIN_CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
+JOIN_CODE_ALPHABET = CODE_ALPHABET
 JOIN_CODE_LENGTH = 10
 INVALID_CODE = "That class code isn't valid. Check it with your educator."
 NAME_TAKEN = "You already have a class with this name"
@@ -75,8 +75,7 @@ def new_join_code() -> str:
     return "".join(secrets.choice(JOIN_CODE_ALPHABET) for _ in range(JOIN_CODE_LENGTH))
 
 
-def normalize_join_code(code: str) -> str:
-    return "".join(character for character in code.upper() if character.isalnum())
+normalize_join_code = normalize_code
 
 
 async def _taught_views(rows: Sequence[ClassModel], session: AsyncSession) -> list[TaughtClass]:

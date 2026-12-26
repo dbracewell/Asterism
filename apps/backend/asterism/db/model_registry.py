@@ -9,6 +9,7 @@ would be silently skipped.
 The imports are side-effect only; the ``noqa: F401`` markers are intentional.
 """
 
+from asterism.domains.account_invites.models import AccountInviteModel  # noqa: F401
 from asterism.domains.agent.models import (  # noqa: F401
     AgentProfileModel,
     GeneralSubAgentModel,

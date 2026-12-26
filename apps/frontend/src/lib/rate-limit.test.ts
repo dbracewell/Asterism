@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clientIpKey, createRateLimiter } from "./rate-limit";
+import {
+  clientIpKey,
+  createFailureLimiter,
+  createRateLimiter,
+} from "./rate-limit";
 
 afterEach(() => vi.useRealTimers());
 
@@ -61,5 +65,75 @@ describe("createRateLimiter", () => {
     expect(clientIpKey("fe80::1%eth0")).toBe("fe80:0:0:0::/64");
     expect(clientIpKey("::ffff:10.0.0.7")).toBe("10.0.0.7");
     expect(clientIpKey("not:an:address")).toBe("not:an:address");
+  });
+});
+
+describe("createFailureLimiter", () => {
+  const options = { max: 2, windowMs: 1_000, blockMs: 5_000 };
+
+  async function attempt(
+    limiter: ReturnType<typeof createFailureLimiter>,
+    failed: boolean,
+    key = "a",
+  ) {
+    const started = await limiter.begin(key);
+    started?.settle(failed);
+    return started !== null;
+  }
+
+  it("blocks for the full timeout from the last failure, then starts over", async () => {
+    vi.useFakeTimers();
+    const limiter = createFailureLimiter(options);
+    await attempt(limiter, true);
+    vi.advanceTimersByTime(900);
+    await attempt(limiter, true);
+    expect(await attempt(limiter, false)).toBe(false);
+    expect(await attempt(limiter, false, "b")).toBe(true);
+    vi.advanceTimersByTime(4_999);
+    expect(await attempt(limiter, false)).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(await attempt(limiter, true)).toBe(true);
+    expect(await attempt(limiter, false)).toBe(true);
+  });
+
+  it("ignores successes and failures older than the window", async () => {
+    vi.useFakeTimers();
+    const limiter = createFailureLimiter(options);
+    for (let n = 0; n < 20; n++) {
+      expect(await attempt(limiter, false)).toBe(true);
+    }
+    await attempt(limiter, true);
+    vi.advanceTimersByTime(1_000);
+    await attempt(limiter, true);
+    expect(await attempt(limiter, false)).toBe(true);
+  });
+
+  it("holds parallel attempts to the failures left, without refusing good ones", async () => {
+    const limiter = createFailureLimiter(options);
+    const run = async (failed: boolean) => {
+      const started = await limiter.begin("a");
+      if (!started) return "blocked";
+      await Promise.resolve();
+      started.settle(failed);
+      return "ran";
+    };
+    expect(
+      await Promise.all(Array.from({ length: 30 }, () => run(false))),
+    ).toEqual(Array(30).fill("ran"));
+    const guesses = await Promise.all(
+      Array.from({ length: 30 }, () => run(true)),
+    );
+    expect(guesses.filter((result) => result === "ran")).toHaveLength(2);
+  });
+
+  it("counts an attempt once, and forgets the oldest key when full", async () => {
+    const limiter = createFailureLimiter({ ...options, max: 2, maxEntries: 1 });
+    const started = await limiter.begin("a");
+    started?.settle(true);
+    started?.settle(true);
+    expect(await attempt(limiter, true)).toBe(true);
+    expect(await attempt(limiter, true)).toBe(false);
+    expect(await attempt(limiter, true, "b")).toBe(true);
+    expect(await attempt(limiter, true)).toBe(true);
   });
 });

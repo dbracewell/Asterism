@@ -1,15 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BaseUserSchema } from "@/features/auth/schemas";
 import { decideSignupRole, hashMatch } from "@/lib/auth-core";
-import { installApp, signUpWithInvite } from "./actions";
-import { INVALID_INVITE } from "./invites";
+import { installApp, signUpWithInvite, signUpWithInviteCode } from "./actions";
+import { APIError } from "better-auth/api";
+import { INVALID_INVITE, INVALID_INVITE_CODE, UNREACHABLE } from "./invites";
 import { clearSignupLimits, inviteTokenLimiter } from "./signup-limit";
 
-const { countMock, deleteUserMock, signUpEmailMock } = vi.hoisted(() => ({
-  countMock: vi.fn(),
-  deleteUserMock: vi.fn(),
-  signUpEmailMock: vi.fn(),
-}));
+const { countMock, deleteUserMock, getSessionMock, signUpEmailMock } =
+  vi.hoisted(() => ({
+    countMock: vi.fn(),
+    deleteUserMock: vi.fn(),
+    getSessionMock: vi.fn(),
+    signUpEmailMock: vi.fn(),
+  }));
 
 vi.mock("server-only", () => ({}));
 
@@ -35,7 +38,7 @@ vi.mock("@/lib/auth", () => ({
   getAuth: () => ({
     api: {
       signUpEmail: signUpEmailMock,
-      getSession: vi.fn(),
+      getSession: getSessionMock,
     },
     $context: Promise.resolve({
       adapter: {
@@ -403,5 +406,147 @@ describe("signUpWithInvite", () => {
     });
     // Another student's invite from the same network still works.
     expect(inviteTokenLimiter.attempt("another-invite")).toBe(true);
+  });
+});
+
+describe("signUpWithInviteCode", () => {
+  const payload = {
+    code: "abcd-efgh jkmn-2345",
+    name: "Ed",
+    email: "ed@example.test",
+    password: "ValidPassword123!",
+  };
+  const user = { id: "new-user", name: "Ed", email: "ed@example.test" };
+  const done = { ok: true, status: 204 };
+  const refused = { ok: false, status: 400 };
+  const down = { ok: false, status: 503 };
+  const BLOCKED = {
+    ok: false,
+    error: "Too many failed sign-ups. Try again in 15 minutes.",
+  };
+  const backend = (...responses: unknown[]) => {
+    const fetchMock = vi.fn();
+    for (const response of responses) fetchMock.mockResolvedValueOnce(response);
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  };
+  const fail = async (times: number) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(refused));
+    for (let n = 0; n < times; n++) {
+      await expect(signUpWithInviteCode(payload)).resolves.toEqual({
+        ok: false,
+        error: INVALID_INVITE_CODE,
+      });
+    }
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.unstubAllGlobals();
+    signUpEmailMock.mockReset();
+    getSessionMock.mockReset().mockResolvedValue(null);
+    clearSignupLimits();
+    countMock.mockResolvedValue(1);
+  });
+
+  it("checks the code, creates the account and claims the code", async () => {
+    const fetchMock = backend(done, done);
+    signUpEmailMock.mockResolvedValueOnce({ user });
+    await expect(signUpWithInviteCode(payload)).resolves.toEqual({ ok: true });
+    expect(fetchMock.mock.calls[0]?.[0]).toMatch(/\/account-invites\/check$/);
+    expect(JSON.parse(fetchMock.mock.calls[1]?.[1].body)).toEqual({
+      code: "ABCDEFGHJKMN2345",
+      user_id: "new-user",
+      display_name: "Ed",
+      email: "ed@example.test",
+      system_key: "test-system-key",
+    });
+    expect(deleteUserMock).not.toHaveBeenCalled();
+  });
+
+  it("deletes the new account when the claim is refused or can't be made", async () => {
+    signUpEmailMock.mockResolvedValue({ user });
+    backend(done, refused);
+    await expect(signUpWithInviteCode(payload)).resolves.toEqual({
+      ok: false,
+      error: INVALID_INVITE_CODE,
+    });
+    backend(done, down);
+    await expect(signUpWithInviteCode(payload)).resolves.toEqual({
+      ok: false,
+      error: UNREACHABLE,
+    });
+    expect(deleteUserMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("refuses before setup and while signed in", async () => {
+    const fetchMock = backend();
+    countMock.mockResolvedValueOnce(0);
+    expect((await signUpWithInviteCode(payload)).ok).toBe(false);
+    getSessionMock.mockResolvedValueOnce({ user });
+    expect((await signUpWithInviteCode(payload)).ok).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(signUpEmailMock).not.toHaveBeenCalled();
+  });
+
+  it("blocks an address after 10 failures, even with a valid code", async () => {
+    await fail(10);
+    const fetchMock = backend(done, done);
+    await expect(signUpWithInviteCode(payload)).resolves.toEqual(BLOCKED);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("counts an email already in use", async () => {
+    await fail(9);
+    backend(done);
+    signUpEmailMock.mockRejectedValueOnce(
+      new APIError("UNPROCESSABLE_ENTITY", { message: "User already exists." }),
+    );
+    await expect(signUpWithInviteCode(payload)).resolves.toEqual({
+      ok: false,
+      error: "User already exists.",
+    });
+    await expect(signUpWithInviteCode(payload)).resolves.toEqual(BLOCKED);
+  });
+
+  it("doesn't count form mistakes, outages or successful sign-ups", async () => {
+    await fail(9);
+    await signUpWithInviteCode({ ...payload, code: "short" });
+    await signUpWithInviteCode({ ...payload, password: "weak" });
+    backend(down);
+    await signUpWithInviteCode(payload);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValueOnce(new TypeError()));
+    await signUpWithInviteCode(payload);
+    backend(done);
+    signUpEmailMock.mockRejectedValueOnce(new Error("disk full"));
+    await signUpWithInviteCode(payload);
+    backend(done, done);
+    signUpEmailMock.mockResolvedValueOnce({ user });
+    await expect(signUpWithInviteCode(payload)).resolves.toEqual({ ok: true });
+    await fail(1);
+    await expect(signUpWithInviteCode(payload)).resolves.toEqual(BLOCKED);
+  });
+
+  it("lets only 10 of many parallel guesses reach the backend", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(refused);
+    vi.stubGlobal("fetch", fetchMock);
+    await Promise.all(
+      Array.from({ length: 40 }, () => signUpWithInviteCode(payload)),
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(10);
+  });
+
+  it("leaves class invites and setup working while blocked", async () => {
+    await fail(10);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(refused));
+    await expect(
+      signUpWithInvite({ ...payload, token: "class-token" }),
+    ).resolves.toEqual({ ok: false, error: INVALID_INVITE });
+    await expect(
+      installApp({ ...payload, adminKey: "secret" }),
+    ).resolves.toEqual({
+      ok: false,
+      error: "Application is already installed",
+    });
   });
 });

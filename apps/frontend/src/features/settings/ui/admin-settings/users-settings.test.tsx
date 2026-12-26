@@ -16,6 +16,8 @@ const mocks = vi.hoisted(() => ({
   reset: vi.fn(),
 }));
 vi.mock("@/lib/api", () => ({ client: {} }));
+// Covered by its own test.
+vi.mock("./account-invites", () => ({ AccountInvites: () => null }));
 vi.mock("@/features/auth/server/account-lifecycle", () => ({
   suspendAccount: mocks.suspend,
   reactivateAccount: mocks.reactivate,

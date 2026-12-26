@@ -1,21 +1,51 @@
 # Users and accounts
 
-**Admin Settings** › **Users** lists everyone with an account. From here you move
-people between groups, suspend and reactivate accounts, create password reset
+**Admin Settings** › **Users** lists everyone with an account. From here you
+invite people, move them between groups, suspend and reactivate accounts, create password reset
 links, and delete accounts. **Admin Settings** › **Educators** decides who may run
 classes.
 
 > **Who can do this:** administrators.
 
-![Admin Settings, Users: the administrator, an educator and two students with their groups, a menu button for each account, and Leo Martins marked as having asked for deletion](../images/admin-users.png)
+![Admin Settings, Users: Invites with an Invite someone button, then the administrator, an educator and two students with their groups, a menu button for each account, and Leo Martins marked as having asked for deletion](../images/admin-users.png)
 
 ## How people get accounts
 
-People can't sign up by themselves. Accounts are created from **class invite
-links**, which educators make for their students (see
-[Running a class](../07-for-educators/running-a-class.md#invite-links)).
-Administrators can run classes too, so you can create a class to invite people
-who aren't students. New accounts join the **Student** group.
+People can't sign up by themselves. They need one of these:
+
+- **An invite code** from you, for a student or an educator.
+- **A class invite link** from an educator, for a student in their class (see
+  [Running a class](../07-for-educators/running-a-class.md#invite-links)).
+
+## Invite someone
+
+1. At the top of **Users**, select **Invite someone**.
+2. In **Who it's for**, type a name. It helps you tell invites apart; it doesn't
+   limit who can use the code.
+3. In **They join as**, choose **Student** or **Educator**. Educators can run
+   classes and invite students to them.
+4. Select **Create invite code**.
+
+   ![The Invite code for Noor Haddad window: a code in four groups of four, a note that it works once and when it expires, and Copy code and Done](../images/admin-invite-code.png)
+
+5. Select **Copy code** and send it to them yourself, with your Asterism's web
+   address. The code isn't shown again.
+
+They select **Create your account** on the sign-in page and enter the code (see
+[Signing in and out](../01-getting-started/signing-in.md#create-your-account-with-an-invite-code)).
+
+Each code creates one account and expires after 14 days. Under **Invites** you see
+whether each one has been used, and by whom. To stop an unused code working,
+select **Withdraw**. If you lose a code, withdraw it and create another.
+
+A code shows **Not working** when the administrator who made it has been
+suspended, deleted or is no longer an administrator.
+
+A code can't make someone an administrator. For a group you made yourself, invite
+them as a student and [change their group](#change-someones-group) afterwards.
+
+After 10 failed sign-ups from the same network within 15 minutes, nobody on that
+network can use a code for the next 15 minutes. Signing in still works.
 
 ## Find someone
 

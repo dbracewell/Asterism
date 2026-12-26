@@ -19,6 +19,13 @@ ask your administrator for a
 The link has been used already, has expired or was withdrawn. Ask for a new one:
 an invite from your educator, a reset link from your administrator.
 
+**"This invite code can't be used. Check it, or ask your administrator for a new one."**
+The code was mistyped, has been used already, has expired or was withdrawn.
+
+**"Too many failed sign-ups. Try again in 15 minutes."**
+Several sign-ups failed from your network, which may be shared with others. Wait
+15 minutes, then check the code and try again.
+
 **"Too many sign-up attempts. Try again in a few minutes."**
 Wait a few minutes, then try again.
 

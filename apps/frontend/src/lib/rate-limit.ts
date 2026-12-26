@@ -1,4 +1,4 @@
-/** Bounded, per-process fixed-window rate limiting keyed by a string. */
+/** Bounded, per-process rate limiting keyed by a string. */
 
 export type RateLimiter = {
   /** Records an attempt; false once the key is over its limit for the window. */
@@ -39,6 +39,118 @@ export function createRateLimiter({
       }
       entry.count++;
       return entry.count <= max;
+    },
+    clear() {
+      store.clear();
+    },
+  };
+}
+
+/** One attempt in progress; settle it exactly once, whatever happens. */
+export type FailureAttempt = {
+  /** `failed` counts it toward the limit; otherwise it leaves no trace. */
+  settle(failed: boolean): void;
+};
+
+export type FailureLimiter = {
+  /** Starts an attempt, or null while the key is blocked. */
+  begin(key: string): Promise<FailureAttempt | null>;
+  clear(): void;
+};
+
+type FailureEntry = {
+  /** When each recent failure happened, oldest first. */
+  failures: number[];
+  inFlight: number;
+  blockedUntil: number;
+  waiting: (() => void)[];
+};
+
+/**
+ * Blocks a key for `blockMs` once it has failed `max` times within `windowMs`.
+ *
+ * Successes don't count. Attempts in progress might fail, so only as many run
+ * at once as the key has failures left; the rest wait for one to settle. That
+ * way parallel guesses can't pass the limit, and a class signing up together
+ * from one address waits a moment instead of being refused.
+ */
+export function createFailureLimiter({
+  max,
+  windowMs,
+  blockMs,
+  maxEntries = 10_000,
+}: {
+  max: number;
+  windowMs: number;
+  blockMs: number;
+  maxEntries?: number;
+}): FailureLimiter {
+  const store = new Map<string, FailureEntry>();
+
+  const refresh = (entry: FailureEntry, now: number) => {
+    entry.failures = entry.failures.filter((at) => now - at < windowMs);
+  };
+  const isIdle = (entry: FailureEntry, now: number) =>
+    entry.inFlight === 0 &&
+    entry.waiting.length === 0 &&
+    entry.failures.length === 0 &&
+    entry.blockedUntil <= now;
+
+  const entryFor = (key: string, now: number) => {
+    const known = store.get(key);
+    if (known) return known;
+    if (store.size >= maxEntries) {
+      for (const [other, entry] of store) {
+        refresh(entry, now);
+        if (isIdle(entry, now)) store.delete(other);
+      }
+      // Still full: forget the oldest rather than refuse everyone.
+      if (store.size >= maxEntries) {
+        const oldest = store.keys().next().value;
+        if (oldest !== undefined) store.delete(oldest);
+      }
+    }
+    const entry: FailureEntry = {
+      failures: [],
+      inFlight: 0,
+      blockedUntil: 0,
+      waiting: [],
+    };
+    store.set(key, entry);
+    return entry;
+  };
+
+  return {
+    async begin(key) {
+      const entry = entryFor(key, Date.now());
+      for (;;) {
+        const now = Date.now();
+        if (entry.blockedUntil > now) return null;
+        refresh(entry, now);
+        if (entry.failures.length + entry.inFlight < max) break;
+        await new Promise<void>((resolve) => entry.waiting.push(resolve));
+      }
+      entry.inFlight++;
+      let settled = false;
+      return {
+        settle(failed) {
+          if (settled) return;
+          settled = true;
+          const now = Date.now();
+          entry.inFlight--;
+          if (failed) {
+            refresh(entry, now);
+            entry.failures.push(now);
+            if (entry.failures.length >= max) {
+              entry.blockedUntil = now + blockMs;
+              // The block replaces them: afterwards the key starts over.
+              entry.failures = [];
+            }
+          }
+          for (const wake of entry.waiting.splice(0)) wake();
+          if (isIdle(entry, now) && store.get(key) === entry) store.delete(key);
+        },
+      };
     },
     clear() {
       store.clear();

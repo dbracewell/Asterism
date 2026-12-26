@@ -46,7 +46,7 @@ from asterism.common.log import get_logger
 from asterism.core.exceptions import ConflictException, NotFoundException, UnauthorizedException
 from asterism.db.database import get_async_db_session
 from asterism.domains.agent.service import provision_main_agent
-from asterism.domains.groups.models import ADMIN_GROUP
+from asterism.domains.groups.models import ADMIN_GROUP, STUDENT_GROUP
 from asterism.domains.user.models import DeletedUserModel, UserModel
 from asterism.domains.user.queries import select_active_admin_count
 
@@ -125,8 +125,10 @@ async def _is_user_deleted(
         return tombstone is not None
 
 
-async def add_user(user_id: str, identity: UserIdentity, session: AsyncSession) -> None:
-    """Insert a user and its main-agent configuration without committing.
+async def add_user(
+    user_id: str, identity: UserIdentity, session: AsyncSession, *, group_id: str = STUDENT_GROUP
+) -> None:
+    """Insert a user in ``group_id`` and its main-agent configuration without committing.
 
     For callers that create the user as part of a larger transaction; call
     :func:`remember_created_user` after their commit.
@@ -137,7 +139,7 @@ async def add_user(user_id: str, identity: UserIdentity, session: AsyncSession) 
     """
     if await _is_user_deleted(user_id, session):
         raise ConflictException("User has been deleted and cannot be re-created")
-    await session.execute(insert(UserModel).values(id=user_id, **identity.values()))
+    await session.execute(insert(UserModel).values(id=user_id, group_id=group_id, **identity.values()))
     await provision_main_agent(user_id, session)
 
 

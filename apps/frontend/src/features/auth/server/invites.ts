@@ -6,6 +6,8 @@ import { getFrontendServerConfig } from "@/lib/server-config";
 export const INVALID_INVITE =
   "This invite can't be used. Ask your educator for a new one.";
 
+export const UNREACHABLE = "Couldn't reach Asterism. Try again in a moment.";
+
 export type InvitePreview = { class_name: string; educator_name: string };
 
 type InviteResult =
@@ -30,7 +32,7 @@ async function postInvite(
   }
   let error = INVALID_INVITE;
   if (response.status !== 400) {
-    error = "Couldn't reach Asterism. Try again in a moment.";
+    error = UNREACHABLE;
   }
   return { ok: false, error };
 }
@@ -46,6 +48,56 @@ export function redeemInvite(
 ) {
   return postInvite("redeem", {
     token,
+    user_id: user.id,
+    display_name: user.name,
+    email: user.email,
+  });
+}
+
+export const INVALID_INVITE_CODE =
+  "This invite code can't be used. Check it, or ask your administrator for a new one.";
+
+/** `refused` is false when Asterism couldn't answer, which isn't a failed attempt. */
+export type InviteCodeResult =
+  { ok: true } | { ok: false; error: string; refused: boolean };
+
+/** Server-to-server, like class invites; for an administrator's code (ADR-0087). */
+async function postInviteCode(
+  path: "check" | "redeem",
+  body: Record<string, string>,
+): Promise<InviteCodeResult> {
+  let response: Response;
+  try {
+    response = await fetch(`${BACKEND_API_URL}/account-invites/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...body,
+        system_key: getFrontendServerConfig().systemKey,
+      }),
+      cache: "no-store",
+    });
+  } catch {
+    return { ok: false, error: UNREACHABLE, refused: false };
+  }
+  if (response.ok) return { ok: true };
+  if (response.status === 400) {
+    return { ok: false, error: INVALID_INVITE_CODE, refused: true };
+  }
+  return { ok: false, error: UNREACHABLE, refused: false };
+}
+
+export function checkInviteCode(code: string) {
+  return postInviteCode("check", { code });
+}
+
+/** Claim a code for a just-created account, which joins the code's group. */
+export function redeemInviteCode(
+  user: { id: string; name: string; email: string },
+  code: string,
+) {
+  return postInviteCode("redeem", {
+    code,
     user_id: user.id,
     display_name: user.name,
     email: user.email,

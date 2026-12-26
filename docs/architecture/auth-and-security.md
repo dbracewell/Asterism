@@ -121,12 +121,13 @@ user's.
 
 ### Creating accounts
 
-There is no open sign-up. In the app, accounts are created in two ways:
+There is no open sign-up. In the app, accounts are created in three ways:
 
 | Path                                    | Who                                  | Result                      |
 | --------------------------------------- | ------------------------------------ | --------------------------- |
 | First-run setup (`/setup`)              | Someone who knows `ADMIN_PASSPHRASE` | An administrator            |
 | A class invite link (`/invite/{token}`) | Anyone holding an unused invite      | A user who joins that class |
+| An account invite code (`/sign-up`)     | Anyone holding an unused code        | A student or an educator    |
 
 Better Auth's user-create hook (`decideSignupRole` in
 [`auth-core.ts`](../../apps/frontend/src/lib/auth-core.ts)) enforces this. It
@@ -141,7 +142,9 @@ accepts a sign-up only:
 
 The invite server action adds the system key itself, so the browser never sees
 it. There is no screen for an administrator to create an account directly; they
-create invite links instead. Anything else, including a direct call to Better
+create an invite code in Admin Settings → Users instead
+([ADR-0087](../adr/0087-account-invite-codes.md)). The code's group is stored
+with the invite, so the person signing up can't choose it. Anything else, including a direct call to Better
 Auth's sign-up route with the passphrase alone after setup, is refused.
 
 The sign-up pages are rate-limited per process
@@ -151,6 +154,12 @@ The sign-up pages are rate-limited per process
 | --------------- | ------------------------------------------ |
 | First-run setup | 10 attempts per address                    |
 | Invite sign-up  | 60 attempts per address, 5 per invite link |
+
+Sign-up with an account invite code counts failures instead. After 10 failed
+sign-ups from one address within 15 minutes, codes from that address are refused
+for 15 minutes. Successful sign-ups, form mistakes and outages don't count, and
+the other sign-up pages and sign-in keep working. Behind a proxy this needs
+`TRUSTED_PROXIES`; without it everyone shares one count.
 
 The invite limit leaves room for a class of 30 behind one school address. These
 limiters count IPv6 clients by their /64 network, and when one is full of

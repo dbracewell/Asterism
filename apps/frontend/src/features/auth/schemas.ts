@@ -35,6 +35,26 @@ export const InviteSignupSchema = BaseUserSchema.extend({
 
 export type InviteSignupSchemaType = z.infer<typeof InviteSignupSchema>;
 
+/** 16 characters without 0, O, 1 or I; case, spaces and hyphens don't matter. */
+export const InviteCodeSchema = z
+  .string()
+  .max(64, "Enter the 16-character code from your invite")
+  .transform((code) => code.toUpperCase().replace(/[^A-Z0-9]/g, ""))
+  .pipe(
+    z
+      .string()
+      .regex(
+        /^[2-9A-HJ-NP-Z]{16}$/,
+        "Enter the 16-character code from your invite",
+      ),
+  );
+
+export const InviteCodeSignupSchema = BaseUserSchema.extend({
+  code: InviteCodeSchema,
+});
+
+export type InviteCodeSignupInput = z.input<typeof InviteCodeSignupSchema>;
+
 /** A new password from an admin-issued reset link (US-86.2). */
 export const ResetPasswordSchema = z
   .object({

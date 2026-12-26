@@ -5,20 +5,17 @@ of the token is stored. Every refused invite gives the same error, so the
 signup page can't be used to learn why one failed.
 """
 
-import hashlib
-import hmac
 import secrets
 import uuid
 
-from pydantic import SecretStr
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import asterism.domains.user.service as user_service
 from asterism.common.log import get_logger
-from asterism.core import config
-from asterism.core.exceptions import BadDataException, ConflictException, NotFoundException, UnauthorizedException
+from asterism.core.exceptions import BadDataException, ConflictException, NotFoundException
+from asterism.core.invites import INVITE_LIFETIME_SECONDS, hash_invite_token, invite_status
 from asterism.db.mixins import get_unix_timestamp
 from asterism.db.queries import paginate_select
 from asterism.domains.user.models import UserModel
@@ -37,30 +34,7 @@ from .service import owned_class
 
 logger = get_logger("ClassInvites")
 
-INVITE_LIFETIME_SECONDS = 14 * 24 * 60 * 60
 INVALID_INVITE = "This invite can't be used. Ask your educator for a new one."
-
-
-def hash_invite_token(token: str) -> str:
-    return hashlib.sha256(token.strip().encode()).hexdigest()
-
-
-def require_system_key(candidate: SecretStr) -> None:
-    """The check and redeem routes are server-to-server only."""
-    if not (
-        config.system_key and hmac.compare_digest(candidate.get_secret_value().encode(), config.system_key.encode())
-    ):
-        raise UnauthorizedException()
-
-
-def invite_status(row: ClassInviteModel, now: int) -> str:
-    if row.redeemed_at is not None:
-        return "used"
-    if row.revoked_at is not None:
-        return "revoked"
-    if row.expires_at <= now:
-        return "expired"
-    return "unused"
 
 
 def _view(row: ClassInviteModel, now: int, names: dict[str, str]) -> ClassInvite:
@@ -68,7 +42,7 @@ def _view(row: ClassInviteModel, now: int, names: dict[str, str]) -> ClassInvite
     return ClassInvite(
         id=row.id,
         label=row.label,
-        status=invite_status(row, now),  # type: ignore[arg-type]
+        status=invite_status(row, now),
         expires_at=row.expires_at,
         created_at=row.created_at,
         redeemed_at=row.redeemed_at,

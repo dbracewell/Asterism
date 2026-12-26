@@ -1,7 +1,7 @@
 # Signing in and out
 
 To use Asterism you need an account. This page shows how to create one from an
-invite link, sign in, set a new password and sign out.
+invite link or an invite code, sign in, set a new password and sign out.
 
 > **Who can do this:** everyone.
 
@@ -9,9 +9,8 @@ invite link, sign in, set a new password and sign out.
 
 - **The web address of your Asterism.** Your educator or administrator gives it to
   you. It opens in any web browser, on a computer or a phone.
-- **An invite link, or an account.** You can't sign yourself up. New accounts are
-  made from a class invite link that an educator sends you. If you're not in a
-  class, ask your administrator how to get an account.
+- **An invite, or an account.** You can't sign yourself up. An educator sends you
+  a class invite **link**, or your administrator gives you an invite **code**.
 
 ## Create your account from an invite link
 
@@ -36,11 +35,27 @@ Asterism opens your **Classes** page, with the class you joined.
 Already have an account? Don't use the invite link. Ask your educator for the
 **class code** instead, and join the class from **Classes** in the sidebar.
 
+## Create your account with an invite code
+
+An invite code from your administrator creates one account and works once.
+
+1. Open your Asterism's web address and select **Create your account**.
+
+   ![The page for creating an account with an invite code, with boxes for the code, your name, email and a new password](../images/invite-code-sign-up.png)
+
+2. Type the code in **Invite code**. Capital letters, spaces and hyphens don't
+   matter.
+3. Type your name, your email address and a new password. The password follows
+   the same rules as above.
+4. Select **Create account**.
+
+Asterism opens, signed in with your new account.
+
 ## Sign in
 
 1. Open your Asterism's web address. You see the sign-in page.
 
-   ![The Asterism sign-in page, with boxes for your email and password and a Sign in button](../images/sign-in.png)
+   ![The Asterism sign-in page, with boxes for your email and password, a Sign in button and a link to create an account with an invite code](../images/sign-in.png)
 
 2. Type your email address in **Email**.
 3. Type your password in **Password**.
@@ -99,7 +114,12 @@ administrator for a reset link and choose a new one.
 
 - **"This invite can't be used."** The link has been used already, has expired or
   was withdrawn. Ask your educator for a new one.
-- **"You're already signed in."** You opened an invite link while signed in. An
+- **"This invite code can't be used."** Check that you typed it exactly. If it's
+  right, it has been used already, has expired or was withdrawn. Ask your
+  administrator for a new one.
+- **"Too many failed sign-ups."** Wait 15 minutes, then try again. This counts
+  everyone on your network, such as your school's.
+- **"You're already signed in."** You opened an invite while signed in. An
   invite makes a new account; to join the class with the account you have, ask
   your educator for the class code.
 - **The sign-in page says your email or password is wrong.** Check the spelling

@@ -51,7 +51,9 @@ deployments. Stored data must survive upgrades
   ([ADR-0070](docs/adr/0070-account-lifecycle.md)). The backend refuses a
   suspended account's tokens. Only admins delete accounts; others may request it.
 - Every user is in exactly one **group** ([ADR-0058](docs/adr/0058-user-groups.md)).
-  Built-in groups: **admin**, **educator**, **student**; new users join student.
+  Built-in groups: **admin**, **educator**, **student**; new users join student,
+  unless an administrator's single-use invite code makes them an educator
+  ([ADR-0087](docs/adr/0087-account-invite-codes.md)).
   The admin group mirrors the token's `admin` role and is never set by membership;
   admin checks still read the token role. Educator access is membership of the
   educator group (admins may also run classes). Admins manage custom groups.

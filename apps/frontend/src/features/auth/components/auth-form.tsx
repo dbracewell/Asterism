@@ -1,5 +1,6 @@
 "use client";
 import { Loader2 } from "lucide-react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -203,6 +204,12 @@ export function AuthForm({
             {fromJoinLink && (
               <FieldDescription className="text-center">
                 No account? Ask your educator for an invite link.
+              </FieldDescription>
+            )}
+            {view === "login" && (
+              <FieldDescription className="text-center">
+                Have an invite code?{" "}
+                <Link href="/sign-up">Create your account</Link>
               </FieldDescription>
             )}
           </Field>

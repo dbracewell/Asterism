@@ -30,6 +30,7 @@ Code: [`apps/frontend/src/features/auth/`](../../../../apps/frontend/src/feature
 - `/reset-password`
 - `/setup`
 - `/sign-in`
+- `/sign-up`
 - `/`
 
 ## Files
@@ -46,9 +47,13 @@ Tests are left out.
 
 - [`components/auth-backdrop.tsx`](../../../../apps/frontend/src/features/auth/components/auth-backdrop.tsx)
 - [`components/auth-form.tsx`](../../../../apps/frontend/src/features/auth/components/auth-form.tsx)
+- [`components/invite-code-form.tsx`](../../../../apps/frontend/src/features/auth/components/invite-code-form.tsx)
+- [`components/invite-notice.tsx`](../../../../apps/frontend/src/features/auth/components/invite-notice.tsx)
 - [`components/invite-signup-form.tsx`](../../../../apps/frontend/src/features/auth/components/invite-signup-form.tsx)
 - [`components/reset-password-form.tsx`](../../../../apps/frontend/src/features/auth/components/reset-password-form.tsx)
 - [`components/setup-steps.tsx`](../../../../apps/frontend/src/features/auth/components/setup-steps.tsx)
+- [`components/signup-fields.tsx`](../../../../apps/frontend/src/features/auth/components/signup-fields.tsx)
+- [`components/use-form-error.ts`](../../../../apps/frontend/src/features/auth/components/use-form-error.ts)
 - [`components/user-context.tsx`](../../../../apps/frontend/src/features/auth/components/user-context.tsx)
 
 ### `server/`

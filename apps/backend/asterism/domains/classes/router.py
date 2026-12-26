@@ -4,6 +4,7 @@ import uuid
 
 from fastapi import APIRouter, Query, status
 
+from asterism.core.invites import require_system_key
 from asterism.core.schemas import ErrorDetail
 from asterism.db.dependencies import DBSessionDep
 from asterism.domains.user.dependencies import AdminUserDep, AuthedUserDep
@@ -203,13 +204,13 @@ async def revoke_invite(class_id: uuid.UUID, invite_id: uuid.UUID, user: AuthedU
 
 @class_invites_router.post("/check", response_model=InvitePreview, operation_id="classInviteCheck")
 async def check_invite(payload: InviteCheckRequest, db: DBSessionDep) -> InvitePreview:
-    invites.require_system_key(payload.system_key)
+    require_system_key(payload.system_key)
     return await invites.check_invite(payload.token, db)
 
 
 @class_invites_router.post("/redeem", response_model=InvitePreview, operation_id="classInviteRedeem")
 async def redeem_invite(payload: InviteRedeemRequest, db: DBSessionDep) -> InvitePreview:
-    invites.require_system_key(payload.system_key)
+    require_system_key(payload.system_key)
     return await invites.redeem_invite(
         payload.token,
         user_id=payload.user_id,

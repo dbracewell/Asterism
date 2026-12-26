@@ -122,3 +122,12 @@ it("lets signed-out visitors open a password reset link, and nothing below it", 
   );
   expect(guarded.headers.get("location")).toContain("/sign-in");
 });
+
+it("lets signed-out visitors open the invite code page, and nothing below it", async () => {
+  const open = await proxy(new NextRequest("http://localhost:3000/sign-up"));
+  expect(open.headers.get("location")).toBeNull();
+  const guarded = await proxy(
+    new NextRequest("http://localhost:3000/sign-up/extra"),
+  );
+  expect(guarded.headers.get("location")).toContain("/sign-in");
+});
