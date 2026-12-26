@@ -182,25 +182,7 @@ Source: user request (2026-12-02). [EPIC-137](docs/epics/EPIC-137-ONE-COMMAND-IN
 
 ## Dependabot alerts, December 2026 (proposed 2026-12-02)
 
-Source: user request (2026-12-02). [EPIC-138](docs/epics/EPIC-138-DEPENDABOT-ALERTS-2026-12.md). Suggested order: US-138.1 → 138.2 → 138.3. Work one story at a time.
-
-- [x] US-138.1: Move the npm packages to fixed versions (confirmed complete 2026-12-02; `cross-spawn` moved to US-138.3)
-  - [x] Lockfile update for `baseline-browser-mapping` (2.11.39), no override
-  - [x] Commented `katex` override so `rehype-katex` and `remark-math` use the direct 0.19.x
-  - [x] Check math rendering (inline, display, `\href`/`\url`, invalid input)
-  - [x] Lint, typecheck, test, build; release note under Image
-- [x] US-138.2: Move setuptools to a fixed version (confirmed complete 2026-12-02)
-  - [x] `uv lock --upgrade-package setuptools` (84.2.1), no constraint needed
-  - [x] Backend tests; `uv sync --extra local-image --locked` resolves; release note (GPU build)
-- [ ] US-138.3: Confirm the alerts closed
-  - [ ] `cross-spawn` override (pinned by `@hey-api/shared`); fixed releases are inside the one-week `minimumReleaseAge` until about 2026-12-05
-  - [ ] Every alert closed on GitHub after the merges; record it in the epic
-  - [ ] Release 0.7.2
-- [x] US-138.4: Fixable image vulnerabilities found on 2026-12-05 (confirmed complete 2026-12-05)
-  - [x] OpenSSL 3.5.10 through `BASE_LAG_UPGRADES`
-  - [x] DOMPurify 3.5.0
-  - [x] Image scan clean; tests; release note
-- [x] US-138.5: Stay on better-sqlite3 12; Dependabot ignores major 13 (confirmed complete 2026-12-05)
+Source: user request (2026-12-02). [EPIC-138](docs/epics/EPIC-138-DEPENDABOT-ALERTS-2026-12.md) (US-138.1 to US-138.5) is complete and archived in the [2026-12-25 checklist](docs/archive/todo-completed-2026-12-25.md).
 
 ## Readable errors in production builds (proposed 2026-12-02)
 
