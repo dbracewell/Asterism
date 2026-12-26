@@ -28,6 +28,9 @@ overrides:
   # #297, #328, #329): @hey-api/shared 0.5.0 (through @hey-api/openapi-ts
   # 0.99.0) pins 7.0.6 exactly; eslint's ^7.0.6 resolved to 7.1.0.
   "cross-spawn@>=7.0.0 <7.1.1": ^7.1.2
+  # semver slow range parsing (medium, Dependabot #331): @hey-api/shared 0.5.0
+  # (through @hey-api/openapi-ts 0.99.0) resolves 7.8.4. Fixed in 7.8.6.
+  "semver@>=7.0.0 <7.8.6": ^7.8.6
   # postcss-selector-parser quadratic parsing (medium, Dependabot #273):
   # @tailwindcss/typography 0.5.20 pins 6.0.10 exactly.
   "@tailwindcss/typography>postcss-selector-parser": 6.1.6

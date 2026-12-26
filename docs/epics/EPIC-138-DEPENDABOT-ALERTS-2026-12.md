@@ -1,6 +1,6 @@
 # EPIC-138: Dependabot alerts (December 2026)
 
-Status: in progress (2026-12-02): US-138.1 complete; US-138.2 complete; `cross-spawn` (US-138.3) waits on the release-age policy until about 2026-12-05. Source: user request (2026-12-02), after the
+Status: complete (2026-12-25). Source: user request (2026-12-02), after the
 v0.7.1 push reported 4 open alerts on `main` (1 critical, 1 moderate, 2 low).
 
 ## Objective
@@ -89,15 +89,32 @@ Dependabot's one-week cooldown doesn't hold back security updates.
 
 ### US-138.3: Confirm the alerts closed
 
-- [ ] `cross-spawn`: `@hey-api/shared` 0.5.0 pins 7.0.6 exactly, so it needs an
+Confirmed complete (2026-12-25).
+
+- [x] `cross-spawn`: `@hey-api/shared` 0.5.0 pins 7.0.6 exactly, so it needs an
       override, but every fixed release (7.1.0, 7.1.1, 7.1.2) was published on
       2026-11-28, inside `minimumReleaseAge` (one week); pnpm refuses them
       until about 2026-12-05. Add the override then (or an explicit exception),
       and confirm one version with `pnpm why -r cross-spawn`.
-- [ ] After both stories merge, every alert above is closed on GitHub (Dependabot
+- [x] After both stories merge, every alert above is closed on GitHub (Dependabot
       reruns on the push to `main`). Record the result here.
-- [ ] Release a patch version (0.7.2) so the published image carries the KaTeX
+- [x] Release a patch version (0.7.2) so the published image carries the KaTeX
       fix.
+
+Done (checked 2026-12-25): the `cross-spawn` override leaves one version, 7.1.2,
+and GitHub closed its alerts on 2026-12-08. The `katex`,
+`baseline-browser-mapping` and `setuptools` alerts closed on 2026-12-03 (UTC).
+0.7.2 was released on 2026-12-05.
+
+Two newer moderate alerts were open at that check:
+
+- **semver** (#331, slow range parsing): the only affected copy, 7.8.4, came
+  through `@hey-api/openapi-ts`, a dev dependency. An override in
+  `pnpm-workspace.yaml` leaves 7.8.6; the generated API client is unchanged.
+- **pillow** (#332, a crash in `ImageMath` on a crafted image): every release up
+  to 13.0.0 is affected and the advisory names no fixed version. The backend's
+  own code doesn't use `ImageMath`; its dependencies weren't checked. The alert
+  stays open until there is a fix to take.
 
 ### US-138.4: Fixable image vulnerabilities found on 2026-12-05
 
