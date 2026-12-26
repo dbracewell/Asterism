@@ -1,6 +1,6 @@
 # EPIC-143: Admin invite codes
 
-Status: in progress (2026-12-25): US-143.1 implemented, awaiting confirmation. Source: user request (2026-12-25): let an admin
+Status: complete (2026-12-25, #301). Source: user request (2026-12-25): let an admin
 invite users to the platform as a student or educator, with an invite code that
 stops working once used, and a timeout for someone who fails to create an
 account too many times.
@@ -28,7 +28,7 @@ afterwards.
   ([signup-limit.ts](../../apps/frontend/src/features/auth/server/signup-limit.ts)).
   Nothing counts failures only.
 
-## Decisions (proposed 2026-12-25)
+## Decisions (2026-12-25)
 
 - **A code the person types.** 16 characters from the class-code alphabet (no
   0, O, 1 or I), shown in groups of four. Case, spaces and hyphens don't matter
@@ -55,6 +55,8 @@ afterwards.
 ## Stories
 
 ### US-143.1: Invite a student or educator with a single-use code
+
+Confirmed complete (2026-12-25).
 
 As an admin, I want to give someone an invite code that sets whether they join
 as a student or an educator, so they can create their own account with the right
